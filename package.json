@@ -1,0 +1,58 @@
+{
+  "name": "true-zehn",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "netlify database migrations apply",
+    "format": "prettier --write .",
+    "secrets": "node scripts/generate-secrets.mjs",
+    "check:traceability": "node scripts/check-traceability.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@netlify/async-workloads": "^0.0.106",
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^6.2.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^1.0.0-rc.6",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@netlify/database-dev": "^1.0.2",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "^1.0.0-rc.6",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

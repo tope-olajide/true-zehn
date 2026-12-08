@@ -1,0 +1,27 @@
+[build]
+  command = "npm run build"
+
+[functions]
+  directory = "netlify/functions"
+
+# Code-based rate limits (Free plan allows 2 per project, matched by path, counted per IP).
+# Rules apply to self-rewrite redirects; the more specific path goes first.
+[[redirects]]
+  from = "/api/auth/*"
+  to = "/api/auth/:splat"
+  status = 200
+  force = true
+  [redirects.rate_limit]
+    window_limit = 20
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/api/:splat"
+  status = 200
+  force = true
+  [redirects.rate_limit]
+    window_limit = 120
+    window_size = 60
+    aggregate_by = ["ip", "domain"]
