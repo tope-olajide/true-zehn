@@ -19,8 +19,8 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | Slice | Task | Title | Status |
 |---|---|---|---|
 | 0 Platform | 1 | Revised documentation set | Done |
-| | 2 | Scaffold, agent skills, platform verification (CP1) | In progress |
-| 1 Foundation | 3 | Design system and landing page | Planned |
+| | 2 | Scaffold, agent skills, platform verification (CP1) | Done (delayed-event check moved to CP2) |
+| 1 Foundation | 3 | Design system and landing page | In progress |
 | | 4 | Accounts, sessions, owner setup, app shell | Planned |
 | | 5 | Onboarding, teams, members, roles, profiles | Planned |
 | | 6 | Demo template, judge accounts, sample workspaces | Planned |
