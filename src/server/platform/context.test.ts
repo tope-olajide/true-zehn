@@ -16,8 +16,13 @@ describe("deploy context", () => {
   });
 
   it("detects local dev and falls back to unknown", () => {
-    expect(getDeployContext(env({ NETLIFY_DEV: "true" }))).toBe("dev");
-    expect(getDeployContext(env({}))).toBe("unknown");
+    expect(getDeployContext(env({ NETLIFY_DEV: "true" }), "")).toBe("dev");
+    expect(getDeployContext(env({}), "")).toBe("unknown");
+  });
+
+  it("uses the build-time context when runtime CONTEXT is missing (Netlify Next.js functions)", () => {
+    expect(getDeployContext(env({}), "deploy-preview")).toBe("deploy-preview");
+    expect(getDeployContext(env({}), "production")).toBe("production");
   });
 
   it("namespaces store names per context and keeps them valid", () => {
