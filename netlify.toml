@@ -1,5 +1,7 @@
 [build]
   command = "npm run build"
+  # The Netlify UI had publish set to the repo root, which skips the Next.js runtime.
+  publish = ".next"
 
 [functions]
   directory = "netlify/functions"

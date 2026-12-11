@@ -1,7 +1,7 @@
 import { asyncWorkloadFn } from "@netlify/async-workloads";
 import type { AsyncWorkloadConfig, AsyncWorkloadEvent } from "@netlify/async-workloads";
 import { getStore } from "@netlify/blobs";
-import { contextStoreName, getDeployContext } from "../../../src/server/platform/context";
+import { contextStoreName, getDeployContext } from "../../src/server/platform/context";
 
 type ProbeEventData = { probeId: string; sentAt: string; context: string };
 
