@@ -27,3 +27,8 @@
     window_limit = 120
     window_size = 60
     aggregate_by = ["ip", "domain"]
+
+# Declared explicitly: the automatic runtime install did not run on this project.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
