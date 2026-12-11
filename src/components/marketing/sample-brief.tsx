@@ -59,9 +59,9 @@ export function SampleBrief() {
       <Separator />
       <CardContent className="flex flex-col gap-4">
         <section aria-labelledby="sample-attention" className="flex flex-col gap-2">
-          <h3 id="sample-attention" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <h2 id="sample-attention" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Your attention
-          </h3>
+          </h2>
           <ItemGroup className="gap-2">
             <Item role="listitem" variant="outline" size="sm">
               <ItemMedia variant="icon">
@@ -76,9 +76,9 @@ export function SampleBrief() {
           </ItemGroup>
         </section>
         <section aria-labelledby="sample-moved" className="flex flex-col gap-2">
-          <h3 id="sample-moved" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <h2 id="sample-moved" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             What moved
-          </h3>
+          </h2>
           <ItemGroup className="gap-1">
             <Item role="listitem" size="xs">
               <ItemMedia variant="icon">

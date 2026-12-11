@@ -68,3 +68,14 @@ the `x-probe-token` header (value of `INSTANCE_SETUP_TOKEN`). They become Admin 
 | Failed deploys (2) | 0 |
 | First successful production deploy (served 404) | 15 |
 | Deploy previews (3 builds) and probe calls | Small compute and AI (owner to read from Usage & billing) |
+
+## Task 3: landing page measurements
+
+| Measure | Result |
+|---|---|
+| First load (gzip, HTML + JS + CSS) | 246 KB (budget 300 KB) |
+| Page type | Static prerender, no database or AI calls |
+| axe (WCAG 2.2 A/AA), dark and light, desktop and mobile | 0 violations (local build) |
+| Lighthouse, local production build, mobile emulation | Accessibility 100, Best practices 100, SEO 100, Performance 77 to 97 across runs (LCP about 1.1 s; total blocking time 200 to 1,100 ms varies with local CPU load) |
+| Lighthouse on a deploy preview | Lower (Performance 62, SEO 60): previews add Netlify's toolbar script and a noindex header. Re-measure on production at CP3. |
+
