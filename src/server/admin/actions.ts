@@ -1,0 +1,56 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getDb } from "@/server/db";
+import { auditLogs, instanceSettings } from "@/server/db/schema";
+import { requireOwner } from "@/server/auth/session";
+import { writeFlags } from "@/server/platform/flags";
+import { runAllProbes, type ProbeResult } from "@/server/platform/probes";
+
+export type HealthState = { results?: ProbeResult[]; ranAt?: string; error?: string };
+
+/** Owner-triggered platform checks (database, Blobs, optional AI Gateway call). */
+export async function runHealthChecksAction(_prev: HealthState, formData: FormData): Promise<HealthState> {
+  await requireOwner();
+  const includeAi = formData.get("ai") === "on";
+  const results = await runAllProbes({ ai: includeAi });
+  return { results, ranAt: new Date().toISOString() };
+}
+
+export type LimitsState = { error?: string; saved?: boolean; fieldErrors?: Record<string, string> };
+
+const limitsSchema = z.object({
+  dailySignups: z.coerce.number().int().min(0, "Use 0 or more.").max(100, "Use 100 or fewer."),
+  totalSignups: z.coerce.number().int().min(0, "Use 0 or more.").max(1000, "Use 1000 or fewer."),
+});
+
+export async function saveSignupLimitsAction(_prev: LimitsState, formData: FormData): Promise<LimitsState> {
+  const owner = await requireOwner();
+  const parsed = limitsSchema.safeParse({ dailySignups: formData.get("dailySignups"), totalSignups: formData.get("totalSignups") });
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { fieldErrors };
+  }
+  const db = getDb();
+  const [row] = await db.select({ limits: instanceSettings.limits }).from(instanceSettings).limit(1);
+  const limits = { ...(row?.limits ?? { aiActionsPerUserPerDay: 30, monthlyAiCredits: 60 }), ...parsed.data };
+  await db
+    .insert(instanceSettings)
+    .values({ id: 1, limits, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: instanceSettings.id, set: { limits, updatedAt: new Date() } });
+  await db.insert(auditLogs).values({ actorId: owner.id, action: "instance.limits.updated", targetType: "instance", targetId: "1", metadata: parsed.data });
+  revalidatePath("/admin");
+  return { saved: true };
+}
+
+export async function setLowPowerAction(formData: FormData): Promise<void> {
+  const owner = await requireOwner();
+  const on = formData.get("lowPower") === "on";
+  await writeFlags({ lowPower: on });
+  await getDb()
+    .insert(auditLogs)
+    .values({ actorId: owner.id, action: on ? "instance.low_power.on" : "instance.low_power.off", targetType: "instance", targetId: "1" });
+  revalidatePath("/admin");
+}

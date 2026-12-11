@@ -321,7 +321,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-067 | 26 | Planned |
 | FR-068 | 32, 33 | Planned |
 | FR-069 | 12, 32, 33 | Planned |
-| FR-070 | 4 | Planned |
+| FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Planned |
 | FR-072 | 9, 19 | Planned |
 | FR-073 | 34 | Planned |

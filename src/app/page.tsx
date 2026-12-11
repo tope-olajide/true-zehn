@@ -13,6 +13,7 @@ import {
   SunriseIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { SampleBrief } from "@/components/marketing/sample-brief";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SourceBadge } from "@/components/shared/badges";
@@ -106,14 +107,17 @@ export default function Home() {
               </p>
               <div className="flex flex-wrap gap-3" id="explore">
                 <Button size="lg" asChild>
-                  <a href="#how-it-works">See how it works</a>
+                  <Link href="/register">Create your workspace</Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <a href="#year-in-review">Preview a Year in Review</a>
+                  <a href="#how-it-works">See how it works</a>
                 </Button>
               </div>
               <p className="text-sm text-muted-foreground">
-                The live demo and sign-in open here as soon as accounts are ready.
+                Free. A username and password is all you need.{" "}
+                <Link href="/sign-in" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  Sign in
+                </Link>
               </p>
             </div>
             <div className="flex justify-center lg:justify-end">

@@ -30,8 +30,11 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
           <Button asChild size="sm">
-            <a href="#explore">Explore the demo</a>
+            <Link href="/register">Get started</Link>
           </Button>
         </div>
       </div>
