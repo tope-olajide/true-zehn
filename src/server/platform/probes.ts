@@ -12,18 +12,36 @@ export type ProbeResult = {
   error?: string;
 };
 
+function describeError(e: unknown): string {
+  const parts: string[] = [];
+  let cur: unknown = e;
+  for (let depth = 0; cur && depth < 4; depth++) {
+    if (cur instanceof Error) {
+      const code = (cur as { code?: string }).code;
+      parts.push(`${cur.name}${code ? ` [${code}]` : ""}: ${cur.message.slice(0, 300)}`);
+      cur = (cur as { cause?: unknown }).cause;
+    } else {
+      parts.push(String(cur));
+      break;
+    }
+  }
+  return parts.join(" <- caused by ");
+}
+
+function withTimeout<T>(label: string, p: Promise<T>, ms = 15_000): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms)),
+  ]);
+}
+
 async function timed(name: string, fn: () => Promise<unknown>): Promise<ProbeResult> {
   const start = performance.now();
   try {
     const detail = await fn();
     return { name, ok: true, ms: Math.round(performance.now() - start), detail };
   } catch (e) {
-    return {
-      name,
-      ok: false,
-      ms: Math.round(performance.now() - start),
-      error: e instanceof Error ? `${e.name}: ${e.message}` : String(e),
-    };
+    return { name, ok: false, ms: Math.round(performance.now() - start), error: describeError(e) };
   }
 }
 
@@ -115,14 +133,28 @@ export function probeDatabase() {
 
 export function probeBlobs() {
   return timed("blobs", async () => {
-    const store = getStore({ name: contextStoreName("probe"), consistency: "strong" });
+    const steps: Record<string, string> = {};
+    const name = contextStoreName("probe");
     const key = `k-${crypto.randomUUID()}`;
-    await store.setJSON(key, { at: new Date().toISOString() });
-    const strong = await store.get(key, { type: "json", consistency: "strong" });
-    const eventual = await getStore(contextStoreName("probe")).get(key, { type: "json" });
-    await store.delete(key);
-    const gone = await store.get(key, { consistency: "strong" });
-    return { storeName: contextStoreName("probe"), strongRead: strong !== null, eventualRead: eventual !== null, deleted: gone === null };
+    const run = async (label: string, fn: () => Promise<unknown>) => {
+      const t = performance.now();
+      try {
+        const v = await withTimeout(label, fn());
+        steps[label] = `ok ${Math.round(performance.now() - t)}ms${v === null ? " (null)" : ""}`;
+        return v;
+      } catch (e) {
+        steps[label] = `fail: ${describeError(e)}`;
+        return undefined;
+      }
+    };
+    const eventual = getStore(name);
+    await run("set", () => eventual.setJSON(key, { at: new Date().toISOString() }));
+    await run("get-eventual", () => eventual.get(key, { type: "json" }));
+    await run("get-strong", () => getStore({ name, consistency: "strong" }).get(key, { type: "json" }));
+    await run("delete", () => eventual.delete(key));
+    const failed = Object.values(steps).some((s) => s.startsWith("fail"));
+    if (failed) throw new Error(`blobs steps: ${JSON.stringify(steps)}`);
+    return { storeName: name, steps };
   });
 }
 

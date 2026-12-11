@@ -6,7 +6,12 @@ export type DeployContext = "production" | "deploy-preview" | "branch-deploy" | 
  * Task 2 probes confirm which env var is visible at runtime in Next.js server code.
  */
 export function getDeployContext(env: NodeJS.ProcessEnv = process.env): DeployContext {
-  const raw = env.TRUEZEHN_CONTEXT ?? env.CONTEXT ?? (env.NETLIFY_DEV === "true" ? "dev" : undefined);
+  const raw =
+    env.TRUEZEHN_CONTEXT ||
+    env.CONTEXT ||
+    (env.NETLIFY_DEV === "true" ? "dev" : undefined) ||
+    env.TRUEZEHN_BUILD_CONTEXT ||
+    undefined;
   switch (raw) {
     case "production":
     case "deploy-preview":
