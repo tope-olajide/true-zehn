@@ -15,7 +15,8 @@
     "db:migrate": "netlify database migrations apply",
     "format": "prettier --write .",
     "secrets": "node scripts/generate-secrets.mjs",
-    "check:traceability": "node scripts/check-traceability.mjs"
+    "check:traceability": "node scripts/check-traceability.mjs",
+    "prebuild": "node scripts/write-build-context.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
