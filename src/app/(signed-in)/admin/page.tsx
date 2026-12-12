@@ -1,4 +1,6 @@
-import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, SparklesIcon, UserPlusIcon } from "lucide-react";
+import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, PlugIcon, SparklesIcon, UserPlusIcon } from "lucide-react";
+import { GithubAdminPanel } from "@/components/integrations/github-admin";
+import { githubAppStatus } from "@/server/github/service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -21,7 +23,8 @@ import { readFlags } from "@/server/platform/flags";
 
 export const metadata: Metadata = { title: "Instance admin", robots: { index: false } };
 
-async function Admin() {
+async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+  const sp = await searchParams;
   await requireOwner();
   const db = getDb();
   const base = and(eq(user.instanceRole, "user"), eq(user.isJudge, false), eq(user.isDemoPersona, false), eq(user.memberType, "human"));
@@ -32,7 +35,16 @@ async function Admin() {
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const usage = await usageSummary();
+  const [usage, githubApp] = await Promise.all([usageSummary(), githubAppStatus()]);
+  const githubParam = typeof sp.github === "string" ? sp.github : null;
+  const githubNotice =
+    githubParam === "created"
+      ? "GitHub App created. Workspace admins can now connect it from Integrations."
+      : githubParam === "expired"
+        ? "That GitHub setup link expired or wasn't started here. Start again below."
+        : githubParam === "failed" || githubParam === "missing-code"
+          ? "GitHub didn't finish creating the app. Try again below."
+          : null;
   const now = new Date();
   const limits = settings?.limits ?? { dailySignups: 2, totalSignups: 15 };
 
@@ -60,6 +72,18 @@ async function Admin() {
         <SectionCard title="Cost controls" icon={BatteryLowIcon} description="Turn on if credit usage passes the thresholds in the credit budget.">
           <LowPowerForm on={flags.lowPower} />
         </SectionCard>
+        <div id="integrations" className="scroll-mt-20 lg:col-span-2">
+          <SectionCard title="Integration apps" icon={PlugIcon} description="Apps the instance owns. Workspaces connect to them from their Integrations page.">
+            <div className="flex flex-col gap-4">
+              {githubNotice ? (
+                <p className="text-sm" role="status">
+                  {githubNotice}
+                </p>
+              ) : null}
+              <GithubAdminPanel app={githubApp ? { ...githubApp, createdAt: githubApp.createdAt.toISOString() } : null} />
+            </div>
+          </SectionCard>
+        </div>
         <SectionCard
           className="lg:col-span-2"
           title="Usage & limits"
@@ -134,10 +158,10 @@ async function Admin() {
   );
 }
 
-export default function AdminPage() {
+export default function AdminPage(props: PageProps<"/admin">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Admin />
+      <Admin searchParams={props.searchParams} />
     </Suspense>
   );
 }

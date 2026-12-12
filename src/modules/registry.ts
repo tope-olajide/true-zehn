@@ -92,8 +92,9 @@ export const modules: ModuleEntry[] = [
     path: "integrations",
     icon: PlugIcon,
     group: "secondary",
-    shipped: false,
-    onboarding: { id: "connect", title: "Connect a source", order: 60 },
+    shipped: true,
+    keywords: ["github", "connect", "sources"],
+    // The "Connect a source" onboarding step (order 60) needs its form in components/onboarding; added with more providers.
   },
   {
     id: "settings",
