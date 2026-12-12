@@ -60,7 +60,7 @@ describe("@FR-018 @FR-096 plans and blockers", () => {
   });
 });
 
-describe("@FR-022 @FR-096 schedules, holidays, leave, states", () => {
+describe("@FR-022 @FR-082 @FR-096 schedules, holidays, leave, states (reminders only for non-submitters)", () => {
   const ctx = { teamDays: [1, 2, 3, 4, 5], holidays: new Set(["2026-12-25"]), leave: [{ startsOn: "2026-12-28", endsOn: "2026-12-31" }] };
   const now = new Date("2026-12-14T11:00:00Z");
   it("knows when nobody is expected", () => {

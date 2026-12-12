@@ -31,7 +31,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 11 | Integration framework, GitHub, live workspace | In progress (built and deployed to preview; waiting for the owner to create the GitHub App and connect the repo) |
 | | 12 | Agent teammates (part 1) | Done |
 | 4 Notifications | 13 | Notification centre and preferences | Done |
-| | 14 | Scheduling engine and morning routine | Planned |
+| | 14 | Scheduling engine and morning routine | Done |
 | | 15 | Browser push | Planned |
 | | 16 | Teams, Slack (outbound), email channels (CP2) | Planned |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Planned |
@@ -266,16 +266,16 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-010 | 8 | Done |
 | FR-011 | 8 | Done |
 | FR-012 | 8 | Done |
-| FR-013 | 14 | Planned |
-| FR-014 | 14 | Planned |
+| FR-013 | 14 | Done |
+| FR-014 | 14 | In progress (schedule and days done; per-section and source toggles not yet) |
 | FR-015 | 16 | Planned |
-| FR-016 | 13, 14 | In progress (quiet hours done; daily or weekly brief cadence in 14) |
+| FR-016 | 13, 14 | Done |
 | FR-017 | 9 | Done |
 | FR-018 | 9 | Done |
 | FR-019 | 9 | Done |
 | FR-020 | 9 | In progress (custom team questions done; reusable question-set templates not yet) |
 | FR-021 | 9 | Done |
-| FR-022 | 9, 14 | In progress (not working today, snooze, leave, holidays done; quiet mode and focus days in 14) |
+| FR-022 | 9, 14 | Done |
 | FR-023 | 28 | Planned |
 | FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
 | FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
@@ -334,21 +334,21 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-078 | 13 | In progress (registry with 7 types; modules add theirs as they ship) |
 | FR-079 | 13 | Done |
 | FR-080 | 13 | Done |
-| FR-081 | 14 | Planned |
-| FR-082 | 14 | Planned |
-| FR-083 | 14, 25 | Planned |
+| FR-081 | 14 | Done |
+| FR-082 | 14 | Done |
+| FR-083 | 14, 25 | In progress (weekly planning done; recap-ready with 25) |
 | FR-084 | 14, 17 | Planned |
 | FR-085 | 13, 15, 16 | In progress (in-app done; push in 15; Slack, Teams, email in 16) |
 | FR-086 | 13, 14, 15, 16 | In progress (per-channel delivery records and dedupe done; retries and dead-letter view with 15 and 16) |
-| FR-087 | 14 | Planned |
+| FR-087 | 14 | Done |
 | FR-088 | 15, 16 | Planned |
-| FR-089 | 14 | Planned |
+| FR-089 | 14 | Done |
 | FR-090 | 4, 8 | Done |
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
 | FR-093 | 4, 11 | Planned |
 | FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
-| FR-095 | 8, 14 | In progress (60-second mode, Listen, Since you were away, New markers done; not-viewed reminder in 14) |
+| FR-095 | 8, 14 | Done |
 | FR-096 | 9 | Done |
 | FR-097 | 17, 18 | Planned |
 | FR-098 | 23 | Planned |

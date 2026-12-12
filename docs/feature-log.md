@@ -169,3 +169,23 @@ says where the feature lives, who can use it, and how.
   until tomorrow; notifications still collect in the centre.
 - **Record page** (`/w/<ws>/activity/<id>`): every activity has its own page (notification deep
   links land here); records you can't see answer like missing pages.
+
+## Morning routine and schedules (Task 14)
+
+- **Settings → Morning routine** (also an onboarding step, "Your morning routine"): your time
+  zone; Morning Brief on/off, time (15-minute steps) and days (pick one day for a weekly brief);
+  check-in reminder on/off, time and days; weekly planning reminder (on the workspace's week-start
+  day). **Send me a test brief now** writes a brief and notifies you straight away. **Delivery
+  history** shows your last 20 scheduled runs (Sent / Skipped with the reason / Failed).
+- **What happens at your brief time**: TrueZehn writes your Morning Brief (AI when available) and
+  sends "Your Morning Brief is ready". If you haven't opened it 3 hours later, one reminder: "Your
+  Morning Brief is waiting". Opening the brief or 60-second mode's "Done for today" cancels it.
+- **Check-in reminder**: only if you haven't checked in; skipped when you're on leave, on a
+  holiday, marked not working, or snoozed.
+- **Skips**: leave and holidays skip briefs and reminders; disabled accounts and agents never get
+  deliveries. Daylight-saving changes are handled (your 08:00 stays 08:00).
+- **Workspace defaults** (Settings → Workspace → Default morning routine, admins): default brief
+  time and days and planning time for people who haven't chosen their own. Saving defaults never
+  overwrites anyone's personal routine. Team leads' check-in schedules update their team's default
+  reminders.
+- **Notification category** "Briefs and reminders" in Settings → Notifications controls these.

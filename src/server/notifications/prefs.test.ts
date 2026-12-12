@@ -13,7 +13,7 @@ const ctx = (o: Partial<DeliveryContext> = {}): DeliveryContext => ({
   ...o,
 });
 
-describe("@FR-080 preference resolution", () => {
+describe("@FR-080 @FR-016 preference resolution (quiet hours, digest)", () => {
   it("defaults: in-app on for everything, push on for interrupting categories", () => {
     const d = defaultPrefs();
     expect(d.categories.needs_you.channels).toMatchObject({ in_app: true, push: true });

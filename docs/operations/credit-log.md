@@ -16,3 +16,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-12 | Task 11 build (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Webhook path verified to answer without database calls when unconfigured. Live GitHub verification pending the owner. |
 | 2026-12-12 | Task 12 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Agent E2E passed (slow environment: 54 s just to register). Build-agent token pending the owner. |
 | 2026-12-12 | Task 13 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | One 60-second two-person E2E; axe caught an aria-pressed on a link (fixed). |
+| 2026-12-12 | Task 14 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 1 test brief AI call | | Scheduler uses delayed events (no polling); routine E2E 46 s; live scheduled-fire check run once. |

@@ -3,7 +3,7 @@ import { hopTarget, isStale, MAX_HOP_MS, nextRun, runDate, snapToSlot, zonedTime
 
 const weekdays = [1, 2, 3, 4, 5];
 
-describe("@FR-013 @FR-081 next run", () => {
+describe("@FR-013 @FR-081 @FR-089 next run (DST-safe)", () => {
   it("Africa/Lagos (UTC+1, no DST)", () => {
     const s = { time: "08:30", days: weekdays, timeZone: "Africa/Lagos" };
     expect(nextRun(s, new Date("2026-12-14T06:00:00Z"))?.toISOString()).toBe("2026-12-14T07:30:00.000Z"); // Mon, later today
@@ -39,7 +39,7 @@ describe("@FR-013 @FR-081 next run", () => {
   });
 });
 
-describe("versioned events and long delays", () => {
+describe("@FR-089 versioned events and long delays", () => {
   it("drops events from an older version or a disabled schedule", () => {
     expect(isStale({ version: 2 }, { version: 2, enabled: true })).toBe(false);
     expect(isStale({ version: 1 }, { version: 2, enabled: true })).toBe(true);

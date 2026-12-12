@@ -24,7 +24,7 @@ All calls are server-only (enforced by `src/server/ai/server-only.test.ts`).
 
 | Feature | Where in the app | Code |
 |---|---|---|
-| Morning Brief headline and 3 key points, each citing evidence | `/w/<ws>/today` (auto once a day, **Regenerate**) | `src/server/brief/service.ts`, `src/server/brief/ai.ts` |
+| Morning Brief headline and 3 key points, each citing evidence | `/w/<ws>/today` (written at each person's scheduled brief time, on first visit, or **Regenerate**; **Send me a test brief now**) | `src/server/brief/service.ts`, `src/server/brief/ai.ts`, `src/server/schedules/engine.ts` |
 | Team highlights from the day's check-ins, each point linking to its check-ins | `/w/<ws>/check-ins/team` (**Write highlights**) | `src/server/checkins/ai-service.ts`, `src/server/checkins/ai.ts` |
 | Draft from my work (editable check-in draft from your own logged work) | `/w/<ws>/check-ins` | same files |
 | Owner health check (one tiny call) | `/admin` → Platform health | `src/server/platform/probes.ts` |
@@ -89,6 +89,9 @@ settings.
   (`ON CONFLICT DO NOTHING`); notifications dedupe on `(recipient, dedupe_key)`.
 - **Upserts** for check-ins (one per person per day), briefs (one per person, scope and date),
   preferences.
+- **Exactly-once scheduled runs**: `schedule_runs (schedule_id, slot_at)` is unique, so a
+  duplicated or retried event inserts nothing and sends nothing; `schedules.version` marks older
+  queued events as stale.
 - **JSONB** for blockers, plan state, preferences, activity metadata (GitHub login lookups use
   `metadata->>'githubLogin'`).
 - **Keyset paging** on `(occurred_at, id)` for the Activity feed; descending indexes for feeds,
@@ -115,7 +118,14 @@ migrations folder; (3) Activity feed with filters; (4) Settings → Audit log.
   (claimed, low-power); GitHub webhook secret (encrypted) and webhook buffer keyed by delivery ID;
   agent token index (hashes) and agent request buffer. Store names are prefixed by deploy context.
 - **Async Workloads**: `netlify/functions/github-sync.mts` (12-month GitHub backfill, buffered
-  webhook flush), `netlify/functions/agent-flush.mts` (buffered agent posts). Events carry the
-  deploy context and are ignored by any other context.
+  webhook flush), `netlify/functions/agent-flush.mts` (buffered agent posts), and
+  `netlify/functions/schedule-tick.mts`, the **scheduler**: every personal schedule (Morning Brief,
+  check-in reminder, weekly planning, the 3-hour not-viewed nudge) books one *delayed event* for
+  its exact next slot, so nothing polls and the database sleeps between runs. Events carry the
+  schedule version (stale ones are dropped) and the deploy context (other contexts ignore them);
+  long waits hop in bounded steps. The function hands the run to the app over an HMAC-signed
+  internal call; the run row is unique per schedule and slot, so retries can't double-send.
+- **Scheduled Functions**: `netlify/functions/maintenance-daily.mts` (`@daily`), the only timer:
+  reconciles missed slots, creates missing routines, trims old notifications and run history.
 - **Code-based rate limits** (`netlify.toml`): 20/min on `/api/auth/*`, 120/min on `/api/*`.
 - **Deploy previews** for every push to `dev`, each with its own database branch.
