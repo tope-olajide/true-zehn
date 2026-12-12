@@ -9,6 +9,7 @@ import { placeholderEmail } from "../auth/rules";
 import { gh, installationRepos, installationToken } from "./api";
 import { fromIssue, fromPullRequest, fromRelease, fromWebhook, type GhActivity } from "./normalize";
 import { listBuffered, removeBuffered } from "./store";
+import { adminRecipients, notify } from "../notifications/emit";
 
 type Connection = typeof integrationConnections.$inferSelect;
 
@@ -131,6 +132,7 @@ export async function backfill(connectionId: string, kind: "backfill" | "manual"
     const message = e instanceof Error ? e.message : String(e);
     await db.update(integrationConnections).set({ status: "error", lastError: message.slice(0, 300) }).where(eq(integrationConnections.id, connectionId));
     await db.update(syncRuns).set({ status: "error", error: message.slice(0, 300), finishedAt: new Date() }).where(eq(syncRuns.id, run.id));
+    await notify({ workspaceId: conn.workspaceId, recipients: await adminRecipients(conn.workspaceId), type: "integration.problem", title: "GitHub sync failed", body: message.slice(0, 200), path: "/integrations", dedupeKey: `integration:${conn.id}:${new Date().toISOString().slice(0, 10)}` }).catch(() => 0);
     throw e;
   }
 }

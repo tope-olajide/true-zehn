@@ -3,6 +3,7 @@ import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { teamMembers, teams, user, workspaceMembers, type WorkingHours, type WorkspaceRole } from "@/server/db/schema";
 import { audit } from "@/server/audit";
+import { notify } from "@/server/notifications/emit";
 import { assertCan, can, canManageMember, canSeeTeam, ForbiddenError, roleLabels } from "@/server/authz/policy";
 import { ServiceError } from "@/server/errors";
 import type { Actor } from "@/server/workspaces/service";
@@ -174,6 +175,7 @@ export async function changeMemberRole(actor: Actor, memberId: string, next: Wor
       metadata: { from: roleLabels[target.role], to: roleLabels[next] },
     });
   });
+  await notify({ workspaceId: actor.workspaceId, recipients: [memberId], type: "role.changed", title: `Your role is now ${roleLabels[next]}`, body: `Previously ${roleLabels[target.role]}.`, path: "/settings/members", actorMemberId: actor.memberId, dedupeKey: `role:${memberId}:${Date.now()}` }).catch(() => 0);
 }
 
 export async function setMemberStatus(actor: Actor, memberId: string, status: "active" | "disabled"): Promise<void> {

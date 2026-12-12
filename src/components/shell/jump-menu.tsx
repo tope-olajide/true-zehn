@@ -10,6 +10,7 @@ import {
   UserRoundIcon,
   LayersIcon,
   PencilLineIcon,
+  BellIcon,
   UsersIcon,
   FolderKanbanIcon,
 } from "lucide-react";
@@ -182,6 +183,10 @@ export function JumpMenu({
               >
                 {resolvedTheme === "light" ? <MoonIcon /> : <SunIcon />}
                 Switch to {resolvedTheme === "light" ? "dark" : "light"} theme
+              </CommandItem>
+              <CommandItem value="notifications inbox bell alerts" onSelect={() => go(`/w/${workspace.slug}/notifications`)}>
+                <BellIcon />
+                Notifications
               </CommandItem>
               <CommandItem value="account profile password sessions" onSelect={() => go("/account")}>
                 <UserRoundIcon />

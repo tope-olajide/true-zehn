@@ -146,3 +146,26 @@ says where the feature lives, who can use it, and how.
 - Public pages make no database calls. Webhook and agent paths buffer in Blobs.
 - Every workspace query is scoped by membership; composite keys stop cross-workspace links.
 - Accessibility: WCAG 2.2 AA checks on every journey; keyboard-first navigation.
+
+## Notifications (Task 13)
+
+- **Bell** (top bar): unread count (refreshes as you move between pages; never polls in the
+  background), latest notifications, click one to open the record it's about (marks it read),
+  links to all notifications and preferences.
+- **Notification centre** (`/w/<ws>/notifications`, also in the jump menu): every notification
+  with category, time, read state, and per-channel delivery status ("arrived quietly (quiet
+  hours)", "Email: Not sent (Channel not configured)"). Filter by category or unread only, mark
+  one or all read, mark unread, Older paging.
+- **What notifies you today**: a blocker that waits on you; an action item assigned to you; a
+  decision recorded in your team; an agent shipping in your team; being added to a team; your role
+  changing; (admins) an integration failing to sync. You're never notified about records you can't
+  see, and never about your own actions. Repeats are deduplicated.
+- **Preferences** (Settings → Notifications): per category (Needs you, Team work, People and
+  teams, Integrations) choose channels (In TrueZehn, Browser push, Email, Microsoft Teams, Slack;
+  unconfigured channels say so) and timing (right away or daily digest). Turning off "In
+  TrueZehn" turns the category off. Quiet hours (overnight ranges work), only interrupt on working
+  days, mute teams.
+- **Focus mode and snooze** (Settings → Notifications): hold interruptions for 1, 2 or 4 hours or
+  until tomorrow; notifications still collect in the centre.
+- **Record page** (`/w/<ws>/activity/<id>`): every activity has its own page (notification deep
+  links land here); records you can't see answer like missing pages.

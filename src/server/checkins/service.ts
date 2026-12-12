@@ -18,6 +18,7 @@ import {
   workspaces as workspacesTable,
 } from "@/server/db/schema";
 import { audit } from "@/server/audit";
+import { notifyForActivity } from "@/server/notifications/emit";
 import { assertCan, can, canManageTeam, ForbiddenError } from "@/server/authz/policy";
 import { ServiceError } from "@/server/errors";
 import type { Actor } from "@/server/workspaces/service";
@@ -159,7 +160,7 @@ export async function saveCheckin(actor: Actor, input: SaveInput, today: string)
     if (own.length !== new Set(input.attachedIds).size) throw new ServiceError("You can only attach your own activity.");
   }
 
-  await db.transaction(async (tx) => {
+  const checkinId = await db.transaction(async (tx) => {
     const now = new Date();
     const values = {
       workspaceId: actor.workspaceId,
@@ -210,7 +211,20 @@ export async function saveCheckin(actor: Actor, input: SaveInput, today: string)
 
     await syncCheckinActivities(tx, actor, checkinId, { ...values, plan: [...carried.map((c) => c.text), ...typed].join("\n") || null });
     await audit(tx, { workspaceId: actor.workspaceId, actorId: actor.userId, action: "checkin.submitted", targetType: "checkin", targetId: checkinId });
+    return checkinId;
   });
+  await notifyCheckinBlockers(actor.workspaceId, checkinId);
+}
+
+/** Notifies the people check-in blockers wait on (deduped per blocker and person). */
+export async function notifyCheckinBlockers(workspaceId: string, checkinId: string): Promise<void> {
+  const rows = await getDb()
+    .select({ id: activities.id, title: activities.title, actorMemberId: activities.actorMemberId, teamId: activities.teamId, visibility: activities.visibility, assigneeMemberId: activities.assigneeMemberId, actorName: user.name, memberType: user.memberType })
+    .from(activities)
+    .innerJoin(workspaceMembers, eq(workspaceMembers.id, activities.actorMemberId))
+    .innerJoin(user, eq(user.id, workspaceMembers.userId))
+    .where(and(eq(activities.workspaceId, workspaceId), eq(activities.externalId, checkinId), eq(activities.kind, "blocker")));
+  for (const r of rows) await notifyForActivity({ ...r, workspaceId, kind: "blocker", actorIsAgent: r.memberType === "agent" });
 }
 
 /**

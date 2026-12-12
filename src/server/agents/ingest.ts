@@ -7,6 +7,7 @@ import { and, eq, like, notInArray } from "drizzle-orm";
 import { getDb } from "../db";
 import { activities, checkins, personalAccessTokens, projects, teamMembers, teams, user, workspaceMembers } from "../db/schema";
 import { parsePlanLines, routeBlockers } from "../checkins/rules";
+import { notifyForActivity } from "../notifications/emit";
 import { agentActivitySchema, agentCheckinSchema, type TokenEntry } from "./rules";
 import { listAgentCalls, removeAgentCalls } from "./store";
 
@@ -85,7 +86,23 @@ export async function writeAgentCheckin(entry: TokenEntry, raw: unknown): Promis
         .onConflictDoUpdate({ target: [activities.workspaceId, activities.idempotencyKey], set });
     }
     return { checkinId: row.id };
+  }).then(async (r) => {
+    await notifyCheckinBlockersFn(entry.workspaceId, r.checkinId);
+    return r;
   });
+}
+
+async function agentName(memberId: string): Promise<string> {
+  const [u] = await getDb().select({ name: user.name }).from(workspaceMembers).innerJoin(user, eq(user.id, workspaceMembers.userId)).where(eq(workspaceMembers.id, memberId)).limit(1);
+  return u?.name ?? "An agent";
+}
+
+async function notifyCheckinBlockersFn(workspaceId: string, checkinId: string) {
+  const rows = await getDb()
+    .select({ id: activities.id, title: activities.title, actorMemberId: activities.actorMemberId, teamId: activities.teamId, visibility: activities.visibility, assigneeMemberId: activities.assigneeMemberId })
+    .from(activities)
+    .where(and(eq(activities.workspaceId, workspaceId), eq(activities.externalId, checkinId), eq(activities.kind, "blocker")));
+  for (const r of rows) await notifyForActivity({ ...r, workspaceId, kind: "blocker", actorName: await agentName(r.actorMemberId), actorIsAgent: true });
 }
 
 export async function writeAgentActivity(entry: TokenEntry, raw: unknown): Promise<{ duplicate: boolean }> {
@@ -117,6 +134,7 @@ export async function writeAgentActivity(entry: TokenEntry, raw: unknown): Promi
     })
     .onConflictDoNothing({ target: [activities.workspaceId, activities.idempotencyKey] })
     .returning({ id: activities.id });
+  if (rows.length) await notifyForActivity({ id: rows[0].id, workspaceId: entry.workspaceId, kind: p.kind, title: p.title, actorMemberId: entry.memberId, actorName: await agentName(entry.memberId), actorIsAgent: true, teamId, visibility: teamId ? (p.visibility ?? "team") : "workspace", assigneeMemberId: null });
   return { duplicate: rows.length === 0 };
 }
 

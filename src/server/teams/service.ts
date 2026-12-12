@@ -3,6 +3,7 @@ import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { teamMembers, teams, user, workspaceMembers, type TeamVisibility, type WorkspaceRole } from "@/server/db/schema";
 import { audit } from "@/server/audit";
+import { notify } from "@/server/notifications/emit";
 import { assertCan, canManageTeam, canSeeTeam, ForbiddenError } from "@/server/authz/policy";
 import { slugify } from "@/server/auth/rules";
 import { ServiceError } from "@/server/errors";
@@ -267,6 +268,7 @@ export async function addTeamMember(actor: Actor, teamId: string, memberId: stri
       metadata: { memberId, role },
     });
   });
+  await notify({ workspaceId: actor.workspaceId, recipients: [memberId], type: "team.added", title: `You were added to ${team.name}${role === "lead" ? " as lead" : ""}`, path: `/people/teams/${team.slug}`, actorMemberId: actor.memberId, teamId, dedupeKey: `team-added:${teamId}:${memberId}:${Date.now()}` }).catch(() => 0);
 }
 
 export async function setTeamMemberRole(actor: Actor, teamId: string, memberId: string, role: "lead" | "member"): Promise<void> {

@@ -19,6 +19,7 @@ import { assertCan, can, ForbiddenError } from "@/server/authz/policy";
 import { slugify } from "@/server/auth/rules";
 import { canSeeActivity, type BriefActivity } from "@/server/brief/rules";
 import { ServiceError } from "@/server/errors";
+import { notifyForActivity } from "@/server/notifications/emit";
 import type { Actor } from "@/server/workspaces/service";
 
 export async function myTeams(actor: Actor): Promise<{ id: string; name: string }[]> {
@@ -82,7 +83,7 @@ export async function captureActivity(actor: Actor, input: CaptureInput): Promis
     if (!f) throw new ServiceError("Choose an item you can see.", "followsUpId");
   }
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     if (!projectId && input.newProjectName) projectId = (await createProjectTx(tx, actor, input.newProjectName, input.teamId)).id;
     const [row] = await tx
       .insert(activities)
@@ -119,6 +120,11 @@ export async function captureActivity(actor: Actor, input: CaptureInput): Promis
     }
     return { id: row.id, duplicate: false };
   });
+  if (!result.duplicate) {
+    const [me] = await db.select({ name: user.name }).from(user).where(eq(user.id, actor.userId)).limit(1);
+    await notifyForActivity({ id: result.id, workspaceId: actor.workspaceId, kind: input.kind, title: input.title, actorMemberId: actor.memberId, actorName: me?.name ?? "A teammate", teamId: input.teamId, visibility: input.visibility, assigneeMemberId: input.assigneeMemberId });
+  }
+  return result;
 }
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];

@@ -10,6 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 import type { ShellUser, ShellWorkspace } from "./types";
 import { DemoBanner } from "./demo-banner";
 import { CaptureDialog } from "@/components/activity/capture-dialog";
+import { NotificationBell } from "@/components/notifications/bell";
 import { can } from "@/server/authz/policy";
 
 export function AppShell({
@@ -39,6 +40,7 @@ export function AppShell({
           <JumpMenu user={user} workspace={workspace} workspaces={workspaces} />
           <div className="ml-auto flex items-center gap-1">
             <CaptureDialog slug={workspace.slug} canWrite={can(workspace.role, "content.write")} />
+            <NotificationBell slug={workspace.slug} />
             <ThemeToggle />
           </div>
         </header>
