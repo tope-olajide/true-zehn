@@ -54,7 +54,7 @@ test("@FR-017 @FR-018 @FR-021 @FR-096 a blocker reaches a teammate's brief; priv
   await page.goto(`${ws}/check-ins`);
   await page.getByLabel("What did you get done?").fill("Shipped the login page");
   await page.getByLabel("What's your plan for today?").fill("- Write the API docs\n- Review Bea's PR");
-  await page.getByLabel("Blocker 1").fill("Need staging API keys");
+  await page.getByLabel("Blocker 1", { exact: true }).fill("Need staging API keys");
   await page.getByLabel("Waiting on (blocker 1)").selectOption({ label: "Waiting on Bea Mate" });
   await page.getByLabel("Private reflection").fill("Feeling stretched this week");
   await page.getByLabel("Energy 2 of 5").check();

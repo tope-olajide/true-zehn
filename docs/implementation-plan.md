@@ -26,7 +26,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
 | 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
 | | 8 | AI service, Morning Brief generation, usage controls | Done |
-| | 9 | Check-ins | Planned |
+| | 9 | Check-ins | Done |
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Planned |
 | | 11 | Integration framework, GitHub, live workspace | Planned |
 | | 12 | Agent teammates (part 1) | Planned |
@@ -269,12 +269,12 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-014 | 14 | Planned |
 | FR-015 | 16 | Planned |
 | FR-016 | 13, 14 | Planned |
-| FR-017 | 9 | Planned |
-| FR-018 | 9 | Planned |
-| FR-019 | 9 | Planned |
-| FR-020 | 9 | Planned |
-| FR-021 | 9 | Planned |
-| FR-022 | 9, 14 | Planned |
+| FR-017 | 9 | Done |
+| FR-018 | 9 | Done |
+| FR-019 | 9 | Done |
+| FR-020 | 9 | In progress (custom team questions done; reusable question-set templates not yet) |
+| FR-021 | 9 | Done |
+| FR-022 | 9, 14 | In progress (not working today, snooze, leave, holidays done; quiet mode and focus days in 14) |
 | FR-023 | 28 | Planned |
 | FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
 | FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
@@ -282,7 +282,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-027 | 10 | Planned |
 | FR-028 | 29, 30 | Planned |
 | FR-029 | 16, 29 | Planned |
-| FR-030 | 9, 17 | Planned |
+| FR-030 | 9, 17 | In progress (check-in side done) |
 | FR-031 | 32 | Planned |
 | FR-032 | 19 | Planned |
 | FR-033 | 19 | Planned |
@@ -324,7 +324,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-069 | 12, 32, 33 | Planned |
 | FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Done |
-| FR-072 | 9, 19 | Planned |
+| FR-072 | 9, 19 | In progress (check-in and activity visibility done; library in 19) |
 | FR-073 | 34 | Planned |
 | FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
 | FR-075 | 34 | Planned |
@@ -348,7 +348,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-093 | 4, 11 | Planned |
 | FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
 | FR-095 | 8, 14 | In progress (60-second mode, Listen, Since you were away, New markers done; not-viewed reminder in 14) |
-| FR-096 | 9 | Planned |
+| FR-096 | 9 | Done |
 | FR-097 | 17, 18 | Planned |
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Planned |
