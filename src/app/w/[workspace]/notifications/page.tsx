@@ -68,7 +68,7 @@ async function Notifications({ params, searchParams }: { params: PageProps<"/w/[
           </Button>
         ))}
         <Button asChild size="sm" variant={unreadOnly ? "secondary" : "ghost"}>
-          <Link href={href({ unread: !unreadOnly })} aria-pressed={unreadOnly}>
+          <Link href={href({ unread: !unreadOnly })} aria-current={unreadOnly ? "page" : undefined}>
             Unread only
           </Link>
         </Button>
