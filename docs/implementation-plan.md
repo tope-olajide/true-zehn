@@ -52,6 +52,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Planned |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Planned |
 | | 34 | Governance and enterprise administration | Planned |
+| Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
 | Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
 
 ## Tasks and acceptance criteria
