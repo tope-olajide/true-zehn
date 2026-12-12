@@ -55,7 +55,8 @@ export function PushDevice({ configured, devices, testPath }: { configured: bool
         toast.success("Push is on for this device");
         router.refresh();
       } catch (e) {
-        setErr(e instanceof Error ? e.message : "Couldn't turn on push.");
+        const msg = e instanceof Error ? e.message : "";
+        setErr(/Registration failed|push service/i.test(msg) ? "This browser couldn't reach its push service. Check you're online and not in a private window, then try again." : msg || "Couldn't turn on push.");
       }
     });
 
