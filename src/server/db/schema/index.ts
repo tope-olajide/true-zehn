@@ -2,3 +2,4 @@ export * from "./platform";
 export * from "./auth";
 export * from "./workspace";
 export * from "./activity";
+export * from "./brief";

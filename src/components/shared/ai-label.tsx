@@ -9,14 +9,17 @@ import { cn } from "@/lib/utils";
 export function AiLabel({
   model,
   generatedAt,
+  when: whenText,
   className,
 }: {
   model: string;
   generatedAt: Date | string;
+  /** Preformatted time in the reader's zone (avoids server/browser differences). */
+  when?: string;
   className?: string;
 }) {
   const at = typeof generatedAt === "string" ? new Date(generatedAt) : generatedAt;
-  const when = at.toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+  const when = whenText ?? at.toISOString().slice(0, 16).replace("T", " ") + " UTC";
   return (
     <Tooltip>
       <TooltipTrigger asChild>

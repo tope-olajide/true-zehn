@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  saveAiLimitsAction,
   issueResetLinkAction,
   runHealthChecksAction,
   saveSignupLimitsAction,
@@ -136,8 +137,8 @@ export function LowPowerForm({ on }: { on: boolean }) {
             {on ? <Badge variant="attention">On</Badge> : <Badge variant="muted">Off</Badge>}
           </FieldLabel>
           <FieldDescription>
-            Closes public sign-ups now. In later releases it also limits AI regeneration and scheduled deliveries to the
-            owner and judge. Stored in Netlify Blobs, so switching it never wakes the database or needs a redeploy.
+            Closes public sign-ups and pauses AI for everyone except the owner (briefs fall back to the rules-based summary).
+            Scheduled deliveries join this switch in a later release. Stored in Netlify Blobs, so switching it never wakes the database or needs a redeploy.
           </FieldDescription>
         </FieldContent>
         <Switch id={id} name="lowPower" defaultChecked={on} />
@@ -190,5 +191,21 @@ export function ResetLinkForm() {
         </Field>
       ) : null}
     </div>
+  );
+}
+
+export function AiLimitsForm({ perDay, monthly }: { perDay: number; monthly: number }) {
+  const [state, action] = useActionState<LimitsState, FormData>(saveAiLimitsAction, {});
+  useEffect(() => {
+    if (state.saved) toast.success("AI limits saved");
+  }, [state]);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-4">
+      <FieldGroup className="grid gap-4 sm:grid-cols-2">
+        <TextField name="aiActionsPerUserPerDay" label="AI actions per person per day" type="number" min={0} max={500} defaultValue={String(perDay)} error={state.fieldErrors?.aiActionsPerUserPerDay} />
+        <TextField name="monthlyAiCredits" label="Monthly AI budget (credits)" type="number" min={0} max={300} step="0.5" defaultValue={String(monthly)} error={state.fieldErrors?.monthlyAiCredits} />
+      </FieldGroup>
+      <Pending label="Save AI limits" pending="Saving…" variant="outline" />
+    </form>
   );
 }

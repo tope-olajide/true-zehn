@@ -1,8 +1,11 @@
-import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, UserPlusIcon } from "lucide-react";
+import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, SparklesIcon, UserPlusIcon } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { HealthPanel, LowPowerForm, ResetLinkForm, SignupLimitsForm } from "@/components/admin/admin-panels";
+import { AiLimitsForm, HealthPanel, LowPowerForm, ResetLinkForm, SignupLimitsForm } from "@/components/admin/admin-panels";
+import { Progress } from "@/components/ui/progress";
+import { aiConfigured } from "@/server/ai/gateway";
+import { usageSummary } from "@/server/ai/usage";
 import { Badge } from "@/components/ui/badge";
 import { listRecentResetLinks } from "@/server/admin/reset-links";
 import { PageHeader } from "@/components/shared/page-header";
@@ -29,6 +32,7 @@ async function Admin() {
     readFlags(),
     listRecentResetLinks(),
   ]);
+  const usage = await usageSummary();
   const now = new Date();
   const limits = settings?.limits ?? { dailySignups: 2, totalSignups: 15 };
 
@@ -55,6 +59,31 @@ async function Admin() {
         </SectionCard>
         <SectionCard title="Cost controls" icon={BatteryLowIcon} description="Turn on if credit usage passes the thresholds in the credit budget.">
           <LowPowerForm on={flags.lowPower} />
+        </SectionCard>
+        <SectionCard
+          className="lg:col-span-2"
+          title="Usage & limits"
+          icon={SparklesIcon}
+          description="Estimated from token counts at Netlify's rate of 180 credits per US dollar. Netlify's usage page is the source of truth."
+        >
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <p className="text-sm">
+                AI Gateway on this deploy:{" "}
+                {aiConfigured() ? <Badge variant="success">Active</Badge> : <Badge variant="muted">Not active</Badge>}
+              </p>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm">
+                  This month: <strong>{usage.monthCredits.toFixed(2)}</strong> of {usage.limits.monthlyAiCredits} AI credits ({usage.monthCalls} calls; {usage.todayCalls} today)
+                </p>
+                <Progress value={usage.limits.monthlyAiCredits ? Math.min(100, (usage.monthCredits / usage.limits.monthlyAiCredits) * 100) : 100} aria-label="Monthly AI budget used" />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Skipped or fallback this month: {(usage.byStatus.blocked ?? 0) + (usage.byStatus.error ?? 0) + (usage.byStatus.rejected ?? 0)} (blocked {usage.byStatus.blocked ?? 0}, failed {usage.byStatus.error ?? 0}, rejected by the evidence check {usage.byStatus.rejected ?? 0}). Briefs fall back to the rules-based summary whenever AI isn&apos;t used.
+              </p>
+            </div>
+            <AiLimitsForm perDay={usage.limits.aiActionsPerUserPerDay} monthly={usage.limits.monthlyAiCredits} />
+          </div>
         </SectionCard>
         <SectionCard
           className="lg:col-span-2"

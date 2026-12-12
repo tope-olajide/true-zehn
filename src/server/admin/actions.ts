@@ -76,3 +76,29 @@ export async function issueResetLinkAction(_prev: ResetLinkState, formData: Form
     return toActionError(e, { username });
   }
 }
+
+const aiLimitsSchema = z.object({
+  aiActionsPerUserPerDay: z.coerce.number().int().min(0, "Use 0 or more.").max(500, "Use 500 or fewer."),
+  monthlyAiCredits: z.coerce.number().min(0, "Use 0 or more.").max(300, "The Free plan has 300 credits a month."),
+});
+
+/** Owner sets the per-person daily AI cap and the monthly AI credit budget (FR-090). */
+export async function saveAiLimitsAction(_prev: LimitsState, formData: FormData): Promise<LimitsState> {
+  const owner = await requireOwner();
+  const parsed = aiLimitsSchema.safeParse({ aiActionsPerUserPerDay: formData.get("aiActionsPerUserPerDay"), monthlyAiCredits: formData.get("monthlyAiCredits") });
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { fieldErrors };
+  }
+  const db = getDb();
+  const [row] = await db.select({ limits: instanceSettings.limits }).from(instanceSettings).limit(1);
+  const limits = { ...(row?.limits ?? { dailySignups: 2, totalSignups: 15 }), ...parsed.data } as typeof instanceSettings.$inferInsert.limits & object;
+  await db
+    .insert(instanceSettings)
+    .values({ id: 1, limits, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: instanceSettings.id, set: { limits, updatedAt: new Date() } });
+  await db.insert(auditLogs).values({ actorId: owner.id, action: "instance.ai_limits.updated", targetType: "instance", targetId: "1", metadata: parsed.data });
+  revalidatePath("/admin");
+  return { saved: true };
+}

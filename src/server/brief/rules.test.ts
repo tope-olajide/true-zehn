@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { captureSchema } from "@/server/activity/schema";
-import { buildBrief, canSeeActivity, movedWindowStart, type BriefActivity, type Viewer } from "./rules";
+import { awayStart, buildBrief, buildTeamBrief, canSeeActivity, movedWindowStart, type BriefActivity, type Viewer } from "./rules";
 
 const me = "m-me";
 const viewer: Viewer = { memberId: me, teamIds: new Set(["t-web"]) };
@@ -139,5 +139,40 @@ describe("what-moved window", () => {
   it("handles DST (America/Los_Angeles, Mar 9 2026 after the Mar 8 change)", () => {
     expect(movedWindowStart(new Date("2026-03-10T17:00:00Z"), "America/Los_Angeles", weekdays).toISOString()).toBe("2026-03-09T07:00:00.000Z");
     expect(movedWindowStart(new Date("2026-03-09T17:00:00Z"), "America/Los_Angeles", weekdays).toISOString()).toBe("2026-03-06T08:00:00.000Z");
+  });
+});
+
+describe("@FR-012 team brief", () => {
+  it("covers one team only, respects visibility, and has nothing personal", () => {
+    const b = buildTeamBrief({
+      now,
+      viewer,
+      windowStart: new Date("2026-12-11T00:00:00Z"),
+      states: new Map(),
+      myTeams: [],
+      teamId: "t-web",
+      teamName: "Web",
+      activities: [
+        act({ kind: "shipped", title: "web shipped" }),
+        act({ kind: "shipped", title: "api shipped", visibility: "workspace", teamId: "t-api" }),
+        act({ kind: "shipped", title: "private", visibility: "private" }),
+        act({ kind: "blocker", title: "web blocker", assigneeMemberId: me }),
+        act({ kind: "plan", title: "my plan", actorMemberId: me }),
+      ],
+    });
+    expect(b.moved.map((i) => i.activity.title)).toEqual(["web shipped"]);
+    expect(b.attention[0].reason).toBe("Open blocker in Web, waiting on someone.");
+    expect(b.next.map((i) => i.activity.title)).toEqual(["my plan"]);
+    expect(b.headline).not.toContain("waiting on you");
+  });
+});
+
+describe("@FR-095 since you were away", () => {
+  const wk = [1, 2, 3, 4, 5];
+  it("triggers after 2+ unopened working days", () => {
+    expect(awayStart("2026-12-09", "2026-12-14", wk)).toBe("2026-12-10"); // Thu, Fri missed
+    expect(awayStart("2026-12-11", "2026-12-14", wk)).toBeNull(); // only the weekend passed
+    expect(awayStart("2026-12-10", "2026-12-14", wk)).toBeNull(); // one working day (Fri)
+    expect(awayStart(null, "2026-12-14", wk)).toBeNull();
   });
 });

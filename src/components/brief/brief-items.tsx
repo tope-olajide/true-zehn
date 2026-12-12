@@ -27,6 +27,7 @@ export type BriefItemView = {
   whenIso: string;
   reason: string;
   reviewed: boolean;
+  isNew?: boolean;
 };
 
 type Dates = { format: string; timeZone: string };
@@ -98,7 +99,7 @@ function DismissDialog({ open, onOpenChange, onConfirm, title }: { open: boolean
   );
 }
 
-function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string; dates: Dates; run: (id: string, op: string, reason?: string) => void }) {
+function ItemRow({ item, slug, dates, run, readOnly }: { item: BriefItemView; slug: string; dates: Dates; run: (id: string, op: string, reason?: string) => void; readOnly?: boolean }) {
   const [why, setWhy] = useState(false);
   const [dismiss, setDismiss] = useState(false);
   return (
@@ -107,6 +108,7 @@ function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={kindVariant[item.kind]}>{KIND_LABELS[item.kind]}</Badge>
           <span className={cn("font-medium", item.reviewed && "text-muted-foreground")}>{item.title}</span>
+          {item.isNew && !item.reviewed ? <Badge variant="info">New</Badge> : null}
           {item.reviewed ? (
             <Badge variant="muted">
               <CheckIcon data-icon="inline-start" aria-hidden />
@@ -122,6 +124,7 @@ function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string
         <HelpCircleIcon data-icon="inline-start" />
         <span className="hidden md:inline">Why?</span>
       </Button>
+      {readOnly ? null : (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon-sm" aria-label={`More for "${item.title}"`}>
@@ -143,7 +146,8 @@ function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <EvidenceDrawer slug={slug} activityId={item.id} reason={item.reason} open={why} onOpenChange={setWhy} dates={dates} onResolve={(op) => run(item.id, op)} />
+      )}
+      <EvidenceDrawer slug={slug} activityId={item.id} reason={item.reason} open={why} onOpenChange={setWhy} dates={dates} onResolve={(op) => run(item.id, op)} allowResolve={!readOnly} />
       <DismissDialog open={dismiss} onOpenChange={setDismiss} title={item.title} onConfirm={(reason) => run(item.id, "dismissed", reason)} />
     </li>
   );
@@ -152,7 +156,7 @@ function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string
 const PREVIEW = 5;
 
 /** A brief section's items: compact by default with "Show all". */
-export function BriefItemList({ items, slug, dates, empty }: { items: BriefItemView[]; slug: string; dates: Dates; empty: string }) {
+export function BriefItemList({ items, slug, dates, empty, readOnly }: { items: BriefItemView[]; slug: string; dates: Dates; empty: string; readOnly?: boolean }) {
   const { run, hiddenForm } = useItemOps(slug);
   const [all, setAll] = useState(false);
   if (!items.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
@@ -162,7 +166,7 @@ export function BriefItemList({ items, slug, dates, empty }: { items: BriefItemV
       {hiddenForm}
       <ul className="flex flex-col divide-y">
         {shown.map((i) => (
-          <ItemRow key={i.id} item={i} slug={slug} dates={dates} run={run} />
+          <ItemRow key={i.id} item={i} slug={slug} dates={dates} run={run} readOnly={readOnly} />
         ))}
       </ul>
       {items.length > PREVIEW ? (

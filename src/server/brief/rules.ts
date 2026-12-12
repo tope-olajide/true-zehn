@@ -181,3 +181,47 @@ export function summarize(s: Pick<Brief, "attention" | "moved" | "next" | "actio
   if (points.length < 3 && s.moved[1]) points.push(`Also moved: ${s.moved[1].activity.title}`);
   return { headline, keyPoints: points.slice(0, 3) };
 }
+
+/**
+ * Team brief (FR-012): the same sections for one team, from the reader's point of view, so
+ * visibility still applies. Nothing personal: no "waiting on you", no personal action list.
+ */
+export function buildTeamBrief(input: BriefInput & { teamId: string; teamName: string }): Brief {
+  const { now, viewer, windowStart, states, teamId } = input;
+  const visible = input.activities.filter((a) => a.teamId === teamId && canSeeActivity(viewer, a) && states.get(a.id) !== "dismissed");
+  const item = (a: BriefActivity, reason: string, score: number): BriefItem => ({ activity: a, reason, score, reviewed: states.get(a.id) === "reviewed" });
+  const ago = (a: BriefActivity) => freshness(now, a.occurredAt);
+  const attention = visible
+    .filter((a) => a.kind === "blocker" && !a.resolvedAt)
+    .map((a) => item(a, `Open blocker in ${input.teamName}${a.assigneeMemberId ? ", waiting on someone" : ""}.`, 60 + ago(a)));
+  const moved = visible
+    .filter((a) => movedWeight[a.kind] !== undefined && a.occurredAt >= windowStart)
+    .map((a) => item(a, `${movedLabel[a.kind]} by ${a.actorName} in ${input.teamName}.`, (movedWeight[a.kind] ?? 0) + ago(a)));
+  const next = visible.filter((a) => a.kind === "plan" && a.occurredAt >= windowStart).map((a) => item(a, `${a.actorName}'s plan for ${input.teamName}.`, ago(a)));
+  const actions = visible.filter((a) => a.kind === "action" && !a.resolvedAt).map((a) => item(a, `Open action item in ${input.teamName}.`, 50 + ago(a)));
+  const full = buildBrief({ ...input, activities: visible, myTeams: [{ id: teamId, name: input.teamName }] });
+  [attention, moved, next, actions].forEach((l) => l.sort(byScore));
+  const { headline, keyPoints } = summarize({ attention, moved, next, actions });
+  return { headline: headline.replace("waiting on you", "waiting"), keyPoints, attention, moved, next, actions, pulse: full.pulse };
+}
+
+/**
+ * Since you were away (FR-095): if two or more of the reader's working days passed without opening
+ * a brief, return the date (YYYY-MM-DD) the catch-up should start from; otherwise null.
+ */
+export function awayStart(lastViewedOn: string | null, today: string, workingDays: number[]): string | null {
+  if (!lastViewedOn || lastViewedOn >= today) return null;
+  const days = workingDays.length ? workingDays : [1, 2, 3, 4, 5];
+  let missed = 0;
+  const d = new Date(`${lastViewedOn}T12:00:00Z`);
+  for (;;) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const iso = d.toISOString().slice(0, 10);
+    if (iso >= today) break;
+    if (days.includes(d.getUTCDay())) missed++;
+  }
+  if (missed < 2) return null;
+  const start = new Date(`${lastViewedOn}T12:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + 1);
+  return start.toISOString().slice(0, 10);
+}

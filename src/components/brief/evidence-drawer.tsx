@@ -25,6 +25,7 @@ export function EvidenceDrawer({
   onOpenChange,
   dates,
   onResolve,
+  allowResolve = true,
 }: {
   slug: string;
   activityId: string;
@@ -33,6 +34,7 @@ export function EvidenceDrawer({
   onOpenChange: (open: boolean) => void;
   dates: { format: string; timeZone: string };
   onResolve: (op: "resolve" | "reopen") => void;
+  allowResolve?: boolean;
 }) {
   const [ev, setEv] = useState<Evidence | null | undefined>(undefined);
   useEffect(() => {
@@ -134,7 +136,7 @@ export function EvidenceDrawer({
                   </ul>
                 </div>
               ) : null}
-              {ev.canResolve ? (
+              {ev.canResolve && allowResolve ? (
                 <Button
                   variant={ev.resolvedAt ? "outline" : "default"}
                   size="sm"
