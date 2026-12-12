@@ -128,7 +128,8 @@ test("auth pages have no WCAG A/AA violations", async ({ page }) => {
   for (const path of ["/sign-in", "/register", "/setup"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    // Deploy previews inject Netlify's toolbar in an iframe; it isn't part of the app.
+    const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(r.violations.map((v) => `${path} ${v.id}`)).toEqual([]);
   }
 });

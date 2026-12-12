@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
@@ -21,6 +22,17 @@ const password = "a long enough passphrase";
 const newPassword = "an even longer passphrase";
 let ws = "";
 let inviteLink = "";
+
+/** Reads gitignored .env.local (E2E_PREVIEW_OWNER, E2E_PREVIEW_OWNER_PASSWORD) if present. */
+function localEnv(): Record<string, string> | null {
+  if (!existsSync(".env.local")) return null;
+  return Object.fromEntries(
+    readFileSync(".env.local", "utf8")
+      .split(/\r?\n/)
+      .filter((l) => l.includes("=") && !l.startsWith("#"))
+      .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
+  );
+}
 
 function sql(query: string) {
   execSync(`netlify database connect --query "${query.replaceAll('"', '\\"')}"`, { stdio: "pipe" });
@@ -258,10 +270,13 @@ test("@FR-004 people outside the workspace can't see its teams", async ({ page }
 });
 
 test("@FR-092 owner issues a one-time reset link; it sets a new password once", async ({ page, browser }) => {
-  test.skip(!LOCAL, "promotes a test user to instance owner; local only");
-  sql(`UPDATE "user" SET instance_role = 'owner' WHERE username = '${owner.username}'`);
+  // Remote runs sign in as the instance owner from .env.local; local runs promote the test owner.
+  const remoteOwner = !LOCAL ? localEnv() : null;
+  test.skip(!LOCAL && !remoteOwner?.E2E_PREVIEW_OWNER_PASSWORD, "needs an instance owner account");
+  if (LOCAL) sql(`UPDATE "user" SET instance_role = 'owner' WHERE username = '${owner.username}'`);
   try {
-    await signIn(page, owner.username);
+    if (remoteOwner) await signIn(page, remoteOwner.E2E_PREVIEW_OWNER, remoteOwner.E2E_PREVIEW_OWNER_PASSWORD);
+    else await signIn(page, owner.username);
     await page.goto("/admin");
     await page.getByLabel("Username").fill(member.username);
     await page.getByRole("button", { name: "Create reset link" }).click();
@@ -286,6 +301,6 @@ test("@FR-092 owner issues a one-time reset link; it sets a new password once", 
     await expect(b.getByText("already been used")).toBeVisible({ timeout: 30_000 });
     await ctx.close();
   } finally {
-    sql(`UPDATE "user" SET instance_role = 'user' WHERE username = '${owner.username}'`);
+    if (LOCAL) sql(`UPDATE "user" SET instance_role = 'user' WHERE username = '${owner.username}'`);
   }
 });
