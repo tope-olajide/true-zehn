@@ -9,6 +9,8 @@ import { JumpMenu } from "./jump-menu";
 import { ThemeToggle } from "./theme-toggle";
 import type { ShellUser, ShellWorkspace } from "./types";
 import { DemoBanner } from "./demo-banner";
+import { CaptureDialog } from "@/components/activity/capture-dialog";
+import { can } from "@/server/authz/policy";
 
 export function AppShell({
   user,
@@ -36,6 +38,7 @@ export function AppShell({
           <Separator orientation="vertical" className="mx-1 h-5" />
           <JumpMenu user={user} workspace={workspace} workspaces={workspaces} />
           <div className="ml-auto flex items-center gap-1">
+            <CaptureDialog slug={workspace.slug} canWrite={can(workspace.role, "content.write")} />
             <ThemeToggle />
           </div>
         </header>

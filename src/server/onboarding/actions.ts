@@ -88,5 +88,5 @@ export async function finishOnboardingAction(formData: FormData): Promise<void> 
   const actor = await actorFromForm(formData);
   await completeOnboarding(actor);
   refreshWorkspace(actor.workspaceSlug);
-  redirect(`/w/${actor.workspaceSlug}`);
+  redirect(`/w/${actor.workspaceSlug}/today`);
 }

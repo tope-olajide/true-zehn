@@ -38,6 +38,25 @@ export function isWorkingNow(hours: { start: string; end: string; days: number[]
   return hours.start <= hours.end ? hm >= hours.start && hm < hours.end : hm >= hours.start || hm < hours.end;
 }
 
+/** Calendar date (y, m 1-12, d) and weekday (0 = Sunday) of `now` in a zone. */
+export function zonedDate(now: Date, tz: string): { y: number; m: number; d: number; weekday: number } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return { y: Number(get("year")), m: Number(get("month")), d: Number(get("day")), weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday")) };
+}
+
+/** The UTC instant of local midnight on y-m-d in a zone (DST-safe: corrects with the zone's offset at that time). */
+export function zonedMidnight(y: number, m: number, d: number, tz: string): Date {
+  const guess = Date.UTC(y, m - 1, d);
+  const offsetAt = (t: number) => {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(t));
+    const g = (k: string) => Number(p.find((x) => x.type === k)?.value);
+    return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - t;
+  };
+  const first = guess - offsetAt(guess);
+  return new Date(guess - offsetAt(first));
+}
+
 export type DateFormatKey = "medium" | "iso" | "dmy" | "mdy";
 
 /**

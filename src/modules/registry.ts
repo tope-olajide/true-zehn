@@ -45,9 +45,9 @@ export const modules: ModuleEntry[] = [
     path: "today",
     icon: SunriseIcon,
     group: "primary",
-    shipped: false,
-    keywords: ["today", "briefing"],
-    onboarding: { id: "routine", title: "Your morning routine", order: 50 },
+    shipped: true,
+    keywords: ["today", "briefing", "attention", "focus"],
+    // The "Your morning routine" onboarding step (order 50) arrives with schedules in Task 14.
   },
   { id: "checkins", label: "Check-ins", path: "check-ins", icon: MessagesSquareIcon, group: "primary", shipped: false },
   { id: "activity", label: "Activity", path: "activity", icon: ActivityIcon, group: "primary", shipped: false },

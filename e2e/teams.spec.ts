@@ -103,8 +103,9 @@ test("@FR-002 @FR-003 @FR-007 owner creates a workspace and completes onboarding
   await page.getByRole("button", { name: "Save and continue" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("You're set", { timeout: 30_000 });
-  await page.getByRole("button", { name: "Go to the workspace" }).click();
-  await expect(page).toHaveURL(new RegExp(`${ws}$`), { timeout: 30_000 });
+  await page.getByRole("button", { name: "Open my Morning Brief" }).click();
+  await expect(page).toHaveURL(new RegExp(`${ws}/today$`), { timeout: 30_000 });
+  await page.goto(ws);
   await expect(page.getByText("Finish setting up")).toHaveCount(0);
 
   // Data survives a reload: the team exists and the owner leads it.

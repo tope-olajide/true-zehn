@@ -9,6 +9,7 @@ import {
   SunIcon,
   UserRoundIcon,
   LayersIcon,
+  PencilLineIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,8 @@ import {
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
 import { moduleHref, shippedModules } from "@/modules/registry";
+import { openCapture } from "@/components/activity/capture-dialog";
+import { can } from "@/server/authz/policy";
 import { signOutAction } from "@/server/auth/actions";
 import type { ShellUser, ShellWorkspace } from "./types";
 
@@ -109,6 +112,18 @@ export function JumpMenu({
             ) : null}
             <CommandSeparator />
             <CommandGroup heading="Actions">
+              {can(workspace.role, "content.write") ? (
+                <CommandItem
+                  value="log work capture shipped progress blocker decision plan action"
+                  onSelect={() => {
+                    setOpen(false);
+                    openCapture();
+                  }}
+                >
+                  <PencilLineIcon />
+                  Log work
+                </CommandItem>
+              ) : null}
               <CommandItem value="create new workspace" onSelect={() => go("/app?new=1")}>
                 <PlusIcon />
                 Create workspace
