@@ -264,6 +264,7 @@ export type TeamPerson = {
   memberId: string;
   name: string;
   username: string | null;
+  isAgent: boolean;
   state: DayState;
   checkin: Omit<CheckinRecord, "reflection" | "energy"> | null;
   answers: { questionId: string; answer: string }[];
@@ -279,11 +280,11 @@ export async function teamDay(actor: Actor, teamId: string, date: string, worksp
   const [teamRow] = await db.select({ id: teams.id, name: teams.name, checkinDays: teams.checkinDays, checkinDueTime: teams.checkinDueTime, visibility: teams.visibility }).from(teams).where(and(eq(teams.workspaceId, actor.workspaceId), eq(teams.id, teamId))).limit(1);
   if (!teamRow) return null;
   const people = await db
-    .select({ memberId: workspaceMembers.id, name: user.name, username: user.username, timezone: workspaceMembers.timezone, teamRole: teamMembers.role })
+    .select({ memberId: workspaceMembers.id, name: user.name, username: user.username, timezone: workspaceMembers.timezone, teamRole: teamMembers.role, memberType: user.memberType })
     .from(teamMembers)
     .innerJoin(workspaceMembers, eq(workspaceMembers.id, teamMembers.memberId))
     .innerJoin(user, eq(user.id, workspaceMembers.userId))
-    .where(and(eq(teamMembers.teamId, teamId), eq(workspaceMembers.status, "active"), eq(user.memberType, "human")))
+    .where(and(eq(teamMembers.teamId, teamId), eq(workspaceMembers.status, "active")))
     .orderBy(asc(user.name));
   const ids = people.map((p) => p.memberId);
   const viewer = { memberId: actor.memberId, teamIds: new Set(myTeamsList.map((t) => t.id)) };
@@ -308,6 +309,7 @@ export async function teamDay(actor: Actor, teamId: string, date: string, worksp
       memberId: p.memberId,
       name: p.name,
       username: p.username,
+      isAgent: p.memberType === "agent",
       state,
       checkin: pub && pub.status === "submitted" ? pub : null,
       answers: row ? answers.filter((a) => a.checkinId === row.id).map(({ questionId, answer }) => ({ questionId, answer })) : [],

@@ -5,3 +5,4 @@ export * from "./activity";
 export * from "./brief";
 export * from "./checkins";
 export * from "./integrations";
+export * from "./agents";

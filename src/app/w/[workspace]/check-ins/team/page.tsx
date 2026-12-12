@@ -1,4 +1,4 @@
-import { AlertCircleIcon, CalendarClockIcon, ChevronLeftIcon, ChevronRightIcon, MessageSquareTextIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import { AlertCircleIcon, BotIcon, CalendarClockIcon, ChevronLeftIcon, ChevronRightIcon, MessageSquareTextIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -147,6 +147,12 @@ async function TeamCheckins({ params, searchParams }: { params: PageProps<"/w/[w
                 ) : (
                   <span className="font-medium">{p.name}</span>
                 )}
+                {p.isAgent ? (
+                  <Badge variant="agent">
+                    <BotIcon data-icon="inline-start" aria-hidden />
+                    Agent
+                  </Badge>
+                ) : null}
                 <Badge variant={stateVariant[p.state]}>{STATE_LABELS[p.state]}</Badge>
               </div>
               {p.checkin ? (

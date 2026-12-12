@@ -12,6 +12,7 @@ async function Nav({ params }: { params: LayoutProps<"/w/[workspace]/settings">[
   const items: SettingsNavItem[] = [{ href: base, label: "Your profile" }];
   if (can(actor.role, "workspace.update")) items.push({ href: `${base}/workspace`, label: "Workspace" });
   items.push({ href: `${base}/members`, label: "Members and roles" });
+  items.push({ href: `${base}/agents`, label: "Agents" });
   if (can(actor.role, "invites.create")) items.push({ href: `${base}/invites`, label: "Invites" });
   if (can(actor.role, "audit.view")) items.push({ href: `${base}/audit`, label: "Audit log" });
   return <SettingsNav items={items} />;
