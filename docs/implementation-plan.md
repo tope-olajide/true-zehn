@@ -30,7 +30,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Done |
 | | 11 | Integration framework, GitHub, live workspace | In progress (built and deployed to preview; waiting for the owner to create the GitHub App and connect the repo) |
 | | 12 | Agent teammates (part 1) | Done |
-| 4 Notifications | 13 | Notification centre and preferences | Planned |
+| 4 Notifications | 13 | Notification centre and preferences | Done |
 | | 14 | Scheduling engine and morning routine | Planned |
 | | 15 | Browser push | Planned |
 | | 16 | Teams, Slack (outbound), email channels (CP2) | Planned |
@@ -260,7 +260,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-004 | 4, 5 | Done |
 | FR-005 | 5, 16 | In progress (links done; email in 16) |
 | FR-006 | 5 | Done |
-| FR-007 | 5, 13 | In progress (profile, time zone, locale done; notification preferences in 13) |
+| FR-007 | 5, 13 | Done |
 | FR-008 | 8 | In progress (from activity records; check-ins, goals, learning join as those modules ship) |
 | FR-009 | 7, 8 | Done |
 | FR-010 | 8 | Done |
@@ -269,7 +269,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-013 | 14 | Planned |
 | FR-014 | 14 | Planned |
 | FR-015 | 16 | Planned |
-| FR-016 | 13, 14 | Planned |
+| FR-016 | 13, 14 | In progress (quiet hours done; daily or weekly brief cadence in 14) |
 | FR-017 | 9 | Done |
 | FR-018 | 9 | Done |
 | FR-019 | 9 | Done |
@@ -319,7 +319,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-063 | 27 | Planned |
 | FR-064 | 27 | Planned |
 | FR-065 | 28 | Planned |
-| FR-066 | 13 | Planned |
+| FR-066 | 13 | Done |
 | FR-067 | 26 | Planned |
 | FR-068 | 32, 33 | Planned |
 | FR-069 | 12, 32, 33 | Planned |
@@ -331,15 +331,15 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-075 | 34 | Planned |
 | FR-076 | 34 | Planned |
 | FR-077 | 34 | Planned |
-| FR-078 | 13 | Planned |
-| FR-079 | 13 | Planned |
-| FR-080 | 13 | Planned |
+| FR-078 | 13 | In progress (registry with 7 types; modules add theirs as they ship) |
+| FR-079 | 13 | Done |
+| FR-080 | 13 | Done |
 | FR-081 | 14 | Planned |
 | FR-082 | 14 | Planned |
 | FR-083 | 14, 25 | Planned |
 | FR-084 | 14, 17 | Planned |
-| FR-085 | 13, 15, 16 | Planned |
-| FR-086 | 13, 14, 15, 16 | Planned |
+| FR-085 | 13, 15, 16 | In progress (in-app done; push in 15; Slack, Teams, email in 16) |
+| FR-086 | 13, 14, 15, 16 | In progress (per-channel delivery records and dedupe done; retries and dead-letter view with 15 and 16) |
 | FR-087 | 14 | Planned |
 | FR-088 | 15, 16 | Planned |
 | FR-089 | 14 | Planned |
