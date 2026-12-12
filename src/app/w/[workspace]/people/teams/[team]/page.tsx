@@ -1,4 +1,5 @@
-import { ClockIcon, LockIcon, SettingsIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { AlertCircleIcon, ClockIcon, LockIcon, RocketIcon, ScaleIcon, SettingsIcon, TargetIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { teamOverview } from "@/server/activity/feed";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ async function Team({ params }: { params: PageProps<"/w/[workspace]/people/teams
   const team = teams.find((t) => t.slug === teamSlug);
   // Private teams the actor can't see answer exactly like missing ones.
   if (!team) notFound();
-  const [members, everyone] = await Promise.all([listTeamMembers(actor, team.id), team.canManage ? listMembers(actor) : Promise.resolve([])]);
+  const [members, everyone, overview] = await Promise.all([listTeamMembers(actor, team.id), team.canManage ? listMembers(actor) : Promise.resolve([]), teamOverview(actor, team.id)]);
   const parent = team.parentTeamId ? teams.find((t) => t.id === team.parentTeamId) : undefined;
   const children = teams.filter((t) => t.parentTeamId === team.id);
   const parents = parentOptions(flattenTree(buildTree(teams, (t) => t.name)));
@@ -119,6 +120,28 @@ async function Team({ params }: { params: PageProps<"/w/[workspace]/people/teams
           </div>
         </SectionCard>
         <div className="flex flex-col gap-6">
+          {(
+            [
+              ["Focus this week", TargetIcon, overview.focus, "Plans shared in the last 7 days."],
+              ["What shipped", RocketIcon, overview.shipped, "Last 14 days."],
+              ["Decisions", ScaleIcon, overview.decisions, "Last 14 days."],
+              ["Open blockers", AlertCircleIcon, overview.blockers, "Not resolved yet."],
+            ] as const
+          ).map(([title, Icon, list, desc]) => (
+            <SectionCard key={title} title={title} icon={Icon} description={desc}>
+              {list.length ? (
+                <ul className="flex flex-col gap-1.5 text-sm">
+                  {list.map((a) => (
+                    <li key={a.id}>
+                      <span className="font-medium">{a.title}</span> <span className="text-muted-foreground">· {a.actorName}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">Nothing yet.</p>
+              )}
+            </SectionCard>
+          ))}
           <SectionCard title="Sub-teams" icon={UsersIcon}>
             {children.length ? (
               <ul className="flex flex-col gap-1">

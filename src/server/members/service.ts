@@ -21,6 +21,7 @@ export type MemberRow = {
   status: "active" | "disabled";
   memberType: string;
   joinedAt: Date;
+  managerMemberId: string | null;
   teams: MemberTeam[];
 };
 
@@ -44,6 +45,7 @@ const memberColumns = {
   status: workspaceMembers.status,
   memberType: user.memberType,
   joinedAt: workspaceMembers.joinedAt,
+  managerMemberId: workspaceMembers.managerMemberId,
 };
 
 /** Team memberships for the given members, limited to teams the actor may see (private teams stay hidden). */
@@ -103,7 +105,6 @@ export async function getMemberProfile(actor: Actor, username: string): Promise<
       locale: workspaceMembers.locale,
       workingHours: workspaceMembers.workingHours,
       jobRole: workspaceMembers.jobRole,
-      managerMemberId: workspaceMembers.managerMemberId,
     })
     .from(workspaceMembers)
     .innerJoin(user, eq(user.id, workspaceMembers.userId))
@@ -127,8 +128,7 @@ export async function getMemberProfile(actor: Actor, username: string): Promise<
           .limit(1)
       : Promise.resolve([]),
   ]);
-  const { managerMemberId: _m, ...rest } = row;
-  return { ...rest, teams: teamsBy.get(row.memberId) ?? [], manager: manager[0] ?? null };
+  return { ...row, teams: teamsBy.get(row.memberId) ?? [], manager: manager[0] ?? null };
 }
 
 async function getTarget(actor: Actor, memberId: string) {

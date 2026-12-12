@@ -1,4 +1,5 @@
-import { UserPlusIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { NetworkIcon, UserPlusIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { OrgChart } from "@/components/people/org-chart";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -69,6 +70,9 @@ async function People({ params }: { params: PageProps<"/w/[workspace]/people">["
           </ul>
         </SectionCard>
       </div>
+      <SectionCard title="Org chart" icon={NetworkIcon} description="Who reports to whom, from the manager each person sets on their profile.">
+        <OrgChart slug={slug} people={active} />
+      </SectionCard>
     </>
   );
 }

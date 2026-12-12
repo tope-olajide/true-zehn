@@ -10,7 +10,10 @@ import {
   UserRoundIcon,
   LayersIcon,
   PencilLineIcon,
+  UsersIcon,
+  FolderKanbanIcon,
 } from "lucide-react";
+import { jumpTargetsAction } from "@/server/activity/feed-actions";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,7 +47,18 @@ export function JumpMenu({
   workspaces: ShellWorkspace[];
 }) {
   const [open, setOpen] = useState(false);
+  const [targets, setTargets] = useState<Awaited<ReturnType<typeof jumpTargetsAction>> | null>(null);
   const router = useRouter();
+
+  // People, teams and projects load the first time the menu opens, so page views stay light.
+  useEffect(() => {
+    if (!open || targets) return;
+    let live = true;
+    jumpTargetsAction(workspace.slug).then((t) => live && setTargets(t));
+    return () => {
+      live = false;
+    };
+  }, [open, targets, workspace.slug]);
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -95,6 +109,37 @@ export function JumpMenu({
                 );
               })}
             </CommandGroup>
+            {targets?.people.length ? (
+              <CommandGroup heading="People">
+                {targets.people.map((p) => (
+                  <CommandItem key={p.username} value={`person ${p.name} ${p.username}`} onSelect={() => go(`/w/${workspace.slug}/people/${p.username}`)}>
+                    <UserRoundIcon />
+                    {p.name}
+                    <CommandShortcut>@{p.username}</CommandShortcut>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            {targets?.teams.length ? (
+              <CommandGroup heading="Teams">
+                {targets.teams.map((t) => (
+                  <CommandItem key={t.slug} value={`team ${t.name}`} onSelect={() => go(`/w/${workspace.slug}/people/teams/${t.slug}`)}>
+                    <UsersIcon />
+                    {t.name}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            {targets?.projects.length ? (
+              <CommandGroup heading="Projects">
+                {targets.projects.map((p) => (
+                  <CommandItem key={p.slug} value={`project ${p.name}`} onSelect={() => go(`/w/${workspace.slug}/projects/${p.slug}`)}>
+                    <FolderKanbanIcon />
+                    {p.name}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
             {workspaces.length > 1 ? (
               <>
                 <CommandSeparator />

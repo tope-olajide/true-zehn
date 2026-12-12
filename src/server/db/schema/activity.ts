@@ -130,3 +130,21 @@ export const briefItemStates = pgTable(
   },
   (t) => [uniqueIndex("brief_item_states_pk").on(t.memberId, t.activityId)],
 );
+
+/** A person's saved Activity filters (FR-027). Filters are stored in their query-string form. */
+export const savedViews = pgTable(
+  "saved_views",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => workspaceMembers.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    query: text().notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("saved_views_member_idx").on(t.memberId)],
+);

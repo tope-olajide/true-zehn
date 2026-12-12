@@ -31,7 +31,7 @@ export async function myTeams(actor: Actor): Promise<{ id: string; name: string 
 }
 
 /** SQL twin of canSeeActivity: the filter runs in the database, and the pure check runs again before display. */
-function visibleTo(actor: Actor, teamIds: string[]): SQL {
+export function visibleTo(actor: Actor, teamIds: string[]): SQL {
   return and(
     eq(activities.workspaceId, actor.workspaceId),
     or(
@@ -140,7 +140,7 @@ export async function listProjects(actor: Actor): Promise<{ id: string; name: st
     .orderBy(asc(projects.name));
 }
 
-const assignee = alias(workspaceMembers, "assignee");
+export const assignee = alias(workspaceMembers, "assignee");
 const assigneeUser = alias(user, "assignee_user");
 
 const columns = {
@@ -152,6 +152,7 @@ const columns = {
   actorMemberId: activities.actorMemberId,
   actorName: user.name,
   actorUsername: user.username,
+  actorType: user.memberType,
   teamId: activities.teamId,
   teamName: teams.name,
   projectName: projects.name,
@@ -166,7 +167,7 @@ const columns = {
   externalId: activities.externalId,
 };
 
-function baseQuery() {
+export function baseQuery() {
   return getDb()
     .select(columns)
     .from(activities)

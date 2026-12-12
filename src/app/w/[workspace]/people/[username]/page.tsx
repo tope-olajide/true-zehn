@@ -1,4 +1,8 @@
-import { BotIcon, BriefcaseIcon, CalendarClockIcon, ClockIcon, PencilIcon, UserRoundIcon, UsersIcon } from "lucide-react";
+import { ActivityIcon, BotIcon, BriefcaseIcon, CalendarClockIcon, ClockIcon, PencilIcon, UserRoundIcon, UsersIcon } from "lucide-react";
+import { formatDate } from "@/lib/time";
+import { listActivity } from "@/server/activity/feed";
+import { EMPTY_FILTERS } from "@/server/activity/filters";
+import { KIND_LABELS } from "@/server/activity/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,6 +36,8 @@ async function Profile({ params }: { params: PageProps<"/w/[workspace]/people/[u
   const now = new Date();
   const isMe = person.memberId === actor.memberId;
   const working = person.workingHours ? isWorkingNow(person.workingHours, zone, now) : null;
+  // Shared work only: private items never appear on a profile, not even to the person themself.
+  const work = (await listActivity(actor, { ...EMPTY_FILTERS, person: person.memberId }, null, zone)).items.filter((a) => a.visibility !== "private").slice(0, 12);
 
   return (
     <>
@@ -127,6 +133,33 @@ async function Profile({ params }: { params: PageProps<"/w/[workspace]/people/[u
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">Not on any team you can see.</p>
+          )}
+        </SectionCard>
+        <SectionCard
+          className="lg:col-span-2"
+          title="Shared work"
+          icon={ActivityIcon}
+          description="Recent work shared with you. Private items never appear here."
+          action={
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/w/${slug}/activity?person=${person.memberId}`}>All activity</Link>
+            </Button>
+          }
+        >
+          {work.length ? (
+            <ul className="flex flex-col divide-y text-sm">
+              {work.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-2 py-2">
+                  <Badge variant="outline">{KIND_LABELS[a.kind]}</Badge>
+                  <span className="font-medium">{a.title}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {[a.teamName, a.projectName, formatDate(a.occurredAt, workspace.dateFormat, zone)].filter(Boolean).join(" · ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No shared work yet.</p>
           )}
         </SectionCard>
       </div>
