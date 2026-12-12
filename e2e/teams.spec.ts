@@ -72,6 +72,7 @@ async function settle(page: Page) {
 
 async function axe(page: Page, label: string) {
   await settle(page);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
   // Deploy previews inject Netlify's toolbar in an iframe; it isn't part of the app.
   const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations.map((v) => `${label} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);

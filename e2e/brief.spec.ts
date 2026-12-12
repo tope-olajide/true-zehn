@@ -49,6 +49,8 @@ test("@FR-024 @FR-025 @FR-009 @FR-094 log work, see it in What moved, open its e
   await page.reload();
   await expect(moved.getByText("Reviewed")).toBeVisible();
 
+  // Fade-in animations briefly lower contrast; scan the settled page.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
   const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.html} ${v.nodes[0]?.failureSummary}`)).toEqual([]);
 });

@@ -24,7 +24,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 4 | Accounts, sessions, owner setup, app shell | Done |
 | | 5 | Onboarding, teams, members, roles, profiles | Done |
 | | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
-| 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Planned |
+| 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
 | | 8 | AI service, Morning Brief generation, usage controls | Planned |
 | | 9 | Check-ins | Planned |
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Planned |
@@ -261,7 +261,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-006 | 5 | Done |
 | FR-007 | 5, 13 | In progress (profile, time zone, locale done; notification preferences in 13) |
 | FR-008 | 8 | Planned |
-| FR-009 | 7, 8 | Planned |
+| FR-009 | 7, 8 | In progress (deterministic sections and evidence done; AI summary in 8) |
 | FR-010 | 8 | Planned |
 | FR-011 | 8 | Planned |
 | FR-012 | 8 | Planned |
@@ -276,9 +276,9 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-021 | 9 | Planned |
 | FR-022 | 9, 14 | Planned |
 | FR-023 | 28 | Planned |
-| FR-024 | 7, 11 | Planned |
-| FR-025 | 7, 11 | Planned |
-| FR-026 | 7, 11 | Planned |
+| FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
+| FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
+| FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
 | FR-027 | 10 | Planned |
 | FR-028 | 29, 30 | Planned |
 | FR-029 | 16, 29 | Planned |
@@ -346,7 +346,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
 | FR-093 | 4, 11 | Planned |
-| FR-094 | 7, 8 | Planned |
+| FR-094 | 7, 8 | In progress (layers and sections done; AI headline in 8) |
 | FR-095 | 8, 14 | Planned |
 | FR-096 | 9 | Planned |
 | FR-097 | 17, 18 | Planned |
