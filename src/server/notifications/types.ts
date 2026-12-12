@@ -13,6 +13,7 @@ export const CATEGORIES = {
   team_work: { label: "Team work", description: "Decisions and agent work in your teams.", interrupt: false },
   people: { label: "People and teams", description: "You were added to a team, or your role changed.", interrupt: false },
   integrations: { label: "Integrations", description: "A connected tool stopped syncing (admins).", interrupt: true },
+  routine: { label: "Briefs and reminders", description: "Your Morning Brief is ready, check-in reminders, weekly planning.", interrupt: true },
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
@@ -31,6 +32,10 @@ export const NOTIFICATION_TYPES = [
   { id: "team.added", category: "people", module: "people", label: "You were added to a team" },
   { id: "role.changed", category: "people", module: "settings", label: "Your role changed" },
   { id: "integration.problem", category: "integrations", module: "integrations", label: "An integration needs attention" },
+  { id: "brief.ready", category: "routine", module: "brief", label: "Your Morning Brief is ready" },
+  { id: "brief.not_viewed", category: "routine", module: "brief", label: "Your Morning Brief is waiting" },
+  { id: "checkin.due", category: "routine", module: "checkins", label: "Time to check in" },
+  { id: "weekly.planning", category: "routine", module: "brief", label: "Plan your week" },
 ] as const satisfies readonly NotificationType[];
 export type NotificationTypeId = (typeof NOTIFICATION_TYPES)[number]["id"];
 

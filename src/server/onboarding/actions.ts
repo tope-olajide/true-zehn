@@ -9,6 +9,7 @@ import { createTeam, joinTeam } from "@/server/teams/service";
 import { teamSchema } from "@/server/teams/schema";
 import { actorFromForm, refreshWorkspace, str } from "@/server/workspaces/action-helpers";
 import { completeOnboarding, setJobRole } from "@/server/workspaces/settings";
+import { ensureSchedules } from "@/server/schedules/engine";
 import type { Actor } from "@/server/workspaces/service";
 import { JOB_ROLES, profileSchema, profileValues } from "@/server/members/schema";
 import { getMyProfile, updateMyProfile } from "@/server/members/service";
@@ -87,6 +88,7 @@ export async function onboardingProfileAction(_prev: ActionResult, formData: For
 export async function finishOnboardingAction(formData: FormData): Promise<void> {
   const actor = await actorFromForm(formData);
   await completeOnboarding(actor);
+  await ensureSchedules(actor.memberId);
   refreshWorkspace(actor.workspaceSlug);
   redirect(`/w/${actor.workspaceSlug}/today`);
 }

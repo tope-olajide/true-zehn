@@ -7,6 +7,7 @@ import { toActionError, type ActionResult } from "@/server/errors";
 import { actorFromForm, optional, refreshWorkspace, str } from "@/server/workspaces/action-helpers";
 import { actorFor } from "@/server/workspaces/context";
 import { draftFromWork, generateHighlights } from "./ai-service";
+import { syncTeamReminders } from "@/server/schedules/engine";
 import type { FollowUp } from "./rules";
 import { actorToday, addHoliday, addLeave, addQuestion, archiveQuestion, removeHoliday, removeLeave, saveCheckin, setDayStatus, setSchedule } from "./service";
 
@@ -124,6 +125,7 @@ export async function scheduleAction(_prev: ActionResult, fd: FormData): Promise
   try {
     const actor = await actorFromForm(fd);
     await setSchedule(actor, str(fd, "teamId"), [...new Set(parsed.data.days)].sort(), parsed.data.dueTime);
+    await syncTeamReminders(str(fd, "teamId"));
     refreshWorkspace(actor.workspaceSlug);
     return { ok: true };
   } catch (e) {

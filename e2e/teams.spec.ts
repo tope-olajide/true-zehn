@@ -103,6 +103,9 @@ test("@FR-002 @FR-003 @FR-007 owner creates a workspace and completes onboarding
   await page.getByLabel("Title (optional)").fill("Engineering lead");
   await page.getByRole("button", { name: "Save and continue" }).click();
 
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your morning routine", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Save and continue" }).click();
+
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("You're set", { timeout: 30_000 });
   await page.getByRole("button", { name: "Open my Morning Brief" }).click();
   await expect(page).toHaveURL(new RegExp(`${ws}/today$`), { timeout: 30_000 });

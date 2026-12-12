@@ -9,7 +9,7 @@ async function Nav({ params }: { params: LayoutProps<"/w/[workspace]/settings">[
   const { workspace: slug } = await params;
   const { actor } = await requireWorkspace(slug);
   const base = `/w/${slug}/settings`;
-  const items: SettingsNavItem[] = [{ href: base, label: "Your profile" }, { href: `${base}/notifications`, label: "Notifications" }];
+  const items: SettingsNavItem[] = [{ href: base, label: "Your profile" }, { href: `${base}/routine`, label: "Morning routine" }, { href: `${base}/notifications`, label: "Notifications" }];
   if (can(actor.role, "workspace.update")) items.push({ href: `${base}/workspace`, label: "Workspace" });
   items.push({ href: `${base}/members`, label: "Members and roles" });
   items.push({ href: `${base}/agents`, label: "Agents" });

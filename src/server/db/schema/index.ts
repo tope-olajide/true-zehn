@@ -7,3 +7,4 @@ export * from "./checkins";
 export * from "./integrations";
 export * from "./agents";
 export * from "./notifications";
+export * from "./schedules";
