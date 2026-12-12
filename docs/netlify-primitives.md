@@ -75,7 +75,7 @@ saved views, saved Morning Briefs (immutable daily snapshots), AI usage ledger, 
 items with follow-up states, team questions and answers, team highlights, holidays, leave,
 integration apps (encrypted credentials), GitHub connections, identity mapping, sync runs, agents,
 personal access tokens (hashes only), notifications, per-channel deliveries, notification
-settings.
+settings, schedules and runs, browser push subscriptions (VAPID keys stored encrypted).
 
 **Postgres features used on purpose**
 

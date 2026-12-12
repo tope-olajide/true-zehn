@@ -189,3 +189,20 @@ says where the feature lives, who can use it, and how.
   overwrites anyone's personal routine. Team leads' check-in schedules update their team's default
   reminders.
 - **Notification category** "Briefs and reminders" in Settings → Notifications controls these.
+
+## Browser push (Task 15)
+
+- **Owner, once**: Admin → Integration apps → **Turn on browser push**. Creates this instance's
+  push keys (VAPID), stored encrypted; free, no third-party account. **Regenerate keys** (every
+  device must turn push on again) or **Turn off**.
+- **Each person, per device**: Settings → Notifications → Browser push. A short explanation comes
+  first; nothing asks the browser for permission until you click **Allow notifications on this
+  device**. Devices are listed with last delivery or last error; remove any. **Send a test push**.
+  On iPhone/iPad, add TrueZehn to the Home Screen first. TrueZehn can be installed as an app (web
+  app manifest).
+- **What gets pushed**: whatever your notification preferences send to "Browser push" (by
+  default: Needs you, Integrations, Briefs and reminders). Quiet hours, focus mode, snooze and
+  non-working days hold pushes; they still appear in the centre. Clicking a push opens the record.
+- **Reliability**: when the browser reports a device is gone (404/410), it's removed; after 5
+  failures in a row it's removed too. Each notification's push delivery shows Delivered / Failed /
+  Not sent with the reason in the notification centre.

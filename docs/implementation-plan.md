@@ -32,7 +32,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 12 | Agent teammates (part 1) | Done |
 | 4 Notifications | 13 | Notification centre and preferences | Done |
 | | 14 | Scheduling engine and morning routine | Done |
-| | 15 | Browser push | Planned |
+| | 15 | Browser push | Done (real-device delivery checked at CP2) |
 | | 16 | Teams, Slack (outbound), email channels (CP2) | Planned |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Planned |
 | | 18 | Goal Journals AI | Planned |
@@ -338,10 +338,10 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-082 | 14 | Done |
 | FR-083 | 14, 25 | In progress (weekly planning done; recap-ready with 25) |
 | FR-084 | 14, 17 | Planned |
-| FR-085 | 13, 15, 16 | In progress (in-app done; push in 15; Slack, Teams, email in 16) |
+| FR-085 | 13, 15, 16 | In progress (in-app and push done; Slack, Teams, email in 16) |
 | FR-086 | 13, 14, 15, 16 | In progress (per-channel delivery records and dedupe done; retries and dead-letter view with 15 and 16) |
 | FR-087 | 14 | Done |
-| FR-088 | 15, 16 | Planned |
+| FR-088 | 15, 16 | In progress (disabled accounts skip deliveries; dropped push devices removed and shown; channel disconnects in 16) |
 | FR-089 | 14 | Done |
 | FR-090 | 4, 8 | Done |
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
