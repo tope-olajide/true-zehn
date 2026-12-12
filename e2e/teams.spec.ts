@@ -49,9 +49,19 @@ async function asUser(browser: Browser, username: string) {
   return { ctx, page };
 }
 
+/** Waits for hydration. Deploy previews keep a toolbar connection open, so `networkidle` only works locally. */
+async function settle(page: Page) {
+  if (LOCAL) await page.waitForLoadState("networkidle");
+  else {
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(1500);
+  }
+}
+
 async function axe(page: Page, label: string) {
-  await page.waitForLoadState("networkidle");
-  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  await settle(page);
+  // Deploy previews inject Netlify's toolbar in an iframe; it isn't part of the app.
+  const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations.map((v) => `${label} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 }
 
@@ -94,7 +104,7 @@ test("@FR-002 @FR-003 @FR-007 owner creates a workspace and completes onboarding
 test("@FR-101 owner creates a private team and a nested sub-team", async ({ page }) => {
   await signIn(page, owner.username);
   await page.goto(`${ws}/people`);
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   await page.getByRole("button", { name: "New team" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Team name").fill("Leadership");
@@ -104,7 +114,7 @@ test("@FR-101 owner creates a private team and a nested sub-team", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Private");
 
   await page.goto(`${ws}/people/teams/platform`);
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   await page.getByRole("button", { name: "Add sub-team" }).click();
   await page.getByRole("dialog").getByLabel("Team name").fill("API");
   await page.getByRole("dialog").getByRole("button", { name: "Create team" }).click();
@@ -184,7 +194,7 @@ test("@FR-101 private teams stay hidden from people outside them", async ({ brow
 
   // Members can join and leave open teams.
   await page.goto(`${ws}/people/teams/api`);
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   await page.getByRole("button", { name: "Join team" }).click();
   await expect(page.getByRole("button", { name: "Leave team" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Leave team" }).click();
@@ -195,7 +205,7 @@ test("@FR-101 private teams stay hidden from people outside them", async ({ brow
 test("@FR-006 @FR-074 owner changes a role; the change is enforced and audited", async ({ page, browser }) => {
   await signIn(page, owner.username);
   await page.goto(`${ws}/settings/members`);
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   await axe(page, "members");
   // The owner can't change their own role (no select for themselves).
   await expect(page.getByLabel(`Role for ${owner.name}`)).toHaveCount(0);
@@ -225,7 +235,7 @@ test("@FR-006 @FR-074 owner changes a role; the change is enforced and audited",
 test("@FR-007 profile edits persist across reloads", async ({ page }) => {
   await signIn(page, member.username);
   await page.goto(`${ws}/settings`);
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   await page.getByLabel("Title").fill("Designer");
   await page.getByLabel("Bio").fill("I draw the boxes.");
   await page.getByLabel("Manager").selectOption({ label: `${owner.name} (@${owner.username})` });

@@ -72,6 +72,7 @@ export function MembersTable({
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("");
   const [confirm, setConfirm] = useState<Pending>(null);
+  const columnFilters = useMemo(() => [{ id: "role", value: roleFilter }], [roleFilter]);
 
   useEffect(() => {
     if (state.ok) toast.success("Member updated");
@@ -228,7 +229,10 @@ export function MembersTable({
   const table = useReactTable({
     data: rows,
     columns,
-    state: { sorting, globalFilter: query, columnFilters: [{ id: "role", value: roleFilter }] },
+    // State objects must be stable: a fresh array each render makes the table reset and re-render
+    // forever, which kept React transitions (and the action's pending state) from ever committing.
+    state: { sorting, globalFilter: query, columnFilters },
+    autoResetAll: false,
     onSortingChange: setSorting,
     globalFilterFn: (row, _id, value: string) => row.getValue<string>("name").toLowerCase().includes(value.toLowerCase()),
     getCoreRowModel: getCoreRowModel(),

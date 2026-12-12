@@ -22,8 +22,8 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 2 | Scaffold, agent skills, platform verification (CP1) | Done (delayed-event check moved to CP2) |
 | 1 Foundation | 3 | Design system and landing page | Done |
 | | 4 | Accounts, sessions, owner setup, app shell | Done |
-| | 5 | Onboarding, teams, members, roles, profiles | In progress |
-| | 6 | Demo template, judge accounts, sample workspaces | Planned |
+| | 5 | Onboarding, teams, members, roles, profiles | Done |
+| | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
 | 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Planned |
 | | 8 | AI service, Morning Brief generation, usage controls | Planned |
 | | 9 | Check-ins | Planned |
@@ -94,10 +94,11 @@ authorization service.
 Acceptance: role-by-action matrix passes; cross-workspace access denied; private teams hidden; invite expiry; a second
 user joins by link (E2E).
 
-**Task 6. Demo template, judge accounts, sample workspaces.** Northstar Studio template seeded idempotently; cloner with
-ID remapping in one transaction; Admin → Judge access; DemoBanner and Sample badges; "Explore a sample workspace".
-Acceptance: clone isolation; reset restores; personas cannot sign in; the judge cannot see the template; judge signs in
-and lands in Northstar Studio.
+**Task 6. Demo template, judge accounts, sample workspaces.** **Skipped** by the product owner (Dec 12): judges use
+the app normally, with no demo template, seeded sample workspace, or sample content. Consequences for later tasks:
+"template" seed items (Tasks 7, 9, 17, 21, 25) and "Generate demo AI content" (Task 8) are dropped; the judge account
+is an ordinary account the owner registers before submission (Task 35), with credentials in the submission notes;
+FR-091 is reduced to the judge account plus the read-only live workspace (Task 11).
 
 ### Slice 2: Morning Brief and Check-ins
 
@@ -252,13 +253,13 @@ has no tagged test. Status values: Planned, In progress, Done.
 
 | FR | Task | Status |
 |---|---|---|
-| FR-001 | 4, 6 | Planned |
-| FR-002 | 4, 5 | Planned |
-| FR-003 | 5 | Planned |
-| FR-004 | 4, 5 | Planned |
-| FR-005 | 5, 16 | Planned |
-| FR-006 | 5 | Planned |
-| FR-007 | 5, 13 | Planned |
+| FR-001 | 4 | Done (create a workspace; demo entry dropped with Task 6) |
+| FR-002 | 4, 5 | Done |
+| FR-003 | 5 | Done |
+| FR-004 | 4, 5 | Done |
+| FR-005 | 5, 16 | In progress (links done; email in 16) |
+| FR-006 | 5 | Done |
+| FR-007 | 5, 13 | In progress (profile, time zone, locale done; notification preferences in 13) |
 | FR-008 | 8 | Planned |
 | FR-009 | 7, 8 | Planned |
 | FR-010 | 8 | Planned |
@@ -325,7 +326,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-071 | 2, 8 | Planned |
 | FR-072 | 9, 19 | Planned |
 | FR-073 | 34 | Planned |
-| FR-074 | 5, 34 | Planned |
+| FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
 | FR-075 | 34 | Planned |
 | FR-076 | 34 | Planned |
 | FR-077 | 34 | Planned |
@@ -342,8 +343,8 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-088 | 15, 16 | Planned |
 | FR-089 | 14 | Planned |
 | FR-090 | 4, 8 | Planned |
-| FR-091 | 6, 11 | Planned |
-| FR-092 | 4, 5, 16 | Planned |
+| FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
+| FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
 | FR-093 | 4, 11 | Planned |
 | FR-094 | 7, 8 | Planned |
 | FR-095 | 8, 14 | Planned |
@@ -352,7 +353,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Planned |
 | FR-100 | 33 | Planned |
-| FR-101 | 5, 10 | Planned |
+| FR-101 | 5, 10 | In progress (teams, private teams, profiles done; org map in 10) |
 | FR-102 | 25 | Planned |
 | FR-103 | 24 | Planned |
 | FR-104 | 27 | Planned |
