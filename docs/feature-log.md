@@ -1,0 +1,148 @@
+# TrueZehn feature log
+
+Running list of every user-facing feature and how to use it, updated after each task. It is the
+source for the README, the landing pages, and the full user docs (final docs task). Each entry
+says where the feature lives, who can use it, and how.
+
+## Accounts and instance (Task 4, 5)
+
+- **Register** at `/register`: username, display name, optional email, password (10+ characters).
+  No email verification. Sign-ups are capped (default 2 a day, 15 in total); an invite link skips
+  the daily cap, never the total.
+- **Sign in** at `/sign-in` with username or email. 5 wrong passwords lock the account for 15
+  minutes.
+- **Owner setup** at `/setup`: the person holding `INSTANCE_SETUP_TOKEN` claims the instance once
+  and becomes the owner. The page disappears after that.
+- **Account** (`/account`): change name, add an optional email, change password, sign out other
+  sessions.
+- **Password reset links** (Admin → Password reset links, owner only): enter a username, copy the
+  one-time link (24 hours), send it privately. Using it signs the person out everywhere and clears
+  any lockout. Earlier links for that person stop working.
+- **Admin** (`/admin`, owner only): Platform health checks, public sign-up limits, low-power mode
+  (closes sign-ups, pauses AI for everyone but the owner), Usage & limits (AI), Integration apps,
+  reset links.
+
+## Workspaces, onboarding, teams, people (Task 4, 5, 10)
+
+- **Create a workspace** from `/app` (name, time zone). You become its owner.
+- **Onboarding** (`/w/<ws>/onboarding`): Workspace settings (admins) → Team (create or join an
+  open team) → Your role (tailors defaults only) → About you (time zone, working hours) → Done
+  (opens the Morning Brief). Every step can be skipped and resumed from Home.
+- **Five roles**: Owner (everything), Admin (settings, members, teams, invites), Team lead (create
+  teams, manage teams they lead, invite members), Member (use every module, join open teams),
+  Read-only (view shared work only). Shown in Settings → Members and roles.
+- **Invite links** (Settings → Invites, team leads and up): pick role, optional team, expiry
+  (1/7/30 days) and uses (1/5/25). The link is shown once. Turn a link off any time. Email invites
+  show "Not configured" until email is set up.
+- **Joining**: open the link, create an account (or sign in), click Join workspace. You land in
+  onboarding and are already on the invite's team.
+- **Members and roles** (Settings): searchable, sortable table; owners and admins change roles,
+  turn access off and on, or remove people. Nobody changes their own role; the last owner can't be
+  removed. Every change is in the Audit log.
+- **Audit log** (Settings, admins): sensitive changes, newest first, paged.
+- **Teams & People** (`/w/<ws>/people`): nested teams (up to 4 levels), open or private. Private
+  teams are invisible to non-members below admin, including on profiles and direct URLs. People
+  directory with local times. **Org chart** from the manager each person sets.
+- **Team page**: members with local time, join/leave (open teams), add people and set leads
+  (leads and admins), sub-teams, Focus this week (shared plans), What shipped, Decisions, Open
+  blockers, team settings (name, description, visibility, parent) and delete.
+- **Member profile**: photo, title, bio, local time and working hours ("Working hours now"),
+  manager, teams you can see, **Shared work** (never private items, not even your own).
+- **Your profile** (Settings → Your profile): photo (PNG/JPEG/WebP/GIF up to 1 MB), title, bio,
+  time zone, language, working hours and days, manager, **Time off**, Leave workspace.
+- **Workspace settings** (admins): name (address stays the same), time zone, week start, date
+  format, **Holidays** (nobody is expected to check in).
+- **Jump menu** (Ctrl/Cmd+K): modules, people, teams, projects, Log work, switch workspace,
+  theme, account, admin, sign out.
+
+## Activity and projects (Task 7, 10)
+
+- **Log work** (top bar, jump menu, brief): kind (Shipped, Progress, Decision, Blocker with "waiting
+  on", Plan, Action item with owner and due date), summary, details, team, who can see it (only
+  me / my team / everyone), project (or start a new one), link, "follows up on". A double submit
+  saves once.
+- **Activity** (`/w/<ws>/activity`): views All / Mine / My teams; filters for dates, team, person,
+  project, category, and under More filters source, automated or human, agent or human. Filters
+  live in the address (shareable, survive going into a record and back). **Saved views** keep
+  filters by name. Timeline grouped by day, Details drawer with the full record and links, Older
+  activity paging.
+- **Projects** (`/w/<ws>/projects`): list with counts of work you can see; project page with
+  shipped, decisions, open blockers and recent work; creator, team lead or admin can rename or
+  archive.
+
+## Morning Brief (Task 7, 8)
+
+- **Where**: `/w/<ws>/today` (sidebar: Morning Brief). Finishing onboarding opens it.
+- **Layers**: headline and up to 3 key points (AI-written when available, with an Evidence button
+  on each point), then Your attention (blockers waiting on you, open team blockers), What moved
+  (since the start of your previous working day; on Monday that covers Friday), What's next
+  (teammates' plans), Action items (overdue first), Your focus (up to 7, only you see it), Team
+  pulse (team totals only, never per person).
+- **Why am I seeing this?** on every item opens the record and the ranking reason. Mark reviewed
+  (moves down) or Hide from my brief (with an optional private reason). Blockers and actions can
+  be marked done from the drawer.
+- **AI**: written through Netlify AI Gateway from records you can see; private records never go
+  to AI; every point must cite evidence or the summary falls back to the rules-based one, which
+  says why. **Regenerate** makes no AI call when nothing changed. Labelled "AI-written" with
+  model and time.
+- **For me / team** toggle, **Earlier briefs** (saved daily, unchanged), **Since you were away**
+  (after 2+ unopened working days), **New** markers, **60-second mode** (J/K or arrows, Done for
+  today), **Listen** (browser speech, voice picker, no external calls).
+- **Cost controls** (Admin → Usage & limits): AI calls per person per day (default 30), monthly AI
+  budget in credits (default 60, estimated at 180 credits per USD), month-to-date usage, blocked /
+  failed / rejected counts.
+
+## Check-ins (Task 9)
+
+- **Your check-in** (`/w/<ws>/check-ins`): follow up on your last plan (Done / Carry over / Drop),
+  what you got done (Draft from my work, Dictate), attach your logged work, plan for today (one
+  per line), up to 5 blockers with "waiting on", team questions, something learned, **private
+  reflection and energy** (only you, never leads, admins or AI), team and visibility. Editable
+  until the end of your day. Not working today, Remind me in 2 hours, your last 14 check-ins.
+- **Routing**: blockers go to the top of the brief of the person they wait on; plans go to
+  teammates' What's next; progress goes to What moved.
+- **Team view** (`/w/<ws>/check-ins/team`): each person's check-in as written, state per person
+  (checked in, not yet, past due, on leave, holiday, not working), blockers grouped, day by day,
+  **Team highlights** (AI, each point links to its check-ins).
+- **Team leads**: up to 5 custom questions; check-in days and due time. Holidays and time off are
+  skipped automatically.
+
+## Integrations: GitHub (Task 11)
+
+- **Owner, once**: Admin → Integration apps → Create the GitHub App. GitHub opens pre-filled
+  (read-only: pull requests, issues, contents, metadata; webhooks to this site). Click Create on
+  GitHub. Credentials are stored encrypted. Create it from the production address.
+- **Workspace admin**: Integrations → Connect GitHub → choose account and repositories → back to
+  TrueZehn. The last 12 months import in the background; new work arrives within about 2 minutes.
+- **What's imported**: opened and merged pull requests, closed issues, published releases (bots,
+  drafts and "not planned" issues skipped).
+- **Member mapping**: match GitHub accounts to people; their existing GitHub work moves to them.
+  Unmapped work shows under a labelled "GitHub" agent member.
+- **Team for GitHub work**: private-repo work is then visible only to that team.
+- **Sync now** (every 5 minutes at most), sync history, Change repositories, Disconnect (history
+  stays). Webhooks never wake the database: they're verified, buffered in Blobs, and flushed in
+  batches.
+
+## Agent teammates (Task 12)
+
+- **Settings → Agents**: create an agent (name, description, Member or Read-only). Agents can't
+  sign in on the web and never get their creator's permissions. Their work is labelled Agent.
+- **Tokens**: the creator or an admin issues a token (scopes: check-ins, activity; 7/30/90 days;
+  up to 5 active). Shown once; only a hash is stored. Revoke, turn the agent off (tokens stop at
+  once), or delete it (past work stays).
+- **Agents act like teammates**: add an agent to a team on the team page and it can post there.
+  Its blockers, plans and progress go into Morning Briefs exactly like a person's, and its
+  check-in shows beside people's in the team view.
+- **API**: `POST /api/v1/agent/checkins` and `/api/v1/agent/activities` with
+  `Authorization: Bearer tzat_…`. Buffered by default (no database call, appears within about a
+  minute); `?immediate=true` writes straight away. Activity needs a stable `id`, so retries are
+  safe. Unknown fields are rejected. Examples are on the Agents page.
+- **Build agent script**: `node scripts/agent-checkin.mjs --progress "…" --plan "…" [--team core]
+  [--shipped "…" --id …]` with `TRUEZEHN_URL` and `TRUEZEHN_AGENT_TOKEN`.
+
+## Platform and privacy (all tasks)
+
+- Netlify Database (Postgres), Blobs, Async Workloads, AI Gateway, all on the Free plan.
+- Public pages make no database calls. Webhook and agent paths buffer in Blobs.
+- Every workspace query is scoped by membership; composite keys stop cross-workspace links.
+- Accessibility: WCAG 2.2 AA checks on every journey; keyboard-first navigation.

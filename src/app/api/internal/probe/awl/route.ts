@@ -31,7 +31,15 @@ export async function GET(request: Request) {
   if (!authorized(request)) return new Response("Not found", { status: 404 });
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return Response.json({ error: "id required" }, { status: 400 });
-  const store = getStore({ name: contextStoreName("probe-awl"), consistency: "strong" });
-  const found = await store.get(id, { type: "json", consistency: "strong" });
-  return Response.json({ id, found });
+  // Same access pattern as the working blobs probe (eventual store, bounded wait).
+  const store = getStore(contextStoreName("probe-awl"));
+  const found = await Promise.race([
+    store.get(id, { type: "json" }),
+    new Promise((resolve) => setTimeout(() => resolve("timeout"), 10_000)),
+  ]);
+  const dropped = await Promise.race([
+    getStore("shared-probe-awl-dropped").list({ prefix: id }),
+    new Promise((resolve) => setTimeout(() => resolve("timeout"), 10_000)),
+  ]);
+  return Response.json({ id, context: getDeployContext(), found, dropped });
 }

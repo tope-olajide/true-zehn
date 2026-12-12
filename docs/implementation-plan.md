@@ -19,17 +19,17 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | Slice | Task | Title | Status |
 |---|---|---|---|
 | 0 Platform | 1 | Revised documentation set | Done |
-| | 2 | Scaffold, agent skills, platform verification (CP1) | In progress |
-| 1 Foundation | 3 | Design system and landing page | Planned |
-| | 4 | Accounts, sessions, owner setup, app shell | Planned |
-| | 5 | Onboarding, teams, members, roles, profiles | Planned |
-| | 6 | Demo template, judge accounts, sample workspaces | Planned |
-| 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Planned |
-| | 8 | AI service, Morning Brief generation, usage controls | Planned |
-| | 9 | Check-ins | Planned |
-| 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Planned |
-| | 11 | Integration framework, GitHub, live workspace | Planned |
-| | 12 | Agent teammates (part 1) | Planned |
+| | 2 | Scaffold, agent skills, platform verification (CP1) | Done (delayed-event check moved to CP2) |
+| 1 Foundation | 3 | Design system and landing page | Done |
+| | 4 | Accounts, sessions, owner setup, app shell | Done |
+| | 5 | Onboarding, teams, members, roles, profiles | Done |
+| | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
+| 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
+| | 8 | AI service, Morning Brief generation, usage controls | Done |
+| | 9 | Check-ins | Done |
+| 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Done |
+| | 11 | Integration framework, GitHub, live workspace | In progress (built and deployed to preview; waiting for the owner to create the GitHub App and connect the repo) |
+| | 12 | Agent teammates (part 1) | Done |
 | 4 Notifications | 13 | Notification centre and preferences | Planned |
 | | 14 | Scheduling engine and morning routine | Planned |
 | | 15 | Browser push | Planned |
@@ -52,6 +52,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Planned |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Planned |
 | | 34 | Governance and enterprise administration | Planned |
+| Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
 | Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
 
 ## Tasks and acceptance criteria
@@ -94,10 +95,11 @@ authorization service.
 Acceptance: role-by-action matrix passes; cross-workspace access denied; private teams hidden; invite expiry; a second
 user joins by link (E2E).
 
-**Task 6. Demo template, judge accounts, sample workspaces.** Northstar Studio template seeded idempotently; cloner with
-ID remapping in one transaction; Admin → Judge access; DemoBanner and Sample badges; "Explore a sample workspace".
-Acceptance: clone isolation; reset restores; personas cannot sign in; the judge cannot see the template; judge signs in
-and lands in Northstar Studio.
+**Task 6. Demo template, judge accounts, sample workspaces.** **Skipped** by the product owner (Dec 12): judges use
+the app normally, with no demo template, seeded sample workspace, or sample content. Consequences for later tasks:
+"template" seed items (Tasks 7, 9, 17, 21, 25) and "Generate demo AI content" (Task 8) are dropped; the judge account
+is an ordinary account the owner registers before submission (Task 35), with credentials in the submission notes;
+FR-091 is reduced to the judge account plus the read-only live workspace (Task 11).
 
 ### Slice 2: Morning Brief and Check-ins
 
@@ -252,36 +254,36 @@ has no tagged test. Status values: Planned, In progress, Done.
 
 | FR | Task | Status |
 |---|---|---|
-| FR-001 | 4, 6 | Planned |
-| FR-002 | 4, 5 | Planned |
-| FR-003 | 5 | Planned |
-| FR-004 | 4, 5 | Planned |
-| FR-005 | 5, 16 | Planned |
-| FR-006 | 5 | Planned |
-| FR-007 | 5, 13 | Planned |
-| FR-008 | 8 | Planned |
-| FR-009 | 7, 8 | Planned |
-| FR-010 | 8 | Planned |
-| FR-011 | 8 | Planned |
-| FR-012 | 8 | Planned |
+| FR-001 | 4 | Done (create a workspace; demo entry dropped with Task 6) |
+| FR-002 | 4, 5 | Done |
+| FR-003 | 5 | Done |
+| FR-004 | 4, 5 | Done |
+| FR-005 | 5, 16 | In progress (links done; email in 16) |
+| FR-006 | 5 | Done |
+| FR-007 | 5, 13 | In progress (profile, time zone, locale done; notification preferences in 13) |
+| FR-008 | 8 | In progress (from activity records; check-ins, goals, learning join as those modules ship) |
+| FR-009 | 7, 8 | Done |
+| FR-010 | 8 | Done |
+| FR-011 | 8 | Done |
+| FR-012 | 8 | Done |
 | FR-013 | 14 | Planned |
 | FR-014 | 14 | Planned |
 | FR-015 | 16 | Planned |
 | FR-016 | 13, 14 | Planned |
-| FR-017 | 9 | Planned |
-| FR-018 | 9 | Planned |
-| FR-019 | 9 | Planned |
-| FR-020 | 9 | Planned |
-| FR-021 | 9 | Planned |
-| FR-022 | 9, 14 | Planned |
+| FR-017 | 9 | Done |
+| FR-018 | 9 | Done |
+| FR-019 | 9 | Done |
+| FR-020 | 9 | In progress (custom team questions done; reusable question-set templates not yet) |
+| FR-021 | 9 | Done |
+| FR-022 | 9, 14 | In progress (not working today, snooze, leave, holidays done; quiet mode and focus days in 14) |
 | FR-023 | 28 | Planned |
-| FR-024 | 7, 11 | Planned |
-| FR-025 | 7, 11 | Planned |
-| FR-026 | 7, 11 | Planned |
-| FR-027 | 10 | Planned |
+| FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
+| FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
+| FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
+| FR-027 | 10 | Done |
 | FR-028 | 29, 30 | Planned |
 | FR-029 | 16, 29 | Planned |
-| FR-030 | 9, 17 | Planned |
+| FR-030 | 9, 17 | In progress (check-in side done) |
 | FR-031 | 32 | Planned |
 | FR-032 | 19 | Planned |
 | FR-033 | 19 | Planned |
@@ -321,11 +323,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-067 | 26 | Planned |
 | FR-068 | 32, 33 | Planned |
 | FR-069 | 12, 32, 33 | Planned |
-| FR-070 | 4 | Planned |
-| FR-071 | 2, 8 | Planned |
-| FR-072 | 9, 19 | Planned |
+| FR-070 | 4 | Done |
+| FR-071 | 2, 8 | Done |
+| FR-072 | 9, 19 | In progress (check-in and activity visibility done; library in 19) |
 | FR-073 | 34 | Planned |
-| FR-074 | 5, 34 | Planned |
+| FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
 | FR-075 | 34 | Planned |
 | FR-076 | 34 | Planned |
 | FR-077 | 34 | Planned |
@@ -341,18 +343,18 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-087 | 14 | Planned |
 | FR-088 | 15, 16 | Planned |
 | FR-089 | 14 | Planned |
-| FR-090 | 4, 8 | Planned |
-| FR-091 | 6, 11 | Planned |
-| FR-092 | 4, 5, 16 | Planned |
+| FR-090 | 4, 8 | Done |
+| FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
+| FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
 | FR-093 | 4, 11 | Planned |
-| FR-094 | 7, 8 | Planned |
-| FR-095 | 8, 14 | Planned |
-| FR-096 | 9 | Planned |
+| FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
+| FR-095 | 8, 14 | In progress (60-second mode, Listen, Since you were away, New markers done; not-viewed reminder in 14) |
+| FR-096 | 9 | Done |
 | FR-097 | 17, 18 | Planned |
 | FR-098 | 23 | Planned |
-| FR-099 | 12 | Planned |
+| FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
-| FR-101 | 5, 10 | Planned |
+| FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Planned |
 | FR-103 | 24 | Planned |
 | FR-104 | 27 | Planned |
