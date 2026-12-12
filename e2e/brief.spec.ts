@@ -54,7 +54,7 @@ test("@FR-024 @FR-025 @FR-009 @FR-094 @FR-008 @FR-010 @FR-095 log work, see it i
   // 60-second mode steps through items and ends with Done for today.
   await page.getByRole("button", { name: "60-second mode" }).click();
   const mode = page.getByRole("dialog", { name: "60-second brief" });
-  await expect(mode.getByText("Shipped the onboarding flow")).toBeVisible();
+  await expect(mode.getByText("Shipped the onboarding flow", { exact: true })).toBeVisible();
   await page.keyboard.press("j");
   await mode.getByRole("button", { name: "Done for today" }).click();
   await expect(page.getByText("Done for today")).toBeVisible();

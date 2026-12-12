@@ -25,7 +25,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 5 | Onboarding, teams, members, roles, profiles | Done |
 | | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
 | 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
-| | 8 | AI service, Morning Brief generation, usage controls | Planned |
+| | 8 | AI service, Morning Brief generation, usage controls | Done |
 | | 9 | Check-ins | Planned |
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Planned |
 | | 11 | Integration framework, GitHub, live workspace | Planned |
@@ -260,11 +260,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-005 | 5, 16 | In progress (links done; email in 16) |
 | FR-006 | 5 | Done |
 | FR-007 | 5, 13 | In progress (profile, time zone, locale done; notification preferences in 13) |
-| FR-008 | 8 | Planned |
-| FR-009 | 7, 8 | In progress (deterministic sections and evidence done; AI summary in 8) |
-| FR-010 | 8 | Planned |
-| FR-011 | 8 | Planned |
-| FR-012 | 8 | Planned |
+| FR-008 | 8 | In progress (from activity records; check-ins, goals, learning join as those modules ship) |
+| FR-009 | 7, 8 | Done |
+| FR-010 | 8 | Done |
+| FR-011 | 8 | Done |
+| FR-012 | 8 | Done |
 | FR-013 | 14 | Planned |
 | FR-014 | 14 | Planned |
 | FR-015 | 16 | Planned |
@@ -323,7 +323,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-068 | 32, 33 | Planned |
 | FR-069 | 12, 32, 33 | Planned |
 | FR-070 | 4 | Done |
-| FR-071 | 2, 8 | Planned |
+| FR-071 | 2, 8 | Done |
 | FR-072 | 9, 19 | Planned |
 | FR-073 | 34 | Planned |
 | FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
@@ -342,12 +342,12 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-087 | 14 | Planned |
 | FR-088 | 15, 16 | Planned |
 | FR-089 | 14 | Planned |
-| FR-090 | 4, 8 | Planned |
+| FR-090 | 4, 8 | Done |
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
 | FR-093 | 4, 11 | Planned |
-| FR-094 | 7, 8 | In progress (layers and sections done; AI headline in 8) |
-| FR-095 | 8, 14 | Planned |
+| FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
+| FR-095 | 8, 14 | In progress (60-second mode, Listen, Since you were away, New markers done; not-viewed reminder in 14) |
 | FR-096 | 9 | Planned |
 | FR-097 | 17, 18 | Planned |
 | FR-098 | 23 | Planned |
