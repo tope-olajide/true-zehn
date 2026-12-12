@@ -22,7 +22,7 @@ test("@FR-024 @FR-025 @FR-009 @FR-094 log work, see it in What moved, open its e
 
   await page.goto(`${ws}/today`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A quiet start. Nothing needs you yet.");
-  await page.getByRole("banner").getByRole("button", { name: "Log work" }).click();
+  await page.getByRole("button", { name: "Log work", exact: true }).first().click();
   const dialog = page.getByRole("dialog", { name: "Log work" });
   await dialog.getByLabel("What kind of update?").selectOption("shipped");
   await dialog.getByLabel("Summary").fill("Shipped the onboarding flow");
@@ -39,7 +39,7 @@ test("@FR-024 @FR-025 @FR-009 @FR-094 log work, see it in What moved, open its e
   const drawer = page.getByRole("dialog", { name: "Why am I seeing this?" });
   await expect(drawer.getByText("You logged this since your last working day.")).toBeVisible();
   await expect(drawer.getByText("Five steps, skippable, saved on every step.")).toBeVisible({ timeout: 30_000 });
-  await expect(drawer.getByText("Onboarding")).toBeVisible();
+  await expect(drawer.getByText("Onboarding", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
 
   // Reviewed state persists across a reload.

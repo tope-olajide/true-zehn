@@ -102,11 +102,11 @@ function ItemRow({ item, slug, dates, run }: { item: BriefItemView; slug: string
   const [why, setWhy] = useState(false);
   const [dismiss, setDismiss] = useState(false);
   return (
-    <li className={cn("flex items-start gap-3 py-2.5", item.reviewed && "opacity-70")}>
+    <li className="flex items-start gap-3 py-2.5">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={kindVariant[item.kind]}>{KIND_LABELS[item.kind]}</Badge>
-          <span className="font-medium">{item.title}</span>
+          <span className={cn("font-medium", item.reviewed && "text-muted-foreground")}>{item.title}</span>
           {item.reviewed ? (
             <Badge variant="muted">
               <CheckIcon data-icon="inline-start" aria-hidden />
