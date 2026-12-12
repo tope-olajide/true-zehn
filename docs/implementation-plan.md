@@ -28,7 +28,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 8 | AI service, Morning Brief generation, usage controls | Done |
 | | 9 | Check-ins | Done |
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Done |
-| | 11 | Integration framework, GitHub, live workspace | Planned |
+| | 11 | Integration framework, GitHub, live workspace | In progress (built and deployed to preview; waiting for the owner to create the GitHub App and connect the repo) |
 | | 12 | Agent teammates (part 1) | Planned |
 | 4 Notifications | 13 | Notification centre and preferences | Planned |
 | | 14 | Scheduling engine and morning routine | Planned |
