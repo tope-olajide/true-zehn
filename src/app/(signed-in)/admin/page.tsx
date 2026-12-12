@@ -2,6 +2,15 @@ import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, PlugIcon,
 import { GithubAdminPanel } from "@/components/integrations/github-admin";
 import { PushAdmin } from "@/components/notifications/push-device";
 import { pushAppStatus } from "@/server/push/send";
+import { EmailAdmin, SlackAdmin } from "@/components/channels/channel-forms";
+import { appStatus } from "@/server/channels/config";
+import { headers } from "next/headers";
+
+async function siteOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
+}
 import { githubAppStatus } from "@/server/github/service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
@@ -37,7 +46,7 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const [usage, githubApp, push] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus()]);
+  const [usage, githubApp, push, email, slack] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack")]);
   const githubParam = typeof sp.github === "string" ? sp.github : null;
   const githubNotice =
     githubParam === "created"
@@ -82,9 +91,16 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
                   {githubNotice}
                 </p>
               ) : null}
+              <p className="text-xs text-muted-foreground">Microsoft Teams needs no app here: workspace admins and members paste a Teams Workflows webhook in their own settings.</p>
               <GithubAdminPanel app={githubApp ? { ...githubApp, createdAt: githubApp.createdAt.toISOString() } : null} />
               <div className="border-t pt-4">
                 <PushAdmin configured={Boolean(push)} created={push ? push.createdAt.toISOString().slice(0, 10) : null} />
+              </div>
+              <div id="email" className="scroll-mt-20 border-t pt-4">
+                <EmailAdmin from={email?.appId ?? null} since={email ? email.createdAt.toISOString().slice(0, 10) : null} />
+              </div>
+              <div id="slack" className="scroll-mt-20 border-t pt-4">
+                <SlackAdmin configured={Boolean(slack)} htmlUrl={slack?.htmlUrl ?? null} redirectUrl={`${await siteOrigin()}/api/integrations/slack/callback`} />
               </div>
             </div>
           </SectionCard>
@@ -118,7 +134,11 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
           className="lg:col-span-2"
           title="Password reset links"
           icon={KeyRoundIcon}
-          description="Accounts don't need an email, so you hand people a one-time link instead. Email resets switch on once email is configured."
+          description={
+            email
+              ? "Email is on: people with a verified email can reset their own password from the sign-in page. For everyone else, hand over a one-time link."
+              : "Accounts don't need an email, so you hand people a one-time link instead. Self-service email resets switch on once email is configured above."
+          }
         >
           <div className="flex flex-col gap-6">
             <ResetLinkForm />

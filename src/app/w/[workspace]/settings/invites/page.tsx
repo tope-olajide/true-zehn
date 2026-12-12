@@ -8,6 +8,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { PageSkeleton } from "@/components/shell/shell-skeleton";
 import { can, invitableRoles } from "@/server/authz/policy";
 import { listInvites } from "@/server/invites/service";
+import { emailConfig } from "@/server/channels/config";
 import { listTeams } from "@/server/teams/service";
 import { buildTree, flattenTree } from "@/server/teams/tree";
 import { requireWorkspace } from "@/server/workspaces/context";
@@ -18,7 +19,7 @@ async function Invites({ params }: { params: PageProps<"/w/[workspace]/settings/
   const { workspace: slug } = await params;
   const { actor, workspace } = await requireWorkspace(slug);
   if (!can(actor.role, "invites.create")) notFound();
-  const [invites, teams] = await Promise.all([listInvites(actor), listTeams(actor)]);
+  const [invites, teams, email] = await Promise.all([listInvites(actor), listTeams(actor), emailConfig()]);
   const options = parentOptions(flattenTree(buildTree(teams, (t) => t.name)));
   const allowedTeams = new Set(teams.filter((t) => t.canManage || t.visibility === "open").map((t) => t.id));
   const manageAll = can(actor.role, "invites.manage");
@@ -26,7 +27,7 @@ async function Invites({ params }: { params: PageProps<"/w/[workspace]/settings/
   return (
     <>
       <SectionCard title="Invite people" icon={LinkIcon} description={`Create a link that adds people to ${workspace.name}. New people register first, then join.`}>
-        <CreateInviteForm slug={slug} roles={invitableRoles(actor.role)} teams={options.filter((o) => allowedTeams.has(o.id))} />
+        <CreateInviteForm slug={slug} roles={invitableRoles(actor.role)} teams={options.filter((o) => allowedTeams.has(o.id))} emailOn={Boolean(email)} workspaceName={workspace.name} />
       </SectionCard>
       <SectionCard title={manageAll ? "All invite links" : "Your invite links"} icon={HistoryIcon} description="The 100 most recent. Turn off a link to stop it working straight away.">
         <InvitesTable

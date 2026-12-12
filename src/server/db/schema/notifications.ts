@@ -23,6 +23,7 @@ export const notifications = pgTable(
     teamId: uuid("team_id"),
     dedupeKey: text("dedupe_key").notNull(),
     quiet: text(), // why it arrived silently (quiet hours, focus, snooze), or null
+    lines: jsonb().$type<string[]>(), // extra lines for email, Slack and Teams (e.g. the brief's key points)
     readAt: ts("read_at"),
     createdAt: ts("created_at").notNull().defaultNow(),
   },
@@ -44,10 +45,11 @@ export const notificationDeliveries = pgTable(
     status: text().$type<"sent" | "queued" | "digest" | "suppressed" | "failed" | "dead">().notNull(),
     reason: text(),
     attempts: integer().notNull().default(0),
+    nextAttemptAt: ts("next_attempt_at"),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("notification_deliveries_uq").on(t.notificationId, t.channel)],
+  (t) => [uniqueIndex("notification_deliveries_uq").on(t.notificationId, t.channel), index("notification_deliveries_status_idx").on(t.status, t.nextAttemptAt)],
 );
 
 export type ChannelPrefs = { in_app: boolean; push: boolean; email: boolean; teams: boolean; slack: boolean };

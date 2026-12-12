@@ -20,6 +20,9 @@ export const integrationApps = pgTable("integration_apps", {
 });
 
 export type ConnectionRepo = { id: number; fullName: string; private: boolean; defaultBranch: string };
+/** Which workspace-visible records a shared Slack or Teams channel receives. */
+export type ChannelEvents = { decisions: boolean; shipped: boolean };
+export type ConnectionConfig = { channel?: string; events?: ChannelEvents };
 
 /** A workspace's connection to a provider installation (one GitHub installation per workspace). */
 export const integrationConnections = pgTable(
@@ -35,6 +38,9 @@ export const integrationConnections = pgTable(
     repos: jsonb().$type<ConnectionRepo[]>().notNull().default([]),
     teamId: uuid("team_id").references(() => teams.id, { onDelete: "set null" }),
     botMemberId: uuid("bot_member_id").references(() => workspaceMembers.id, { onDelete: "set null" }),
+    // Slack and Teams: encrypted tokens or webhook URLs (AES-256-GCM JSON), and non-secret settings.
+    secrets: text(),
+    config: jsonb().$type<ConnectionConfig>().notNull().default({}),
     status: text().$type<"active" | "error">().notNull().default("active"),
     lastSyncAt: ts("last_sync_at"),
     lastError: text("last_error"),

@@ -1,4 +1,6 @@
-import { KeyRoundIcon, LaptopIcon, MonitorSmartphoneIcon, UserRoundIcon } from "lucide-react";
+import { KeyRoundIcon, LaptopIcon, MailCheckIcon, MonitorSmartphoneIcon, UserRoundIcon } from "lucide-react";
+import { VerifyEmail } from "@/components/channels/channel-forms";
+import { emailStatus } from "@/server/channels/service";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
@@ -24,7 +26,7 @@ function deviceLabel(ua: string | null | undefined): string {
 
 async function Account() {
   const user = await requireUser("/account");
-  const [current, sessions] = await Promise.all([getSession(), getAuth().api.listSessions({ headers: await headers() })]);
+  const [current, sessions, emailState] = await Promise.all([getSession(), getAuth().api.listSessions({ headers: await headers() }), emailStatus(user.id)]);
   const others = sessions.filter((s) => s.token !== current?.session.token);
 
   return (
@@ -36,6 +38,9 @@ async function Account() {
         </SectionCard>
         <SectionCard title="Password" icon={KeyRoundIcon}>
           <PasswordForm />
+        </SectionCard>
+        <SectionCard className="lg:col-span-2" title="Email verification" icon={MailCheckIcon} description="A verified email gets notifications you route to email and lets you reset your own password.">
+          <VerifyEmail {...emailState} />
         </SectionCard>
         <SectionCard
           className="lg:col-span-2"

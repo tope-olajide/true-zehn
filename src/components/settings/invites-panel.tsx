@@ -18,6 +18,7 @@ import { roleLabels, type InviteStatus } from "@/server/authz/policy";
 import type { WorkspaceRole } from "@/server/db/schema/workspace";
 import type { ActionResult } from "@/server/errors";
 import { createInviteAction, revokeInviteAction, type InviteCreated } from "@/server/invites/actions";
+import { EmailInviteForm } from "@/components/channels/channel-forms";
 
 function CopyLink({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
@@ -51,10 +52,14 @@ export function CreateInviteForm({
   slug,
   roles,
   teams,
+  emailOn = false,
+  workspaceName = "",
 }: {
   slug: string;
   roles: WorkspaceRole[];
   teams: { id: string; label: string }[];
+  emailOn?: boolean;
+  workspaceName?: string;
 }) {
   const [state, action] = useActionState<InviteCreated, FormData>(createInviteAction, {});
   const roleId = useId();
@@ -115,11 +120,14 @@ export function CreateInviteForm({
         </PendingButton>
       </form>
       {state.link ? <CopyLink key={state.link} link={state.link} /> : null}
-      <Alert>
-        <MailIcon />
-        <AlertTitle>Email invites: Not configured</AlertTitle>
-        <AlertDescription>Links work without email. Email invites appear here once the owner sets up an email channel.</AlertDescription>
-      </Alert>
+      {state.link && emailOn ? <EmailInviteForm key={`e-${state.link}`} slug={slug} link={state.link} workspaceName={workspaceName} /> : null}
+      {!emailOn ? (
+        <Alert>
+          <MailIcon />
+          <AlertTitle>Email invites: Not configured</AlertTitle>
+          <AlertDescription>Links work without email. Once the instance owner turns on email in Admin, you can email a new link straight from here.</AlertDescription>
+        </Alert>
+      ) : null}
     </div>
   );
 }

@@ -19,9 +19,10 @@ import {
   type RoutineDefaults,
   type ScheduleKind,
 } from "@/server/db/schema";
-import { generateBrief } from "@/server/brief/service";
+import { generateBrief, getSavedBrief } from "@/server/brief/service";
 import { dayState } from "@/server/checkins/rules";
 import { notify } from "@/server/notifications/emit";
+import { retryStragglers, sendDigests } from "@/server/channels/deliver";
 import { getDeployContext } from "@/server/platform/context";
 import { toActor, type Actor } from "@/server/workspaces/service";
 import { hopTarget, isStale, nextRun, runDate, snapToSlot } from "./rules";
@@ -194,7 +195,8 @@ async function execute(s: Schedule, slotAt: Date): Promise<RunResult> {
   if (s.kind === "brief") {
     const actor: Actor = toActor({ id: m.workspaceId, slug: m.slug, role: m.role, memberId: m.memberId } as never, m.userId);
     const r = await generateBrief(actor, { id: m.userId, name: u.name, isOwner: u.instanceRole === "owner" }, { timezone: m.wsZone, dateFormat: m.dateFormat }, "me");
-    await notify({ workspaceId: m.workspaceId, recipients: [m.memberId], type: "brief.ready", title: "Your Morning Brief is ready", body: r.status === "generated" ? "Written for you this morning." : r.message ?? null, path: "/today", dedupeKey: `brief-ready:${date}` });
+    const brief = await briefLines(actor, date);
+    await notify({ workspaceId: m.workspaceId, recipients: [m.memberId], type: "brief.ready", title: "Your Morning Brief is ready", body: brief.headline ?? (r.status === "generated" ? "Written for you this morning." : r.message ?? null), lines: brief.lines, path: "/today", dedupeKey: `brief-ready:${date}` });
     await send("truezehn.schedule.nudge", { memberId: m.memberId, date }, slotAt.getTime() + NUDGE_AFTER_MS);
     return { status: "sent", detail: r.status === "generated" ? "AI brief" : (r.message ?? "Rules-based brief") };
   }
@@ -223,8 +225,15 @@ export async function runNudge(input: { memberId: string; date: string }): Promi
 /** Sends a brief now, outside the schedule (Settings → Morning routine → Send me a test brief). */
 export async function testBrief(actor: Actor, userInfo: { id: string; name: string; isOwner: boolean }, ws: { timezone: string; dateFormat: string }) {
   const r = await generateBrief(actor, userInfo, ws, "me");
-  await notify({ workspaceId: actor.workspaceId, recipients: [actor.memberId], type: "brief.ready", title: "Test: your Morning Brief is ready", body: r.message ?? null, path: "/today", dedupeKey: `brief-test:${Date.now()}` });
+  const brief = await briefLines(actor, runDate(new Date(), ws.timezone));
+  await notify({ workspaceId: actor.workspaceId, recipients: [actor.memberId], type: "brief.ready", title: "Test: your Morning Brief is ready", body: brief.headline ?? r.message ?? null, lines: brief.lines, path: "/today", dedupeKey: `brief-test:${Date.now()}` });
   return r;
+}
+
+/** FR-015: the brief itself (headline and key points) travels with the email, Slack or Teams message. */
+async function briefLines(actor: Actor, date: string): Promise<{ headline: string | null; lines: string[] }> {
+  const saved = await getSavedBrief(actor, "me", date).catch(() => null);
+  return { headline: saved?.headline ?? null, lines: (saved?.keyPoints ?? []).map((k) => k.text).slice(0, 3) };
 }
 
 /** maintenance.daily: create missing routines, requeue missed slots, trim old data. */
@@ -242,5 +251,6 @@ export async function maintenance(): Promise<Record<string, number>> {
   for (const s of missed) await queue(s);
   const oldNotes = await db.delete(notifications).where(and(isNotNull(notifications.readAt), lt(notifications.createdAt, new Date(Date.now() - 90 * 86_400_000)))).returning({ id: notifications.id });
   const oldRuns = await db.delete(scheduleRuns).where(and(lt(scheduleRuns.createdAt, new Date(Date.now() - 30 * 86_400_000)), notInArray(scheduleRuns.status, ["running"]))).returning({ id: scheduleRuns.id });
-  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length };
+  const [digests, retried] = [await sendDigests(), await retryStragglers()];
+  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, digests, retried };
 }

@@ -6,8 +6,14 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 
 ## Rules
 
-- Work on branch `dev` (free branch deploy). Merge to `main` (production, 15 credits per deploy) only at CP1, CP2, CP3,
-  and only with the product owner's approval.
+- Work on branch `dev` (free branch deploy). Merge to `main` (production, 15 credits per deploy) only with the product
+  owner's approval. CP1 is done. **Owner decision (Dec 13): CP2 is folded into the final merge.** All remaining work
+  is finished and tested on the `dev` deploy preview, then merged to production once, after Task 34b. The
+  production-only checks below run right after that deploy, inside Task 35.
+- **Deferred production checks** (scheduled functions and the GitHub App only work on production): claim `/setup`
+  with `INSTANCE_SETUP_TOKEN`; create the GitHub App from production and connect `tope-olajide/true-zehn`; a routine
+  set for the next 15-minute slot shows "Sent" in Delivery history; delayed Async Workloads event fires;
+  `maintenance.daily` runs; a real-browser push arrives; Teams, Slack and email test messages arrive.
 - **Time trigger:** no later than Dec 14, 2026 12:00 PT (20:00 WAT), stop and run Task 35. The final production deploy
   lands before Dec 14 11:59 pm PT. No merges to `main` from then until Dec 18. Live and free through Dec 31.
 - After each task: update this file's status and matrix, log credit usage in
@@ -33,7 +39,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 4 Notifications | 13 | Notification centre and preferences | Done |
 | | 14 | Scheduling engine and morning routine | Done |
 | | 15 | Browser push | Done (real-device delivery checked at CP2) |
-| | 16 | Teams, Slack (outbound), email channels (CP2) | Planned |
+| | 16 | Teams, Slack (outbound), email channels | Planned (CP2 moved to the final merge) |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Planned |
 | | 18 | Goal Journals AI | Planned |
 | 6 Library and Memory | 19 | Learning Library | Planned |
@@ -154,8 +160,8 @@ Acceptance: payload, subscription lifecycle, and 410 handling tested; real block
 
 **Task 16. Teams, Slack (outbound), email channels (CP2).** Teams Workflows webhook channel and guide; Slack app,
 OAuth, channel posts, DMs; SMTP email gated on configuration; channel cards.
-Acceptance: message builders, URL validation, retries, Not configured gating tested; CP2 production deploy verified
-(scheduled delivery, push, webhooks, Teams, Slack).
+Acceptance: message builders, URL validation, retries, Not configured gating tested on the preview. Live delivery
+checks move to the deferred production checks (see Rules).
 
 ### Slice 5: Goal Journals
 

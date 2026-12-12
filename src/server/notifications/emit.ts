@@ -7,6 +7,7 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../db";
 import { notificationDeliveries, notifications, notificationSettings, teamMembers, user, workspaceMembers, workspaces } from "../db/schema";
 import { pushReady, pushToUser } from "../push/send";
+import { channelReadiness, deliverQueued, EXTERNAL, postToWorkspaceChannels } from "../channels/deliver";
 import { resolveDelivery, withDefaults } from "./prefs";
 import { typeInfo, type Channel, type NotificationTypeId } from "./types";
 
@@ -23,9 +24,9 @@ export type NotifyInput = {
   teamId?: string | null;
   dedupeKey: string;
   subject?: Subject;
+  /** Extra lines for email, Slack and Teams, e.g. the brief's key points. */
+  lines?: string[];
 };
-
-const NOT_CONFIGURED: Record<Channel, boolean> = { in_app: true, push: false, email: false, teams: false, slack: false };
 
 function localParts(tz: string, now: Date) {
   const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
@@ -66,6 +67,8 @@ export async function notify(input: NotifyInput): Promise<number> {
   for (const p of people.filter((x) => recipients.includes(x.id))) {
     const s = settings.find((x) => x.memberId === p.id);
     const local = localParts(p.timezone ?? p.wsZone, now);
+    const [ready, push] = await Promise.all([channelReadiness(p.userId, p.id, input.workspaceId), pushReady(p.userId)]);
+    const configured: Record<Channel, boolean> = { in_app: true, push, email: ready.email, teams: ready.teams, slack: ready.slack };
     const plan = resolveDelivery(info.category, input.teamId ?? null, withDefaults(s?.prefs), {
       now,
       localHHMM: local.hhmm,
@@ -73,9 +76,14 @@ export async function notify(input: NotifyInput): Promise<number> {
       workingDays: p.workingHours?.days ?? [1, 2, 3, 4, 5],
       focusUntil: s?.focusUntil ?? null,
       snoozedUntil: s?.snoozedUntil ?? null,
-      configured: { ...NOT_CONFIGURED, push: await pushReady(p.userId) },
+      configured,
     });
     if (!plan.inApp) continue;
+    // FR-088: say why a chosen channel didn't get it (disconnected, unverified email).
+    for (const c of plan.channels) {
+      const why = c.status === "suppressed" && (EXTERNAL as readonly string[]).includes(c.channel) ? ready.why[c.channel as keyof typeof ready.why] : undefined;
+      if (why) c.reason = why;
+    }
     const [row] = await db
       .insert(notifications)
       .values({
@@ -90,6 +98,7 @@ export async function notify(input: NotifyInput): Promise<number> {
         teamId: input.teamId ?? null,
         dedupeKey: input.dedupeKey,
         quiet: plan.quiet,
+        lines: input.lines?.slice(0, 12).map((l) => l.slice(0, 300)) ?? null,
       })
       .onConflictDoNothing({ target: [notifications.recipientMemberId, notifications.dedupeKey] })
       .returning({ id: notifications.id });
@@ -105,6 +114,9 @@ export async function notify(input: NotifyInput): Promise<number> {
         .update(notificationDeliveries)
         .set({ status: r.sent ? "sent" : r.failed ? "failed" : "suppressed", reason: r.sent ? null : r.reason, attempts: 1, updatedAt: new Date() })
         .where(and(eq(notificationDeliveries.notificationId, row.id), eq(notificationDeliveries.channel, "push")));
+    }
+    if (plan.channels.some((c) => c.status === "queued" && (EXTERNAL as readonly string[]).includes(c.channel))) {
+      await deliverQueued(row.id).catch((e) => console.error("channel delivery failed", e instanceof Error ? e.message : e));
     }
   }
   return created;
@@ -152,6 +164,16 @@ export async function notifyForActivity(a: {
       await notify({ ...base, recipients: await teamRecipients(a.teamId, a.actorMemberId), type: "decision.recorded", title: `Decision recorded by ${a.actorName}`, body: a.title, dedupeKey: `decision:${a.id}` });
     } else if (a.kind === "shipped" && a.actorIsAgent && a.teamId) {
       await notify({ ...base, recipients: await teamRecipients(a.teamId, a.actorMemberId), type: "agent.activity", title: `${a.actorName} (agent) shipped`, body: a.title, dedupeKey: `agent:${a.id}` });
+    }
+    // Shared Slack/Teams channels only ever get records the whole workspace can see.
+    if (a.visibility === "workspace" && (a.kind === "decision" || a.kind === "shipped")) {
+      const event = a.kind === "decision" ? "decisions" : "shipped";
+      await postToWorkspaceChannels({
+        workspaceId: a.workspaceId,
+        event,
+        dedupeKey: `${a.kind}:${a.id}`,
+        payload: { title: a.kind === "decision" ? `Decision by ${a.actorName}` : `${a.actorName}${a.actorIsAgent ? " (agent)" : ""} shipped`, body: a.title, path: `/activity/${a.id}` },
+      });
     }
   } catch (e) {
     console.error("notification failed", e instanceof Error ? e.message : e);

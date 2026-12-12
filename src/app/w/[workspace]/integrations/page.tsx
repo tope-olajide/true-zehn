@@ -1,4 +1,7 @@
-import { BookOpenIcon, GitPullRequestIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, GitPullRequestIcon, MessageSquareIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { ChannelButtons, ChannelEventsForm, SlackConnectButton, TeamsChannelForm } from "@/components/channels/channel-forms";
+import { appStatus } from "@/server/channels/config";
+import { workspaceChannelViews, type ChannelConnectionView } from "@/server/channels/service";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -32,6 +35,13 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
   const seen = new Map((c?.logins ?? []).map((l) => [l.login.toLowerCase(), l]));
   for (const l of c?.links ?? []) if (!seen.has(l.login.toLowerCase())) seen.set(l.login.toLowerCase(), { login: l.login, n: 0 });
   const logins = [...seen.values()];
+  const [channels, slackApp] = await Promise.all([workspaceChannelViews(actor), appStatus("slack")]);
+  const slack = channels.find((x) => x.provider === "slack") ?? null;
+  const teamsConn = channels.find((x) => x.provider === "teams") ?? null;
+  const slackStatus = !slackApp ? "Not configured" : !slack ? "Not connected" : slack.status === "error" ? "Needs attention" : "Connected";
+  const teamsStatus = !teamsConn ? "Not connected" : teamsConn.status === "error" ? "Needs attention" : "Connected";
+  const slackNotice =
+    sp.slack === "connected" ? "Slack connected. A channel post goes out when the next workspace decision is recorded; use Post a test to check now." : sp.slack === "denied" ? "Slack wasn't connected: the request was cancelled in Slack." : sp.slack === "expired" ? "That Slack link expired or was started by someone else. Try again." : sp.slack === "failed" ? "Slack didn't finish connecting. Check the Slack app's credentials in Admin and try again." : null;
 
   return (
     <>
@@ -117,7 +127,96 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
         </SectionCard>
       ) : null}
 
-      <SectionCard title="Setup guide" icon={BookOpenIcon}>
+      {slackNotice ? (
+        <Alert variant={sp.slack === "connected" ? "default" : "destructive"}>
+          <MessageSquareIcon />
+          <AlertDescription>{slackNotice}</AlertDescription>
+        </Alert>
+      ) : null}
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
+            Slack <Badge variant={badge(slackStatus)}>{slackStatus}</Badge>
+          </span>
+        }
+        icon={MessageSquareIcon}
+        description="Post decisions and shipped work to a Slack channel, and let people get their notifications and Morning Brief as Slack DMs."
+      >
+        {!slackApp ? (
+          <div className="flex flex-col gap-3 text-sm">
+            <p>The Slack app for this TrueZehn instance hasn&apos;t been set up yet.</p>
+            {user.instanceRole === "owner" ? (
+              <Button asChild size="sm" className="self-start">
+                <Link href="/admin#slack">Set it up in Admin</Link>
+              </Button>
+            ) : (
+              <p className="text-muted-foreground">Ask the instance owner to create it in Admin → Integration apps. Slack fills it in from a manifest.</p>
+            )}
+          </div>
+        ) : !slack ? (
+          <div className="flex flex-col gap-3 text-sm">
+            <p>Add TrueZehn to your Slack workspace and pick the channel for shared updates. People then connect their own Slack DMs in Settings → Notifications.</p>
+            {isAdmin ? <SlackConnectButton slug={slug} /> : <p className="text-muted-foreground">Ask a workspace admin to add TrueZehn to Slack.</p>}
+          </div>
+        ) : (
+          <ChannelDetails slug={slug} c={slack} isAdmin={isAdmin} fmt={fmt} reconnect={isAdmin ? <SlackConnectButton slug={slug} label="Reconnect or change channel" /> : null} />
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
+            Microsoft Teams <Badge variant={badge(teamsStatus)}>{teamsStatus}</Badge>
+          </span>
+        }
+        icon={UsersRoundIcon}
+        description="Post decisions and shipped work to a Teams channel through a Teams workflow. No Microsoft app registration needed."
+      >
+        {!teamsConn ? (
+          isAdmin ? (
+            <TeamsChannelForm slug={slug} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Ask a workspace admin to connect a Teams channel. You can still get your own notifications in Teams from Settings → Notifications.</p>
+          )
+        ) : (
+          <ChannelDetails slug={slug} c={teamsConn} isAdmin={isAdmin} fmt={fmt} reconnect={null} />
+        )}
+      </SectionCard>
+
+      <SectionCard title="Slack and Teams setup guide" icon={BookOpenIcon}>
+        <div className="grid gap-6 text-sm md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <p className="font-medium">Slack</p>
+            <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+              <li>
+                <strong>Instance owner, once:</strong> Admin → Integration apps → <em>Create the Slack app</em>, then paste its Client ID and Client Secret.
+              </li>
+              <li>
+                <strong>Workspace admin:</strong> here, click <em>Add to Slack</em>, pick the channel for shared updates, and click Allow.
+              </li>
+              <li>Choose what gets posted (decisions, shipped work). Only workspace-visible records are posted.</li>
+              <li>
+                <strong>Everyone:</strong> Settings → Notifications → Slack, paste your Slack member ID, then tick Slack for the categories you want.
+              </li>
+              <li>To stop, click Disconnect. TrueZehn revokes its Slack token; remove the app in Slack too if you like.</li>
+            </ol>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="font-medium">Microsoft Teams</p>
+            <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+              <li>In Teams, open the channel, click ⋯ → <em>Workflows</em>, and choose <em>Post to a channel when a webhook request is received</em>.</li>
+              <li>Name it TrueZehn, confirm the team and channel, and click Add workflow. Copy the URL Teams shows.</li>
+              <li>Paste it above with the channel name. TrueZehn posts a test message to check it.</li>
+              <li>
+                <strong>Everyone:</strong> for your own chat, use the workflow <em>Send webhook alerts to a chat</em> and paste its URL in Settings → Notifications → Microsoft Teams.
+              </li>
+              <li>If the workflow is turned off or deleted, TrueZehn marks Teams disconnected and shows why. Paste a new URL to reconnect.</li>
+            </ol>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="GitHub setup guide" icon={BookOpenIcon}>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
           <li>
             <strong>Instance owner, once:</strong> Admin → Integration apps → <em>Create the GitHub App</em>. GitHub opens with the app pre-filled (read-only permissions, webhooks to this site). Click Create on GitHub.
@@ -131,6 +230,44 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
         </ol>
       </SectionCard>
     </>
+  );
+}
+
+function badge(status: string) {
+  return status === "Connected" ? "success" : status === "Needs attention" ? "destructive" : "muted";
+}
+
+function ChannelDetails({ slug, c, isAdmin, fmt, reconnect }: { slug: string; c: ChannelConnectionView; isAdmin: boolean; fmt: (d: Date) => string; reconnect: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {c.status === "error" && c.lastError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{c.lastError}</AlertDescription>
+        </Alert>
+      ) : null}
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+        <dt className="text-muted-foreground">{c.provider === "slack" ? "Slack workspace" : "Channel"}</dt>
+        <dd>{c.account}</dd>
+        {c.provider === "slack" ? (
+          <>
+            <dt className="text-muted-foreground">Channel</dt>
+            <dd>{c.channel ?? "Picked in Slack"}</dd>
+          </>
+        ) : null}
+        <dt className="text-muted-foreground">Connected</dt>
+        <dd>{fmt(c.createdAt)}</dd>
+      </dl>
+      {isAdmin ? (
+        <>
+          <ChannelEventsForm slug={slug} provider={c.provider} events={c.events} />
+          <div className="flex flex-wrap items-center gap-2">
+            <ChannelButtons slug={slug} provider={c.provider} />
+            {reconnect}
+          </div>
+          {c.provider === "teams" && c.status === "error" ? <TeamsChannelForm slug={slug} /> : null}
+        </>
+      ) : null}
+    </div>
   );
 }
 

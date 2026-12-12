@@ -23,11 +23,16 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
       title="Sign in to TrueZehn"
       description="Pick up where your team left off."
       footer={
-        <span>
+        <span className="flex flex-col gap-1">
+          <Link href="/forgot" className="font-medium text-primary underline-offset-4 hover:underline">
+            Forgot your password?
+          </Link>
+          <span>
           New here?{" "}
           <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
             Create an account
           </Link>
+          </span>
         </span>
       }
     >

@@ -215,7 +215,8 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
     .update(user)
     .set({
       name: parsed.data.name,
-      ...(email ? { email, emailIsPlaceholder: false, emailVerified: false } : {}),
+      // A changed address must be verified again before anything is emailed to it.
+      ...(email && email !== me.email ? { email, emailIsPlaceholder: false, emailVerified: false } : {}),
       updatedAt: new Date(),
     })
     .where(eq(user.id, me.id));
