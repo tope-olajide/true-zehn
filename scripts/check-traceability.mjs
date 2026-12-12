@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const plan = readFileSync("docs/implementation-plan.md", "utf8");
-const rows = [...plan.matchAll(/^\| (FR-\d{3}) \| [^|]+ \| (Planned|In progress|Done) \|$/gm)];
+const rows = [...plan.matchAll(/^\| (FR-\d{3}) \| [^|]+ \| (Planned|In progress|Done)(?: \([^|]*\))? \|$/gm)];
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
