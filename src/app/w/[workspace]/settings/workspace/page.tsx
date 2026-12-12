@@ -1,4 +1,7 @@
-import { Building2Icon } from "lucide-react";
+import { Building2Icon, CalendarOffIcon } from "lucide-react";
+import { HolidaysForm } from "@/components/settings/time-off";
+import { formatDate } from "@/lib/time";
+import { listHolidays } from "@/server/checkins/service";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -14,10 +17,16 @@ async function WorkspaceSettings({ params }: { params: PageProps<"/w/[workspace]
   const { workspace: slug } = await params;
   const { actor, workspace } = await requireWorkspace(slug);
   if (!can(actor.role, "workspace.update")) notFound();
+  const holidays = await listHolidays(actor);
   return (
-    <SectionCard title="Workspace" icon={Building2Icon} description="Admins and owners can change these.">
-      <WorkspaceSettingsForm slug={slug} defaults={workspace} />
-    </SectionCard>
+    <>
+      <SectionCard title="Workspace" icon={Building2Icon} description="Admins and owners can change these.">
+        <WorkspaceSettingsForm slug={slug} defaults={workspace} />
+      </SectionCard>
+      <SectionCard title="Holidays" icon={CalendarOffIcon} description="Days off for everyone. Check-ins skip them.">
+        <HolidaysForm slug={slug} holidays={holidays.map((h) => ({ ...h, label: formatDate(`${h.holidayDate}T12:00:00Z`, workspace.dateFormat, "UTC") }))} />
+      </SectionCard>
+    </>
   );
 }
 

@@ -68,7 +68,7 @@ export function EvidenceDrawer({
                 <h3 className="text-lg font-semibold">{ev.title}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline">{KIND_LABELS[ev.kind]}</Badge>
-                  <SourceBadge source={ev.source === "manual" ? "manual" : "live"} label={ev.source === "manual" ? "Logged by hand" : ev.source} />
+                  <SourceBadge source={ev.source === "manual" || ev.source === "checkin" ? "manual" : "live"} label={ev.source === "manual" ? "Logged by hand" : ev.source === "checkin" ? "From a check-in" : ev.source} />
                   <VisibilityBadge visibility={ev.visibility} />
                   {ev.resolvedAt ? <Badge variant="success">Resolved</Badge> : null}
                 </div>

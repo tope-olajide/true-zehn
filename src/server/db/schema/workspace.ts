@@ -72,6 +72,9 @@ export const teams = pgTable(
     slug: text().notNull(),
     description: text(),
     visibility: text().$type<TeamVisibility>().notNull().default("open"),
+    // Check-in schedule (FR-096): which weekdays the team checks in, and the local time it's due.
+    checkinDays: jsonb("checkin_days").$type<number[]>().notNull().default(sql`'[1,2,3,4,5]'::jsonb`),
+    checkinDueTime: text("checkin_due_time").notNull().default("10:00"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),

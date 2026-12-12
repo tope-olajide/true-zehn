@@ -127,7 +127,6 @@ export async function getMemberProfile(actor: Actor, username: string): Promise<
           .limit(1)
       : Promise.resolve([]),
   ]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { managerMemberId: _m, ...rest } = row;
   return { ...rest, teams: teamsBy.get(row.memberId) ?? [], manager: manager[0] ?? null };
 }

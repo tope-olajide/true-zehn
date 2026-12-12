@@ -1,4 +1,7 @@
-import { CameraIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { CameraIcon, LogOutIcon, PalmtreeIcon, UserRoundIcon } from "lucide-react";
+import { LeaveForm } from "@/components/settings/time-off";
+import { formatDate } from "@/lib/time";
+import { myLeave } from "@/server/checkins/service";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,7 +18,7 @@ export const metadata: Metadata = { title: "Your profile" };
 async function MyProfile({ params }: { params: PageProps<"/w/[workspace]/settings">["params"] }) {
   const { workspace: slug } = await params;
   const { actor, workspace, user } = await requireWorkspace(slug);
-  const [profile, members] = await Promise.all([getMyProfile(actor), listMembers(actor)]);
+  const [profile, members, leave] = await Promise.all([getMyProfile(actor), listMembers(actor), myLeave(actor)]);
   const people = members.filter((m) => m.status === "active" && m.memberId !== actor.memberId && m.memberType === "human");
 
   return (
@@ -48,6 +51,16 @@ async function MyProfile({ params }: { params: PageProps<"/w/[workspace]/setting
             workingHours: profile?.workingHours ?? null,
             managerMemberId: profile?.managerMemberId ?? null,
           }}
+        />
+      </SectionCard>
+      <SectionCard title="Time off" icon={PalmtreeIcon} description="Your leave. You won't be expected to check in, and your brief catches you up when you're back.">
+        <LeaveForm
+          slug={slug}
+          leave={leave.map((l) => ({
+            id: l.id,
+            note: l.note,
+            label: `${formatDate(`${l.startsOn}T12:00:00Z`, workspace.dateFormat, "UTC")} to ${formatDate(`${l.endsOn}T12:00:00Z`, workspace.dateFormat, "UTC")}`,
+          }))}
         />
       </SectionCard>
       <SectionCard title="Leave workspace" icon={LogOutIcon} description="Your account stays. You'd need a new invite to come back.">

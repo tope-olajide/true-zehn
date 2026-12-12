@@ -3,3 +3,4 @@ export * from "./auth";
 export * from "./workspace";
 export * from "./activity";
 export * from "./brief";
+export * from "./checkins";
