@@ -1,5 +1,7 @@
 import { ActivityIcon, BatteryLowIcon, ExternalLinkIcon, KeyRoundIcon, PlugIcon, SparklesIcon, UserPlusIcon } from "lucide-react";
 import { GithubAdminPanel } from "@/components/integrations/github-admin";
+import { PushAdmin } from "@/components/notifications/push-device";
+import { pushAppStatus } from "@/server/push/send";
 import { githubAppStatus } from "@/server/github/service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
@@ -35,7 +37,7 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const [usage, githubApp] = await Promise.all([usageSummary(), githubAppStatus()]);
+  const [usage, githubApp, push] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus()]);
   const githubParam = typeof sp.github === "string" ? sp.github : null;
   const githubNotice =
     githubParam === "created"
@@ -81,6 +83,9 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
                 </p>
               ) : null}
               <GithubAdminPanel app={githubApp ? { ...githubApp, createdAt: githubApp.createdAt.toISOString() } : null} />
+              <div className="border-t pt-4">
+                <PushAdmin configured={Boolean(push)} created={push ? push.createdAt.toISOString().slice(0, 10) : null} />
+              </div>
             </div>
           </SectionCard>
         </div>

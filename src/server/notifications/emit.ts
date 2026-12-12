@@ -6,6 +6,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../db";
 import { notificationDeliveries, notifications, notificationSettings, teamMembers, user, workspaceMembers, workspaces } from "../db/schema";
+import { pushReady, pushToUser } from "../push/send";
 import { resolveDelivery, withDefaults } from "./prefs";
 import { typeInfo, type Channel, type NotificationTypeId } from "./types";
 
@@ -42,7 +43,7 @@ export async function notify(input: NotifyInput): Promise<number> {
 
   // Only active people (never agents) who can see the subject.
   const people = await db
-    .select({ id: workspaceMembers.id, timezone: workspaceMembers.timezone, workingHours: workspaceMembers.workingHours, wsZone: workspaces.timezone, slug: workspaces.slug })
+    .select({ id: workspaceMembers.id, userId: workspaceMembers.userId, timezone: workspaceMembers.timezone, workingHours: workspaceMembers.workingHours, wsZone: workspaces.timezone, slug: workspaces.slug })
     .from(workspaceMembers)
     .innerJoin(user, eq(user.id, workspaceMembers.userId))
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
@@ -72,7 +73,7 @@ export async function notify(input: NotifyInput): Promise<number> {
       workingDays: p.workingHours?.days ?? [1, 2, 3, 4, 5],
       focusUntil: s?.focusUntil ?? null,
       snoozedUntil: s?.snoozedUntil ?? null,
-      configured: NOT_CONFIGURED,
+      configured: { ...NOT_CONFIGURED, push: await pushReady(p.userId) },
     });
     if (!plan.inApp) continue;
     const [row] = await db
@@ -98,6 +99,13 @@ export async function notify(input: NotifyInput): Promise<number> {
       .insert(notificationDeliveries)
       .values([{ notificationId: row.id, channel: "in_app", status: "sent" as const, reason: plan.quiet ? `Silently: ${plan.quiet}` : null }, ...plan.channels.map((c) => ({ notificationId: row.id, channel: c.channel, status: c.status, reason: c.reason }))])
       .onConflictDoNothing();
+    if (plan.channels.some((c) => c.channel === "push" && c.status === "queued")) {
+      const r = await pushToUser(p.userId, { title: input.title, body: input.body ?? null, url: `/w/${p.slug}${input.path}`, tag: input.dedupeKey }).catch((e) => ({ sent: 0, removed: 0, failed: 1, reason: String(e).slice(0, 120) }));
+      await db
+        .update(notificationDeliveries)
+        .set({ status: r.sent ? "sent" : r.failed ? "failed" : "suppressed", reason: r.sent ? null : r.reason, attempts: 1, updatedAt: new Date() })
+        .where(and(eq(notificationDeliveries.notificationId, row.id), eq(notificationDeliveries.channel, "push")));
+    }
   }
   return created;
 }

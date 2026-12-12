@@ -1,4 +1,6 @@
-import { BellIcon, MoonIcon } from "lucide-react";
+import { BellIcon, BellRingIcon, MoonIcon } from "lucide-react";
+import { PushDevice } from "@/components/notifications/push-device";
+import { listSubscriptions, pushKeys } from "@/server/push/send";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HoldForm, PreferencesForm } from "@/components/notifications/controls";
@@ -11,19 +13,26 @@ import { requireWorkspace } from "@/server/workspaces/context";
 
 export const metadata: Metadata = { title: "Notification preferences" };
 
-// Channels become configured in Tasks 15 (push) and 16 (Teams, Slack, email).
-const CONFIGURED = { in_app: true, push: false, email: false, teams: false, slack: false };
 
 async function Prefs({ params }: { params: PageProps<"/w/[workspace]/settings/notifications">["params"] }) {
   const { workspace: slug } = await params;
-  const { actor, workspace } = await requireWorkspace(slug);
-  const [s, teams] = await Promise.all([getSettings(actor), myTeams(actor)]);
+  const { actor, workspace, user } = await requireWorkspace(slug);
+  const [s, teams, keys, devices] = await Promise.all([getSettings(actor), myTeams(actor), pushKeys(), listSubscriptions(user.id)]);
+  // Email, Teams and Slack become configured in Task 16.
+  const CONFIGURED = { in_app: true, push: Boolean(keys) && devices.length > 0, email: false, teams: false, slack: false };
   const now = new Date();
   const fmt = (d: Date | null) => (d && d > now ? formatDate(d, workspace.dateFormat, workspace.timezone, { withTime: true }) : null);
   return (
     <>
       <SectionCard title="Notifications" icon={BellIcon} description="Choose what reaches you, where, and when.">
         <PreferencesForm slug={slug} prefs={s.prefs} configured={CONFIGURED} teams={teams} />
+      </SectionCard>
+      <SectionCard title="Browser push" icon={BellRingIcon} description="Notifications on this device, even when TrueZehn is closed.">
+        <PushDevice
+          configured={Boolean(keys)}
+          testPath={`/w/${slug}/notifications`}
+          devices={devices.map((d) => ({ id: d.id, label: d.label, lastSuccess: d.lastSuccessAt ? formatDate(d.lastSuccessAt, workspace.dateFormat, workspace.timezone, { withTime: true }) : null, lastError: d.lastError }))}
+        />
       </SectionCard>
       <SectionCard title="Focus and snooze" icon={MoonIcon} description="Hold interruptions for a while. Notifications still collect in the centre.">
         <div className="flex flex-col gap-4">
