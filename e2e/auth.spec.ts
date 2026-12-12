@@ -29,8 +29,10 @@ test("@FR-092 register with username only, then create a workspace @FR-001 @FR-0
 
   await page.getByLabel("Workspace name").fill(`E2E Team ${suffix}`);
   await page.getByRole("button", { name: "Create workspace" }).click();
-  await expect(page).toHaveURL(/\/w\/e2e-team-/, { timeout: 60_000 });
-  workspaceUrl = new URL(page.url()).pathname;
+  // A new workspace starts onboarding (Task 5).
+  await expect(page).toHaveURL(/\/w\/e2e-team-[^/]+\/onboarding$/, { timeout: 60_000 });
+  workspaceUrl = new URL(page.url()).pathname.replace(/\/onboarding$/, "");
+  await page.goto(workspaceUrl);
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome, Ada");
   await expect(page.getByRole("navigation", { name: "Workspace navigation" }).or(page.getByLabel("Workspace navigation"))).toBeVisible();

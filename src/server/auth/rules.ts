@@ -12,6 +12,7 @@ export const RESERVED_USERNAMES = new Set([
   "admin", "administrator", "root", "system", "owner", "support", "help", "security", "staff",
   "truezehn", "netlify", "api", "app", "setup", "sign-in", "signin", "register", "account", "settings",
   "judge", "judges", "demo", "sample", "null", "undefined", "me", "you", "everyone", "agent", "bot",
+  "teams", "people", "join", "reset", "invite", "invites",
 ]);
 
 export function normalizeUsername(raw: string): string {
@@ -92,14 +93,19 @@ export function utcDayStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
+/**
+ * Sign-up caps protect the Free plan's credits. A valid invite link skips the daily cap only;
+ * the total cap always applies, because any workspace admin can create invites.
+ */
 export function signupCapProblem(
   counts: { today: number; total: number },
   limits: { dailySignups: number; totalSignups: number },
+  { invited = false } = {},
 ): string | null {
   if (counts.total >= limits.totalSignups)
-    return "New sign-ups are closed on this demo instance. Ask the owner for an invite link, or explore the sample workspace.";
-  if (counts.today >= limits.dailySignups)
-    return "Sign-ups are paused for today on this demo instance. Please try again tomorrow (UTC).";
+    return "New sign-ups are closed on this demo instance. Ask the owner to raise the limit, or explore the sample workspace.";
+  if (!invited && counts.today >= limits.dailySignups)
+    return "Sign-ups are paused for today on this demo instance. Try again tomorrow (UTC), or use an invite link from your team.";
   return null;
 }
 

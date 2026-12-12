@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
+import { toActionError } from "@/server/errors";
+import { issueResetLink } from "./reset-links";
 import { getDb } from "@/server/db";
 import { auditLogs, instanceSettings } from "@/server/db/schema";
 import { requireOwner } from "@/server/auth/session";
@@ -53,4 +56,23 @@ export async function setLowPowerAction(formData: FormData): Promise<void> {
     .insert(auditLogs)
     .values({ actorId: owner.id, action: on ? "instance.low_power.on" : "instance.low_power.off", targetType: "instance", targetId: "1" });
   revalidatePath("/admin");
+}
+
+export type ResetLinkState = { error?: string; fieldErrors?: Record<string, string>; link?: string; forUser?: string; values?: Record<string, string> };
+
+/** Owner issues a one-time reset link for a username (FR-092). The link is shown once. */
+export async function issueResetLinkAction(_prev: ResetLinkState, formData: FormData): Promise<ResetLinkState> {
+  const owner = await requireOwner();
+  const username = String(formData.get("username") ?? "").trim();
+  if (!username) return { fieldErrors: { username: "Enter a username." } };
+  try {
+    const { token, name, username: u } = await issueResetLink(owner.id, username);
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const proto = h.get("x-forwarded-proto") ?? "https";
+    revalidatePath("/admin");
+    return { link: `${host ? `${proto}://${host}` : ""}/reset/${token}`, forUser: `${name} (@${u})` };
+  } catch (e) {
+    return toActionError(e, { username });
+  }
 }

@@ -11,6 +11,6 @@ export type ShellWorkspace = {
   id: string;
   name: string;
   slug: string;
-  role: string;
+  role: import("@/server/db/schema/workspace").WorkspaceRole;
   isDemo: boolean;
 };

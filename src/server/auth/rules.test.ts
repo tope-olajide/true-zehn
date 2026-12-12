@@ -78,6 +78,9 @@ describe("lockout and caps @FR-090", () => {
     expect(signupCapProblem({ today: 1, total: 3 }, limits)).toBeNull();
     expect(signupCapProblem({ today: 2, total: 3 }, limits)).toContain("paused for today");
     expect(signupCapProblem({ today: 0, total: 15 }, limits)).toContain("closed");
+    // An invite skips the daily cap, never the total cap.
+    expect(signupCapProblem({ today: 2, total: 3 }, limits, { invited: true })).toBeNull();
+    expect(signupCapProblem({ today: 2, total: 15 }, limits, { invited: true })).toContain("closed");
   });
 
   it("computes the UTC day start", () => {

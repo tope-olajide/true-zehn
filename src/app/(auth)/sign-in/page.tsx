@@ -7,8 +7,14 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 export const metadata: Metadata = { title: "Sign in" };
 
 async function Form({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
-  const { next } = await searchParams;
-  return <SignInForm next={typeof next === "string" ? next : undefined} />;
+  const { next, reset, u } = await searchParams;
+  return (
+    <SignInForm
+      next={typeof next === "string" ? next : undefined}
+      notice={reset === "1" ? "Password updated. Sign in with your new password." : undefined}
+      defaultIdentifier={typeof u === "string" ? u : undefined}
+    />
+  );
 }
 
 export default function SignInPage(props: PageProps<"/sign-in">) {

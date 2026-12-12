@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2Icon, CircleAlertIcon, XCircleIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleAlertIcon, CopyIcon, XCircleIcon } from "lucide-react";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { useActionState, useEffect, useId } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
@@ -13,11 +14,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  issueResetLinkAction,
   runHealthChecksAction,
   saveSignupLimitsAction,
   setLowPowerAction,
   type HealthState,
   type LimitsState,
+  type ResetLinkState,
 } from "@/server/admin/actions";
 
 function Pending({ label, pending, variant }: { label: string; pending: string; variant?: "default" | "outline" }) {
@@ -141,5 +144,51 @@ export function LowPowerForm({ on }: { on: boolean }) {
       </Field>
       <Pending label="Apply" pending="Applying…" variant="outline" />
     </form>
+  );
+}
+
+export function ResetLinkForm() {
+  const [state, action] = useActionState<ResetLinkState, FormData>(issueResetLinkAction, {});
+  const linkId = useId();
+  return (
+    <div className="flex flex-col gap-4">
+      <form action={action} noValidate className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex-1">
+          <TextField
+            name="username"
+            label="Username"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            defaultValue={state.values?.username}
+            error={state.fieldErrors?.username ?? state.error}
+          />
+        </div>
+        <div className="sm:pt-6">
+          <Pending label="Create reset link" pending="Creating…" variant="outline" />
+        </div>
+      </form>
+      {state.link ? (
+        <Field>
+          <FieldLabel htmlFor={linkId}>One-time link for {state.forUser}</FieldLabel>
+          <InputGroup>
+            <InputGroupInput id={linkId} readOnly value={state.link} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                aria-label="Copy reset link"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(state.link!);
+                  toast.success("Link copied");
+                }}
+              >
+                <CopyIcon />
+                Copy
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+          <FieldDescription>Shown once and valid for 24 hours. Send it privately. Earlier links for this person stop working.</FieldDescription>
+        </Field>
+      ) : null}
+    </div>
   );
 }

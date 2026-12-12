@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { requireUser } from "@/server/auth/session";
 import type { ShellUser, ShellWorkspace } from "@/components/shell/types";
-import { getMemberWorkspace, listMyWorkspaces } from "./service";
+import { getMemberWorkspace, listMyWorkspaces, toActor, type Actor, type MyWorkspace } from "./service";
 
 /**
  * Resolves the signed-in user and the workspace in the URL, once per request.
@@ -20,6 +20,17 @@ export const requireWorkspace = cache(async (slug: string) => {
     isOwner: user.instanceRole === "owner",
     isJudge: user.isJudge,
   };
-  const toShell = (w: typeof workspace): ShellWorkspace => ({ id: w.id, name: w.name, slug: w.slug, role: w.role, isDemo: w.isDemo });
-  return { user, shellUser, workspace, shellWorkspace: toShell(workspace), shellWorkspaces: workspaces.map(toShell) };
+  const toShell = (w: MyWorkspace): ShellWorkspace => ({ id: w.id, name: w.name, slug: w.slug, role: w.role, isDemo: w.isDemo });
+  const actor: Actor = toActor(workspace, user.id);
+  return { user, shellUser, workspace, actor, shellWorkspace: toShell(workspace), shellWorkspaces: workspaces.map(toShell) };
 });
+
+/**
+ * For server actions: resolves the actor from the posted workspace slug and the session.
+ * Returns null for non-members, so actions answer with a generic error and never leak existence.
+ */
+export async function actorFor(slug: string): Promise<Actor | null> {
+  const user = await requireUser();
+  const ws = await getMemberWorkspace(slug, user.id);
+  return ws ? toActor(ws, user.id) : null;
+}

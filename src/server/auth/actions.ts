@@ -7,6 +7,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/server/db";
 import { auditLogs, instanceSettings, user } from "@/server/db/schema";
+import { consumeResetLink } from "@/server/admin/reset-links";
+import { ServiceError } from "@/server/errors";
+import { previewInvite } from "@/server/invites/service";
 import { readFlags, writeFlags } from "@/server/platform/flags";
 import { getAuth } from ".";
 import {
@@ -110,7 +113,9 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     return { error: "Sign-ups are paused on this demo instance right now. Explore the sample workspace instead.", values: shown };
   }
 
-  const capProblem = signupCapProblem(await selfSignupCounts(new Date()), await readLimits());
+  const inviteToken = /^\/join\/([A-Za-z0-9_-]{43})$/.exec(values.next)?.[1];
+  const invited = inviteToken ? (await previewInvite(inviteToken)).state === "active" : false;
+  const capProblem = signupCapProblem(await selfSignupCounts(new Date()), await readLimits(), { invited });
   if (capProblem) return { error: capProblem, values: shown };
 
   const result = await createAccount(parsed.data);
@@ -237,4 +242,20 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
 export async function revokeOtherSessionsAction(): Promise<void> {
   await getAuth().api.revokeOtherSessions({ headers: await headers() });
   redirect("/account?revoked=1");
+}
+
+/** Sets a new password from an owner-issued reset link, then sends the person to sign in. */
+export async function resetPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const token = String(formData.get("token") ?? "");
+  const parsed = registerSchema.pick({ password: true }).safeParse({ password: String(formData.get("password") ?? "") });
+  if (!parsed.success) return { fieldErrors: { password: parsed.error.issues[0]?.message ?? "Invalid password." } };
+  let username: string | null;
+  try {
+    ({ username } = await consumeResetLink(token, parsed.data.password));
+  } catch (e) {
+    if (e instanceof ServiceError) return { error: e.message };
+    console.error("password reset failed", e);
+    return { error: "We couldn't reset the password. Please try again." };
+  }
+  redirect(`/sign-in?reset=1${username ? `&u=${encodeURIComponent(username)}` : ""}`);
 }

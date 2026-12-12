@@ -30,23 +30,97 @@ export type ModuleEntry = {
   shipped: boolean;
   /** Extra words for the jump menu search. */
   keywords?: string[];
+  /**
+   * Onboarding step this module adds (docs/ui-ux-spec.md §5.2). Shown only once the module ships;
+   * the step's form is registered in components/onboarding/module-steps.tsx under the same id.
+   */
+  onboarding?: { id: string; title: string; order: number };
 };
 
 export const modules: ModuleEntry[] = [
   { id: "home", label: "Home", path: "", icon: HouseIcon, group: "primary", shipped: true, keywords: ["start"] },
-  { id: "brief", label: "Morning Brief", path: "today", icon: SunriseIcon, group: "primary", shipped: false, keywords: ["today", "briefing"] },
+  {
+    id: "brief",
+    label: "Morning Brief",
+    path: "today",
+    icon: SunriseIcon,
+    group: "primary",
+    shipped: false,
+    keywords: ["today", "briefing"],
+    onboarding: { id: "routine", title: "Your morning routine", order: 50 },
+  },
   { id: "checkins", label: "Check-ins", path: "check-ins", icon: MessagesSquareIcon, group: "primary", shipped: false },
   { id: "activity", label: "Activity", path: "activity", icon: ActivityIcon, group: "primary", shipped: false },
-  { id: "goals", label: "Goal Journals", path: "goals", icon: TargetIcon, group: "primary", shipped: false, keywords: ["okr"] },
-  { id: "library", label: "Library", path: "library", icon: BookMarkedIcon, group: "primary", shipped: false, keywords: ["reading"] },
+  {
+    id: "goals",
+    label: "Goal Journals",
+    path: "goals",
+    icon: TargetIcon,
+    group: "primary",
+    shipped: false,
+    keywords: ["okr"],
+    onboarding: { id: "goal", title: "Add a goal", order: 70 },
+  },
+  {
+    id: "library",
+    label: "Library",
+    path: "library",
+    icon: BookMarkedIcon,
+    group: "primary",
+    shipped: false,
+    keywords: ["reading"],
+    onboarding: { id: "learned", title: "Capture something learned", order: 80 },
+  },
   { id: "memory", label: "Memory", path: "memory", icon: BrainIcon, group: "primary", shipped: false, keywords: ["decisions", "lessons"] },
   { id: "ask", label: "Ask Zehn", path: "ask", icon: MessageCircleQuestionIcon, group: "primary", shipped: false, keywords: ["ai", "question"] },
   { id: "insights", label: "Insights", path: "insights", icon: ChartColumnIcon, group: "primary", shipped: false },
   { id: "recaps", label: "Recaps", path: "recaps", icon: HistoryIcon, group: "primary", shipped: false, keywords: ["year in review"] },
-  { id: "people", label: "Teams & People", path: "people", icon: UsersIcon, group: "secondary", shipped: false },
-  { id: "integrations", label: "Integrations", path: "integrations", icon: PlugIcon, group: "secondary", shipped: false },
-  { id: "settings", label: "Settings", path: "settings", icon: SettingsIcon, group: "secondary", shipped: false },
+  {
+    id: "people",
+    label: "Teams & People",
+    path: "people",
+    icon: UsersIcon,
+    group: "secondary",
+    shipped: true,
+    keywords: ["teams", "members", "directory", "org"],
+  },
+  {
+    id: "integrations",
+    label: "Integrations",
+    path: "integrations",
+    icon: PlugIcon,
+    group: "secondary",
+    shipped: false,
+    onboarding: { id: "connect", title: "Connect a source", order: 60 },
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    path: "settings",
+    icon: SettingsIcon,
+    group: "secondary",
+    shipped: true,
+    keywords: ["profile", "members", "roles", "invites", "audit", "workspace"],
+  },
 ];
+
+/** Core onboarding steps (always present) plus steps from shipped modules, in order. */
+export type OnboardingStep = { id: string; title: string; order: number; adminOnly?: boolean };
+
+const coreSteps: OnboardingStep[] = [
+  { id: "workspace", title: "Workspace", order: 10, adminOnly: true },
+  { id: "team", title: "Team", order: 20 },
+  { id: "role", title: "Your role", order: 30 },
+  { id: "profile", title: "About you", order: 40 },
+  { id: "done", title: "Done", order: 1000 },
+];
+
+export function onboardingSteps({ includeWorkspace }: { includeWorkspace: boolean }): OnboardingStep[] {
+  const fromModules: OnboardingStep[] = modules.filter((m) => m.shipped && m.onboarding).map((m) => m.onboarding!);
+  return [...coreSteps, ...fromModules]
+    .filter((s) => includeWorkspace || !s.adminOnly)
+    .sort((a, b) => a.order - b.order);
+}
 
 export function shippedModules(group?: ModuleEntry["group"]): ModuleEntry[] {
   return modules.filter((m) => m.shipped && (!group || m.group === group));

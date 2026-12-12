@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { SourceBadge } from "@/components/shared/badges";
+import { roleLabels } from "@/server/authz/policy";
 import { Logomark } from "./wordmark";
 import type { ShellWorkspace } from "./types";
 
@@ -26,7 +27,7 @@ export function WorkspaceSwitcher({ current, workspaces }: { current: ShellWorks
               <Logomark className="size-8" />
               <span className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{current.name}</span>
-                <span className="truncate text-xs text-muted-foreground capitalize">{current.role.replace("_", " ")}</span>
+                <span className="truncate text-xs text-muted-foreground">{roleLabels[current.role]}</span>
               </span>
               <ChevronsUpDownIcon className="ml-auto" />
             </SidebarMenuButton>

@@ -9,21 +9,43 @@ export type MyWorkspace = {
   name: string;
   slug: string;
   role: WorkspaceRole;
+  memberId: string;
   isDemo: boolean;
   timezone: string;
+  weekStart: number;
+  dateFormat: string;
+  onboardingCompletedAt: Date | null;
+  onboardedAt: Date | null;
+};
+
+/**
+ * The resolved caller inside a workspace. Every workspace service takes an Actor, and every query
+ * filters by `actor.workspaceId`, so ids posted from another workspace never match (FR-004).
+ */
+export type Actor = { userId: string; memberId: string; workspaceId: string; workspaceSlug: string; role: WorkspaceRole };
+
+export function toActor(ws: MyWorkspace, userId: string): Actor {
+  return { userId, memberId: ws.memberId, workspaceId: ws.id, workspaceSlug: ws.slug, role: ws.role };
+}
+
+const columns = {
+  id: workspaces.id,
+  name: workspaces.name,
+  slug: workspaces.slug,
+  role: workspaceMembers.role,
+  memberId: workspaceMembers.id,
+  isDemo: workspaces.isDemo,
+  timezone: workspaces.timezone,
+  weekStart: workspaces.weekStart,
+  dateFormat: workspaces.dateFormat,
+  onboardingCompletedAt: workspaces.onboardingCompletedAt,
+  onboardedAt: workspaceMembers.onboardedAt,
 };
 
 /** Workspaces the user is an active member of (templates are never listed). FR-004. */
 export async function listMyWorkspaces(userId: string): Promise<MyWorkspace[]> {
   return getDb()
-    .select({
-      id: workspaces.id,
-      name: workspaces.name,
-      slug: workspaces.slug,
-      role: workspaceMembers.role,
-      isDemo: workspaces.isDemo,
-      timezone: workspaces.timezone,
-    })
+    .select(columns)
     .from(workspaceMembers)
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
     .where(
@@ -35,14 +57,7 @@ export async function listMyWorkspaces(userId: string): Promise<MyWorkspace[]> {
 /** Resolves a workspace by slug only if the user is an active member; otherwise null (never leaks existence). */
 export async function getMemberWorkspace(slug: string, userId: string): Promise<MyWorkspace | null> {
   const [row] = await getDb()
-    .select({
-      id: workspaces.id,
-      name: workspaces.name,
-      slug: workspaces.slug,
-      role: workspaceMembers.role,
-      isDemo: workspaces.isDemo,
-      timezone: workspaces.timezone,
-    })
+    .select(columns)
     .from(workspaces)
     .innerJoin(workspaceMembers, eq(workspaceMembers.workspaceId, workspaces.id))
     .where(
@@ -69,7 +84,7 @@ async function uniqueSlug(base: string): Promise<string> {
 }
 
 /** Creates a workspace and makes the creator its owner, in one transaction (FR-001, FR-002). */
-export async function createWorkspace(input: { name: string; timezone: string; userId: string }): Promise<MyWorkspace> {
+export async function createWorkspace(input: { name: string; timezone: string; userId: string }): Promise<{ slug: string }> {
   const slug = await uniqueSlug(slugify(input.name));
   return getDb().transaction(async (tx) => {
     const [ws] = await tx
@@ -80,6 +95,6 @@ export async function createWorkspace(input: { name: string; timezone: string; u
     await tx
       .insert(auditLogs)
       .values({ workspaceId: ws.id, actorId: input.userId, action: "workspace.created", targetType: "workspace", targetId: ws.id });
-    return { id: ws.id, name: ws.name, slug: ws.slug, role: "owner", isDemo: ws.isDemo, timezone: ws.timezone };
+    return { slug: ws.slug };
   });
 }
