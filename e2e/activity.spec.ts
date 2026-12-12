@@ -67,23 +67,25 @@ test("@FR-027 @FR-101 @FR-004 filters and saved views; private records and priva
 
   // Private team hidden from Bea.
   await bea.goto(`${ws}/people`);
-  await expect(bea.getByRole("heading", { name: "Org chart" })).toBeVisible({ timeout: 30_000 });
+  await expect(bea.getByRole("list", { name: "Org chart" })).toBeVisible({ timeout: 30_000 });
   await expect(bea.getByText("Secret Squad")).toHaveCount(0);
 
   // Ada's profile shows shared work only.
   await bea.goto(`${ws}/people/ada_${s}`);
-  await expect(bea.getByText("Public launch done")).toBeVisible({ timeout: 30_000 });
+  await expect(bea.getByText("Public launch done").first()).toBeVisible({ timeout: 30_000 });
   await expect(bea.getByText("My private note")).toHaveCount(0);
 
   // The feed: no private records; a category filter; a saved view.
   await bea.goto(`${ws}/activity`);
-  await expect(bea.getByText("Chose Postgres")).toBeVisible({ timeout: 30_000 });
+  await expect(bea.getByText("Chose Postgres").first()).toBeVisible({ timeout: 30_000 });
   await expect(bea.getByText("My private note")).toHaveCount(0);
   await bea.getByLabel("Category").selectOption("decision");
   await bea.getByRole("button", { name: "Apply filters" }).click();
   await expect(bea).toHaveURL(/kind=decision/);
+  // Wait for the filtered results to stream in before asserting what is absent.
+  await expect(bea.getByText("Chose Postgres").first()).toBeVisible({ timeout: 30_000 });
   await expect(bea.getByText("Public launch done")).toHaveCount(0);
-  await expect(bea.getByText("Chose Postgres")).toBeVisible();
+  await expect(bea.getByText("Chose Postgres")).toHaveCount(1); // settled: logged once, shown once
   await bea.getByLabel("Save these filters as").fill("Decisions");
   await bea.getByRole("button", { name: "Save view" }).click();
   const saved = bea.getByRole("list", { name: "Saved views" }).getByRole("link", { name: "Decisions" });
@@ -100,11 +102,11 @@ test("@FR-027 @FR-101 @FR-004 filters and saved views; private records and priva
   await bea.goto(`${ws}/projects`);
   await bea.getByRole("link", { name: "Atlas" }).click();
   await expect(bea.getByRole("heading", { level: 1 })).toContainText("Atlas", { timeout: 30_000 });
-  await expect(bea.getByText("Chose Postgres")).toBeVisible();
+  await expect(bea.getByText("Chose Postgres").first()).toBeVisible();
   await ctx.close();
 
   // Even the author's own profile never lists private items.
   await page.goto(`${ws}/people/ada_${s}`);
-  await expect(page.getByText("Public launch done")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Public launch done").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("My private note")).toHaveCount(0);
 });

@@ -27,7 +27,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
 | | 8 | AI service, Morning Brief generation, usage controls | Done |
 | | 9 | Check-ins | Done |
-| 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Planned |
+| 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Done |
 | | 11 | Integration framework, GitHub, live workspace | Planned |
 | | 12 | Agent teammates (part 1) | Planned |
 | 4 Notifications | 13 | Notification centre and preferences | Planned |
@@ -279,7 +279,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
 | FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
 | FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
-| FR-027 | 10 | Planned |
+| FR-027 | 10 | Done |
 | FR-028 | 29, 30 | Planned |
 | FR-029 | 16, 29 | Planned |
 | FR-030 | 9, 17 | In progress (check-in side done) |
@@ -353,7 +353,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Planned |
 | FR-100 | 33 | Planned |
-| FR-101 | 5, 10 | In progress (teams, private teams, profiles done; org map in 10) |
+| FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Planned |
 | FR-103 | 24 | Planned |
 | FR-104 | 27 | Planned |
