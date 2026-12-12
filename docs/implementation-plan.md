@@ -39,7 +39,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 4 Notifications | 13 | Notification centre and preferences | Done |
 | | 14 | Scheduling engine and morning routine | Done |
 | | 15 | Browser push | Done (real-device delivery checked at CP2) |
-| | 16 | Teams, Slack (outbound), email channels | Planned (CP2 moved to the final merge) |
+| | 16 | Teams, Slack (outbound), email channels | Done (live delivery checked after the final merge) |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Planned |
 | | 18 | Goal Journals AI | Planned |
 | 6 Library and Memory | 19 | Learning Library | Planned |
@@ -264,7 +264,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-002 | 4, 5 | Done |
 | FR-003 | 5 | Done |
 | FR-004 | 4, 5 | Done |
-| FR-005 | 5, 16 | In progress (links done; email in 16) |
+| FR-005 | 5, 16 | Done (links; email invites when email is configured) |
 | FR-006 | 5 | Done |
 | FR-007 | 5, 13 | Done |
 | FR-008 | 8 | In progress (from activity records; check-ins, goals, learning join as those modules ship) |
@@ -274,7 +274,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-012 | 8 | Done |
 | FR-013 | 14 | Done |
 | FR-014 | 14 | In progress (schedule and days done; per-section and source toggles not yet) |
-| FR-015 | 16 | Planned |
+| FR-015 | 16 | Done (brief headline and key points by email, Slack DM, Teams chat) |
 | FR-016 | 13, 14 | Done |
 | FR-017 | 9 | Done |
 | FR-018 | 9 | Done |
@@ -288,7 +288,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
 | FR-027 | 10 | Done |
 | FR-028 | 29, 30 | Planned |
-| FR-029 | 16, 29 | Planned |
+| FR-029 | 16, 29 | In progress (outbound Slack and Teams done; Slack inbound in 29) |
 | FR-030 | 9, 17 | In progress (check-in side done) |
 | FR-031 | 32 | Planned |
 | FR-032 | 19 | Planned |
@@ -344,14 +344,14 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-082 | 14 | Done |
 | FR-083 | 14, 25 | In progress (weekly planning done; recap-ready with 25) |
 | FR-084 | 14, 17 | Planned |
-| FR-085 | 13, 15, 16 | In progress (in-app and push done; Slack, Teams, email in 16) |
-| FR-086 | 13, 14, 15, 16 | In progress (per-channel delivery records and dedupe done; retries and dead-letter view with 15 and 16) |
+| FR-085 | 13, 15, 16 | Done |
+| FR-086 | 13, 14, 15, 16 | Done (records, retries at 1/5/30 min, Delivery problems view) |
 | FR-087 | 14 | Done |
-| FR-088 | 15, 16 | In progress (disabled accounts skip deliveries; dropped push devices removed and shown; channel disconnects in 16) |
+| FR-088 | 15, 16 | Done |
 | FR-089 | 14 | Done |
 | FR-090 | 4, 8 | Done |
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
-| FR-092 | 4, 5, 16 | In progress (username sign-in and reset links done; email in 16) |
+| FR-092 | 4, 5, 16 | Done (email verification and self-service email resets when configured) |
 | FR-093 | 4, 11 | Planned |
 | FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
 | FR-095 | 8, 14 | Done |

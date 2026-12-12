@@ -18,3 +18,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-12 | Task 13 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | One 60-second two-person E2E; axe caught an aria-pressed on a link (fixed). |
 | 2026-12-12 | Task 14 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 1 test brief AI call | | Scheduler uses delayed events (no polling); routine E2E 46 s; live scheduled-fire check run once. |
 | 2026-12-12 | Task 15 (deploy previews only) | not re-read | 0 production; 3 deploy previews (1 failed build: web-push import) | | | 0 | | Push E2E 20 s. |
+| 2026-12-13 | Task 16 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Owner decision: CP2 folded into the final merge. Channels E2E on the preview; live Resend/Slack/Teams delivery checked after the final merge. |

@@ -206,3 +206,45 @@ says where the feature lives, who can use it, and how.
 - **Reliability**: when the browser reports a device is gone (404/410), it's removed; after 5
   failures in a row it's removed too. Each notification's push delivery shows Delivered / Failed /
   Not sent with the reason in the notification centre.
+## Email, Slack and Microsoft Teams (Task 16)
+- **Email (owner, once)**: Admin → Integration apps → Email (Resend). Create a free Resend
+  account (3,000 emails a month, 100 a day), verify a sending subdomain (for example
+  `mail.theatomicshift.com`), create a Sending-access API key, paste it with the sender
+  (`TrueZehn <notifications@mail.example.com>`), save, and **Send test email**. The key is stored
+  encrypted. **Turn off email** stops all email.
+- **Verify your email (everyone)**: Account → Email verification → **Send code**, then enter the
+  6-digit code (15 minutes, 5 tries). Nothing is emailed to an unverified address; changing your
+  email means verifying again.
+- **Forgot password**: sign-in page → **Forgot your password?** Enter your username; if the account
+  has a verified email, a one-time link arrives (valid 60 minutes, one per 10 minutes). The page
+  answers the same either way, so it never reveals who has an account. Otherwise the owner still
+  issues reset links in Admin.
+- **Email invites**: Settings → Invites. After creating a link, **Or email it to** sends it.
+- **Slack (owner, once)**: Admin → Integration apps → **Create the Slack app** opens Slack with the
+  app pre-filled from a manifest (posts messages and DMs, reads member names, lets each workspace
+  pick a channel). Paste the Client ID and Client Secret back. Turn on public distribution in Slack
+  to let other Slack workspaces install it.
+- **Slack (workspace admin)**: Integrations → Slack → **Add to Slack**, pick the channel, Allow.
+  Choose what is posted (Decisions, Shipped work); only workspace-visible records are ever posted.
+  **Post a test**, **Reconnect or change channel**, **Disconnect** (revokes the token).
+- **Slack DMs (everyone)**: Settings → Notifications → Email, Slack and Teams → Slack. Paste your
+  Slack member ID (Slack: your photo → Profile → ⋮ → Copy member ID); TrueZehn checks it belongs to
+  the connected Slack workspace. **Send a test**.
+- **Microsoft Teams channel (workspace admin)**: in Teams, channel → ⋯ → Workflows → "Post to a
+  channel when a webhook request is received"; paste the URL on Integrations → Microsoft Teams. A
+  test card is posted before it's saved. No Microsoft app registration.
+- **Teams chat (everyone)**: Workflows → "Send webhook alerts to a chat"; paste the URL in Settings →
+  Notifications → Microsoft Teams.
+- **Choosing channels**: tick Email, Slack or Microsoft Teams per category in the preferences
+  table. Channels you haven't set up say Not configured; your choice is kept and starts working
+  once you connect.
+- **Morning Brief by email, Slack or Teams**: "Your Morning Brief is ready" carries the headline and
+  the top 3 key points, with a button to open the brief.
+- **Daily digest**: categories set to Daily digest (and anything held by quiet hours, focus or
+  snooze) are sent once a day as one message per channel.
+- **Reliability**: each message is tried straight away; if the service is busy it retries after 1,
+  5 and 30 minutes, then gives up. If a Teams workflow is deleted, Slack is uninstalled, or the
+  Slack account is gone, the channel shows **Needs attention** with the reason, and nothing more is
+  sent until it's reconnected.
+- **Delivery problems (admins)**: Settings → Delivery problems lists failed, given-up and retrying
+  messages from the last 30 days with the reason, and **Retry now**.
