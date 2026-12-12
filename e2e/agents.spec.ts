@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const APP = process.env.E2E_APP_URL;
 test.skip(!APP, "E2E_APP_URL not set (needs a running app with a database)");
 test.use({ baseURL: APP });
-test.setTimeout(180_000);
+test.setTimeout(300_000);
 
 async function issueToken(page: Page, scopes: { checkins: boolean; activity: boolean }) {
   const card = page.getByRole("listitem").filter({ hasText: "Release Bot" }).first();

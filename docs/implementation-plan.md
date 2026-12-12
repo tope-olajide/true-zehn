@@ -29,7 +29,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 9 | Check-ins | Done |
 | 3 GitHub, Activity, People, Agents | 10 | Activity feed, projects, Teams & People | Done |
 | | 11 | Integration framework, GitHub, live workspace | In progress (built and deployed to preview; waiting for the owner to create the GitHub App and connect the repo) |
-| | 12 | Agent teammates (part 1) | Planned |
+| | 12 | Agent teammates (part 1) | Done |
 | 4 Notifications | 13 | Notification centre and preferences | Planned |
 | | 14 | Scheduling engine and morning routine | Planned |
 | | 15 | Browser push | Planned |
@@ -351,7 +351,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-096 | 9 | Done |
 | FR-097 | 17, 18 | Planned |
 | FR-098 | 23 | Planned |
-| FR-099 | 12 | Planned |
+| FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
 | FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Planned |
