@@ -3,7 +3,7 @@
  * (provider "webpush"). Function-safe: relative imports only.
  */
 import { and, eq, sql } from "drizzle-orm";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { getDb } from "../db";
 import { integrationApps, pushSubscriptions } from "../db/schema";
 import { decrypt, encrypt } from "../github/crypto";
