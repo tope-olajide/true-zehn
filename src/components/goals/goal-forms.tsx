@@ -1,8 +1,10 @@
 "use client";
 
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, SparklesIcon } from "lucide-react";
+import { AiLabel } from "@/components/shared/ai-label";
+import { draftGoalUpdateAction } from "@/server/goals/ai-actions";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { TextField } from "@/components/auth/form-fields";
 import { FormError, PendingButton, WorkspaceField } from "@/components/shared/form-bits";
@@ -148,14 +150,25 @@ export function GoalForm({
 export function UpdateEditor({ slug, goalId, mode, current, unit, status, confidence }: { slug: string; goalId: string; mode: ProgressMode; current: number; unit: string | null; status: GoalStatus; confidence: number | null }) {
   const [body, setBody] = useState("");
   const [preview, setPreview] = useState(false);
+  const [draft, setDraft] = useState<{ status: GoalStatus; confidence: number; progress: number | null; source: "ai" | "rules"; model: string | null; message: string | null; n: number } | null>(null);
   const [state, action] = useActionState<GoalFormState, FormData>(async (prev, fd) => {
     const r = await postUpdateAction(prev, fd);
     if (r.ok) {
       setBody("");
       setPreview(false);
+      setDraft(null);
     }
     return r;
   }, {});
+  const [drafting, startDraft] = useTransition();
+  const askDraft = () =>
+    startDraft(async () => {
+      const r = await draftGoalUpdateAction(slug, goalId);
+      if ("error" in r) return void toast.error(r.error);
+      setBody(r.body);
+      setPreview(false);
+      setDraft((d) => ({ status: r.status, confidence: r.confidence, progress: r.progress, source: r.source, model: r.model, message: r.message, n: (d?.n ?? 0) + 1 }));
+    });
   const [uploading, setUploading] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -199,6 +212,10 @@ export function UpdateEditor({ slug, goalId, mode, current, unit, status, confid
         <div className="flex items-center justify-between gap-2">
           <FieldLabel htmlFor={bodyId}>What moved, what&apos;s next, what&apos;s in the way</FieldLabel>
           <div className="flex gap-1">
+            <Button type="button" variant="ghost" size="sm" onClick={askDraft} disabled={drafting || uploading}>
+              {drafting ? <Spinner data-icon="inline-start" /> : <SparklesIcon data-icon="inline-start" />}
+              {drafting ? "Drafting…" : "Draft with AI"}
+            </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
               {uploading ? <Spinner data-icon="inline-start" /> : <ImageIcon data-icon="inline-start" />}
               Add image
@@ -244,23 +261,30 @@ export function UpdateEditor({ slug, goalId, mode, current, unit, status, confid
           />
         )}
         <input type="hidden" name="body" value={body} />
+        <input type="hidden" name="aiDrafted" value={draft?.source === "ai" ? "1" : "0"} />
+        {draft ? (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" role="status">
+            {draft.source === "ai" && draft.model ? <AiLabel model={draft.model} generatedAt={new Date()} /> : <span>Built from the goal&apos;s linked work.</span>}
+            <span>{draft.message ?? "A draft from the journal. Edit anything before you publish; status and confidence are suggestions."}</span>
+          </p>
+        ) : null}
         <FieldDescription>Markdown: **bold**, *italic*, - lists, [links](https://…). Paste or drop an image to add it.</FieldDescription>
         {e.body ? <FieldError>{e.body}</FieldError> : null}
       </Field>
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-hidden onChange={(ev) => ev.target.files?.[0] && upload(ev.target.files[0])} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Select name="status" label="Status" value={status === "not_started" ? "on_track" : status} options={goalStatuses.map((s) => ({ id: s, label: STATUS_LABELS[s] }))} />
+      <div className="grid gap-4 sm:grid-cols-3" key={draft?.n ?? 0}>
+        <Select name="status" label="Status" value={draft?.status ?? (status === "not_started" ? "on_track" : status)} options={goalStatuses.map((s) => ({ id: s, label: STATUS_LABELS[s] }))} />
         {mode === "metric" ? (
           <TextField name="currentValue" label={`Current value${unit ? ` (${unit})` : ""}`} inputMode="decimal" defaultValue={String(current)} error={e.currentValue} />
         ) : mode === "manual" ? (
-          <TextField name="progress" label="Progress (%)" type="number" min={0} max={100} defaultValue={String(Math.round(current))} error={e.progress} />
+          <TextField name="progress" label="Progress (%)" type="number" min={0} max={100} defaultValue={String(Math.round(draft?.progress ?? current))} error={e.progress} />
         ) : (
           <p className="self-end pb-2 text-sm text-muted-foreground">Progress rolls up from key results.</p>
         )}
         <Select
           name="confidence"
           label="Confidence"
-          value={String(confidence ?? 7)}
+          value={String(draft?.confidence ?? confidence ?? 7)}
           error={e.confidence}
           options={Array.from({ length: 10 }, (_, i) => 10 - i).map((n) => ({ id: String(n), label: `${n}/10${n >= 8 ? " · confident" : n <= 3 ? " · worried" : ""}` }))}
         />

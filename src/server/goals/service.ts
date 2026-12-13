@@ -140,7 +140,7 @@ export async function myGoalsStrip(actor: Actor): Promise<GoalListRow[]> {
     .slice(0, 5);
 }
 
-async function loadGoal(actor: Actor, id: string): Promise<{ g: GoalRow; v: GoalViewer; a: GoalAccess }> {
+export async function loadGoal(actor: Actor, id: string): Promise<{ g: GoalRow; v: GoalViewer; a: GoalAccess }> {
   if (!/^[0-9a-f-]{36}$/.test(id)) throw new ServiceError("That goal doesn't exist.");
   const [g] = await getDb().select().from(goals).where(and(eq(goals.id, id), eq(goals.workspaceId, actor.workspaceId))).limit(1);
   if (!g) throw new ServiceError("That goal doesn't exist or you can't see it.");
@@ -179,7 +179,7 @@ export async function getGoal(actor: Actor, id: string) {
       .select({ id: activities.id, kind: activities.kind, title: activities.title, occurredAt: activities.occurredAt, source: activities.source, url: activities.url, linkedAt: recordLinks.createdAt })
       .from(recordLinks)
       .innerJoin(activities, eq(activities.id, recordLinks.toId))
-      .where(and(eq(recordLinks.workspaceId, actor.workspaceId), eq(recordLinks.fromType, GOAL_LINK.fromType), eq(recordLinks.fromId, g.id), eq(recordLinks.toType, GOAL_LINK.toType), visibleTo(actor, teamIds)))
+      .where(and(eq(recordLinks.workspaceId, actor.workspaceId), eq(recordLinks.fromType, GOAL_LINK.fromType), eq(recordLinks.fromId, g.id), eq(recordLinks.toType, GOAL_LINK.toType), isNotNull(recordLinks.confirmedAt), visibleTo(actor, teamIds)))
       .orderBy(desc(activities.occurredAt))
       .limit(200),
     actorToday(actor),
@@ -514,14 +514,17 @@ export async function linkActivity(actor: Actor, goalId: string, activityId: str
   await getDb()
     .insert(recordLinks)
     .values({ workspaceId: actor.workspaceId, ...GOAL_LINK, fromId: g.id, toId: act.id, confirmedAt: new Date(), createdBy: actor.userId })
-    .onConflictDoNothing();
+    // Linking by hand also confirms a pending or dismissed suggestion for the same pair.
+    .onConflictDoUpdate({ target: [recordLinks.workspaceId, recordLinks.fromType, recordLinks.fromId, recordLinks.toType, recordLinks.toId, recordLinks.linkType], set: { confirmedAt: new Date(), createdBy: actor.userId } });
 }
 
 export async function unlinkActivity(actor: Actor, goalId: string, activityId: string): Promise<void> {
   const { g, v, a } = await loadGoal(actor, goalId);
   if (!canUpdateGoal(v, a)) throw new ForbiddenError();
+  // Kept as "dismissed" so link suggestions don't offer it again.
   await getDb()
-    .delete(recordLinks)
+    .update(recordLinks)
+    .set({ confirmedAt: null, suggestedBy: "dismissed" })
     .where(and(eq(recordLinks.workspaceId, actor.workspaceId), eq(recordLinks.fromType, GOAL_LINK.fromType), eq(recordLinks.fromId, g.id), eq(recordLinks.toType, GOAL_LINK.toType), eq(recordLinks.toId, activityId)));
 }
 
@@ -537,7 +540,7 @@ export async function goalsForActivity(actor: Actor, activityId: string): Promis
   const links = await getDb()
     .select({ goalId: recordLinks.fromId })
     .from(recordLinks)
-    .where(and(eq(recordLinks.workspaceId, actor.workspaceId), eq(recordLinks.fromType, GOAL_LINK.fromType), eq(recordLinks.toType, GOAL_LINK.toType), eq(recordLinks.toId, activityId)));
+    .where(and(eq(recordLinks.workspaceId, actor.workspaceId), eq(recordLinks.fromType, GOAL_LINK.fromType), eq(recordLinks.toType, GOAL_LINK.toType), eq(recordLinks.toId, activityId), isNotNull(recordLinks.confirmedAt)));
   if (!links.length) return [];
   const ids = new Set(links.map((l) => l.goalId));
   return (await visibleGoals(actor)).filter((g) => ids.has(g.id)).map((g) => ({ id: g.id, title: g.title, progress: g.progress, status: g.status }));

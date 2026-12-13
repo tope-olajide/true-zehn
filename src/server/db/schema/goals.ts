@@ -1,4 +1,4 @@
-import { boolean, date, foreignKey, index, integer, pgTable, primaryKey, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { teams, workspaceMembers, workspaces } from "./workspace";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
@@ -134,3 +134,24 @@ export const goalUpdates = pgTable(
   },
   (t) => [index("goal_updates_goal_idx").on(t.goalId, t.publishedAt.desc())],
 );
+
+export type StoryParagraph = { text: string; evidence: { type: "update" | "activity" | "milestone"; id: string }[] };
+
+/**
+ * The evidence-backed Goal Journal story (FR-046). One saved story per goal; the input hash means
+ * an unchanged journal never calls the AI again. Built only from records everyone who can see the
+ * goal may see.
+ */
+export const goalJournalStories = pgTable("goal_journal_stories", {
+  goalId: uuid("goal_id")
+    .primaryKey()
+    .references(() => goals.id, { onDelete: "cascade" }),
+  workspaceId: uuid("workspace_id")
+    .notNull()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  headline: text().notNull(),
+  paragraphs: jsonb().$type<StoryParagraph[]>().notNull(),
+  model: text().notNull(),
+  inputHash: text("input_hash").notNull(),
+  generatedAt: ts("generated_at").notNull().defaultNow(),
+});

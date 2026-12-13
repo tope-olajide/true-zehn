@@ -83,7 +83,8 @@ export const recordLinks = pgTable(
     toType: text("to_type").notNull(),
     toId: uuid("to_id").notNull(),
     linkType: text("link_type").notNull(), // follows_up | relates_to | ...
-    suggestedBy: text("suggested_by"), // null = person; "ai" later
+    suggestedBy: text("suggested_by"), // null = person; "ai" | "rules" = suggestion; "dismissed" = turned down
+    reason: text(), // why it was suggested (shown to the person confirming)
     confirmedAt: ts("confirmed_at"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: ts("created_at").notNull().defaultNow(),

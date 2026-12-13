@@ -17,6 +17,9 @@ import { formatDate } from "@/lib/time";
 import { recentForLinking } from "@/server/activity/service";
 import { CADENCE_LABELS, explainProgress } from "@/server/goals/rules";
 import { getGoal } from "@/server/goals/service";
+import { goalStory, pendingSuggestions } from "@/server/goals/ai-service";
+import { StoryButton, SuggestionButtons, SuggestLinksButton } from "@/components/goals/goal-ai";
+import { AiLabel } from "@/components/shared/ai-label";
 import { goalFormOptions } from "@/server/goals/view";
 import { requireWorkspace } from "@/server/workspaces/context";
 
@@ -33,6 +36,7 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
   const { goal: g, ancestors, children, updates, milestones, people, stakeholders, links } = data;
   const fmt = (d: Date) => formatDate(d, workspace.dateFormat, workspace.timezone, { withTime: true });
   const [opts, recent] = data.canManage || data.canUpdate ? await Promise.all([goalFormOptions(actor), recentForLinking(actor)]) : [null, []];
+  const [story, suggestions] = await Promise.all([goalStory(actor, g.id), data.canUpdate ? pendingSuggestions(actor, g.id) : Promise.resolve([])]);
   const linkedIds = new Set(links.map((l) => l.id));
   const chrono = [...updates].reverse();
   const contributors = people.filter((p) => p.role === "contributor");
@@ -143,6 +147,7 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
               <TabsTrigger value="updates">Updates ({updates.length})</TabsTrigger>
               <TabsTrigger value="work">Linked work ({links.length})</TabsTrigger>
               <TabsTrigger value="decisions">Decision log ({decisions.length})</TabsTrigger>
+              <TabsTrigger value="story">Story</TabsTrigger>
             </TabsList>
             <TabsContent value="updates" className="flex flex-col gap-4 pt-2">
               {updates.length ? (
@@ -166,6 +171,34 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
               )}
             </TabsContent>
             <TabsContent value="work" className="flex flex-col gap-4 pt-2">
+              {data.canUpdate && !archived ? (
+                <div className="flex flex-col gap-3 rounded-lg border p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium">Suggested links</p>
+                    <SuggestLinksButton slug={slug} goalId={g.id} />
+                  </div>
+                  {suggestions.length ? (
+                    <ul className="flex flex-col divide-y" aria-label="Suggested links waiting for you">
+                      {suggestions.map((s) => (
+                        <li key={s.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                          <span className="flex min-w-48 flex-1 flex-col">
+                            <Link href={`/w/${slug}/activity/${s.id}`} className="underline-offset-4 hover:underline">
+                              {s.title}
+                            </Link>
+                            <span className="text-xs text-muted-foreground">
+                              {s.source === "ai" ? "Suggested by AI" : "Suggested by keyword match"}
+                              {s.reason ? `: ${s.reason}` : ""}
+                            </span>
+                          </span>
+                          <SuggestionButtons slug={slug} goalId={g.id} activityId={s.id} title={s.title} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Finds recent work that looks related. Nothing is linked until you confirm it.</p>
+                  )}
+                </div>
+              ) : null}
               {data.canUpdate && !archived ? (
                 <GoalPick
                   slug={slug}
@@ -216,6 +249,52 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
               ) : (
                 <p className="text-sm text-muted-foreground">Decisions linked to this goal appear here in order. Log a Decision and link it from Linked work.</p>
               )}
+            </TabsContent>
+            <TabsContent value="story" className="flex flex-col gap-4 pt-2">
+              {story.saved ? (
+                <article className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <AiLabel model={story.saved.model} generatedAt={story.saved.generatedAt} when={fmt(story.saved.generatedAt)} />
+                    {story.saved.stale ? <span>The journal changed since this was written.</span> : null}
+                  </div>
+                  <h2 className="text-h3 font-semibold">{story.saved.headline}</h2>
+                  {story.saved.paragraphs.map((p, i) => (
+                    <div key={i} className="flex flex-col gap-1">
+                      <p className="text-sm leading-relaxed">{p.text}</p>
+                      {p.evidence.length ? (
+                        <p className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
+                          <span>Evidence:</span>
+                          {p.evidence.map((e) =>
+                            e.href ? (
+                              <Link key={e.id} href={e.href} className="underline underline-offset-4">
+                                {e.label}
+                              </Link>
+                            ) : (
+                              <span key={e.id}>{e.label}</span>
+                            ),
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </article>
+              ) : null}
+              {!story.saved || story.saved.stale ? (
+                <div className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+                  <p className="font-medium">From the journal</p>
+                  <ul className="list-disc pl-5 text-muted-foreground">
+                    {story.rules.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {story.canGenerate && !archived ? (
+                <div>
+                  <StoryButton slug={slug} goalId={g.id} label={story.saved ? "Regenerate story" : "Write the story with AI"} />
+                </div>
+              ) : null}
+              <p className="text-xs text-muted-foreground">The story uses only updates, milestones and linked work that everyone who can see this goal may see. Each paragraph shows its evidence.</p>
             </TabsContent>
           </Tabs>
 
