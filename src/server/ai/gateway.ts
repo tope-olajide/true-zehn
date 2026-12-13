@@ -28,3 +28,16 @@ export async function callModel(input: { system: string; user: string; maxTokens
     outputTokens: res.usage.output_tokens,
   };
 }
+
+/** Streams a Messages API answer through Netlify AI Gateway, text delta by delta, then usage. */
+export async function* streamModel(input: { system: string; user: string; maxTokens: number }): AsyncGenerator<{ text: string } | { done: true; model: string; inputTokens: number; outputTokens: number }> {
+  if (!aiConfigured()) throw new AiUnavailableError("AI Gateway isn't active on this deploy.");
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  const client = new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 1 });
+  const stream = client.messages.stream({ model: AI_MODEL, max_tokens: input.maxTokens, system: input.system, messages: [{ role: "user", content: input.user }] });
+  for await (const ev of stream) {
+    if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") yield { text: ev.delta.text };
+  }
+  const final = await stream.finalMessage();
+  yield { done: true, model: AI_MODEL, inputTokens: final.usage.input_tokens, outputTokens: final.usage.output_tokens };
+}

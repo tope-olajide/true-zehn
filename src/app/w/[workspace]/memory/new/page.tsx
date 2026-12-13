@@ -10,6 +10,7 @@ import { can } from "@/server/authz/policy";
 import { actorToday } from "@/server/checkins/service";
 import { evidenceTypes, memoryTypes, type EvidenceType, type MemoryType } from "@/server/db/schema/memory";
 import { evidenceOptions, getMemory, prefillFrom } from "@/server/memory/service";
+import { answerForMemory } from "@/server/ask/service";
 import { memoryFormOptions } from "@/server/memory/view";
 import { requireWorkspace } from "@/server/workspaces/context";
 
@@ -24,15 +25,17 @@ async function NewMemory({ params, searchParams }: { params: PageProps<"/w/[work
   const [fromType, fromId] = typeof sp.from === "string" ? sp.from.split(":") : [];
   const from = (evidenceTypes as readonly string[]).includes(fromType) && UUID.test(fromId ?? "") ? { type: fromType as EvidenceType, id: fromId } : null;
   const supersedes = typeof sp.supersedes === "string" && UUID.test(sp.supersedes) ? await getMemory(actor, sp.supersedes).catch(() => null) : null;
-  const [opts, evidence, prefill, { today }] = await Promise.all([memoryFormOptions(actor), evidenceOptions(actor), from ? prefillFrom(actor, from.type, from.id) : Promise.resolve(null), actorToday(actor)]);
-  if (from && !prefill) notFound();
+  // An Ask Zehn answer (FR-054): the person reviews it here before anything is saved.
+  const askId = fromType === "ask" && UUID.test(fromId ?? "") ? fromId : null;
+  const [opts, evidence, prefill, answer, { today }] = await Promise.all([memoryFormOptions(actor), evidenceOptions(actor), from ? prefillFrom(actor, from.type, from.id) : Promise.resolve(null), askId ? answerForMemory(actor, askId) : Promise.resolve(null), actorToday(actor)]);
+  if ((from && !prefill) || (askId && !answer)) notFound();
   const old = supersedes?.m;
   const requested = typeof sp.type === "string" && (memoryTypes as readonly string[]).includes(sp.type) ? (sp.type as MemoryType) : null;
-  const type: MemoryType = old?.type ?? prefill?.memoryType ?? requested ?? "decision";
+  const type: MemoryType = old?.type ?? prefill?.memoryType ?? (answer ? "context" : null) ?? requested ?? "decision";
   return (
     <>
       <PageHeader
-        title={old ? `Replace “${old.title}”` : from ? "Save as memory" : "New memory"}
+        title={old ? `Replace “${old.title}”` : from || answer ? "Save as memory" : "New memory"}
         description={old ? "The old record stays, marked as replaced, with a link to this one." : "Memory holds what the team decided and learned. Only what you save here becomes memory."}
       />
       <SectionCard title={old ? "New version" : "Record"} icon={BrainIcon}>
@@ -44,8 +47,8 @@ async function NewMemory({ params, searchParams }: { params: PageProps<"/w/[work
           evidence={evidence}
           d={{
             type,
-            title: old?.title ?? prefill?.title ?? "",
-            fields: old?.fields ?? prefill?.fields ?? {},
+            title: old?.title ?? prefill?.title ?? answer?.title ?? "",
+            fields: old?.fields ?? prefill?.fields ?? (answer ? { details: answer.text } : {}),
             teamId: old?.teamId ?? prefill?.teamId ?? opts.teams[0]?.id ?? "",
             projectId: old?.projectId ?? prefill?.projectId ?? "",
             visibility: old?.visibility ?? prefill?.visibility ?? (opts.teams.length ? "team" : "workspace"),
@@ -55,7 +58,7 @@ async function NewMemory({ params, searchParams }: { params: PageProps<"/w/[work
             ownerMemberId: actor.memberId,
             source: from ? `${from.type}:${from.id}` : undefined,
             supersedesId: old?.id,
-            evidence: supersedes ? supersedes.evidence.map((e) => `${e.type}:${e.refId}`) : [],
+            evidence: supersedes ? supersedes.evidence.map((e) => `${e.type}:${e.refId}`) : (answer?.evidence ?? []),
           }}
         />
       </SectionCard>

@@ -367,3 +367,24 @@ says where the feature lives, who can use it, and how.
 - **Goal Decision log**: recorded decisions citing the goal, plus Decision work linked to it.
 - **Notifications**: team decisions and lessons notify the team (Team work).
 - **Activity feed**: titles now open the record's page.
+## Search and Ask Zehn (Task 22)
+- **Search** (`/w/<ws>/search`, in the sidebar and jump menu): full-text search across work,
+  check-ins (progress, plan and learning only; never reflections or energy), goals and goal
+  updates, the Library and Memory. Word forms match ("invoices" finds "invoice"). Filter by kind.
+  Only records you can see are searched.
+- **Ask Zehn** (`/w/<ws>/ask`): ask in plain English; follow-ups keep the conversation. Suggestion
+  chips to start. **Filters**: date range, look in (work, decisions and memory, check-ins, goals,
+  Library, Memory), team, project, people or agents.
+- **How an answer is made**: the question becomes search filters (AI may only produce filters:
+  words, dates, kinds, a team or project name you can see; simple questions skip this step), then
+  permission-filtered search plus linked records (goal ↔ work and Library, memory evidence). The
+  sources appear first; the answer streams in, citing sources inline as numbered chips that open
+  the record.
+- **Honesty**: every citation must match a source, or the answer is flagged "Partly unverified".
+  If nothing relevant is found, Zehn says so ("Not enough evidence") instead of guessing. Each
+  answer ends with a coverage note: what was searched, the time range, and the dates of the
+  sources. Without AI (unavailable or over quota) you get the best-matching records instead.
+- **History** (only you see your questions), **Save answer**, **Saved answers**, and **Save as
+  memory** (opens the Memory form with the answer and its cited records as evidence, to review
+  before saving). Old answers re-check citations: a record you can no longer see shows as
+  unavailable.
