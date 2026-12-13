@@ -131,13 +131,12 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error.issues), values: shown };
 
   const { identifier, password } = parsed.data;
+  let needsCode = false;
   try {
     const h = await headers();
-    if (identifier.includes("@")) {
-      await getAuth().api.signInEmail({ body: { email: identifier, password }, headers: h });
-    } else {
-      await getAuth().api.signInUsername({ body: { username: normalizeUsername(identifier), password }, headers: h });
-    }
+    const res: unknown = identifier.includes("@") ? await getAuth().api.signInEmail({ body: { email: identifier, password }, headers: h }) : await getAuth().api.signInUsername({ body: { username: normalizeUsername(identifier), password }, headers: h });
+    // Two-factor accounts get no session yet: a short-lived cookie, then the code page.
+    needsCode = Boolean(res && typeof res === "object" && "twoFactorRedirect" in res && (res as { twoFactorRedirect?: boolean }).twoFactorRedirect);
   } catch (e) {
     if (e instanceof APIError && e.statusCode === 429) return { error: e.message, values: shown };
     if (e instanceof APIError && (e.statusCode === 401 || e.statusCode === 400 || e.statusCode === 403)) {
@@ -146,6 +145,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     console.error("sign-in failed", apiErrorCode(e) ?? e);
     return { error: "We couldn't sign you in. Please try again.", values: shown };
   }
+  if (needsCode) redirect(`/two-factor?next=${encodeURIComponent(safeNext(values.next))}`);
   redirect(safeNext(values.next));
 }
 

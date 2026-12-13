@@ -66,7 +66,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built before submission; free-plan API access not verified). |
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Done |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Done |
-| | 34 | Governance and enterprise administration | Planned |
+| | 34 | Governance and enterprise administration | Done (export, deletion, retention, audit CSV, access review, session controls, two-factor, controls document). SSO, SCIM and a per-workspace AI switch: Planned. |
 | Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
 | Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
 
@@ -341,11 +341,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Done |
 | FR-072 | 9, 19 | Done |
-| FR-073 | 34 | Planned |
-| FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
-| FR-075 | 34 | Planned |
-| FR-076 | 34 | Planned |
-| FR-077 | 34 | Planned |
+| FR-073 | 34 | Done |
+| FR-074 | 5, 34 | Done |
+| FR-075 | 34 | Done |
+| FR-076 | 34 | In progress (advanced roles, access review and audit export done; SSO/SAML and SCIM planned) |
+| FR-077 | 34 | Done (controls document; no SOC 2 claim, enforced by a test) |
 | FR-078 | 13 | In progress (registry with 7 types; modules add theirs as they ship) |
 | FR-079 | 13 | Done |
 | FR-080 | 13 | Done |

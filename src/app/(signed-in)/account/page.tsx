@@ -1,4 +1,6 @@
-import { KeyRoundIcon, LaptopIcon, MailCheckIcon, MonitorSmartphoneIcon, UserRoundIcon } from "lucide-react";
+import { KeyRoundIcon, LaptopIcon, MailCheckIcon, MonitorSmartphoneIcon, ShieldCheckIcon, Trash2Icon, UserRoundIcon } from "lucide-react";
+import { DeleteAccountForm } from "@/components/settings/governance-forms";
+import { TwoFactorPanel } from "@/components/auth/two-factor-forms";
 import { VerifyEmail } from "@/components/channels/channel-forms";
 import { emailStatus } from "@/server/channels/service";
 import type { Metadata } from "next";
@@ -39,6 +41,12 @@ async function Account() {
         <SectionCard title="Password" icon={KeyRoundIcon}>
           <PasswordForm />
         </SectionCard>
+      <SectionCard title="Two-factor sign-in" icon={ShieldCheckIcon} description="A code from an authenticator app on top of your password.">
+        <TwoFactorPanel enabled={Boolean((user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled)} />
+      </SectionCard>
+      <SectionCard title="Delete account" icon={Trash2Icon}>
+        <DeleteAccountForm />
+      </SectionCard>
         <SectionCard className="lg:col-span-2" title="Email verification" icon={MailCheckIcon} description="A verified email gets notifications you route to email and lets you reset your own password.">
           <VerifyEmail {...emailState} />
         </SectionCard>

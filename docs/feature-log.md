@@ -610,3 +610,22 @@ says where the feature lives, who can use it, and how.
   on a conflict, so CI can stop a risky change), mcp-config.
 - **Agent teammates, part 2**: Settings → Agents → **Issue MCP key** gives an agent its own API/MCP
   key. It acts as the agent (its role and teams), never as the person who made it.
+
+## Governance: two-factor, export, deletion, retention, access review (Task 34)
+- **Two-factor sign-in** (Account): set up with an authenticator app (link for phones, key to type
+  in), 10 one-time backup codes, confirm with the first code. Signing in then asks for a code (or a
+  backup code), with "Trust this device for 30 days". Turn off with your password.
+- **Settings → Data and access** (owners and admins):
+  - **Access review**: every person and agent with role, two-factor status, live sessions, keys
+    and tokens with last use; **Sign out everywhere** and **Revoke keys** per person.
+  - **Export**: the whole workspace as one JSON file (every table, linked by ids; secrets, tokens
+    and password data never included) and the **audit log as CSV**.
+  - **Retention**: keep activity, check-ins, notifications, Ask Zehn conversations and AI usage
+    for 30 days to 5 years or forever; the audit log for at least a year. Applied daily.
+  - **Security controls**: what protects the workspace, in plain words. TrueZehn is not SOC 2
+    certified; SSO and SCIM are planned.
+  - **Delete workspace** (owner): type the workspace's short name to confirm; everything in it,
+    including public recap links, is removed.
+- **Delete account** (Account): with your password. Owners of shared workspaces must hand over
+  ownership first; workspaces where you were alone go with you.
+- Controls document for reviewers: `docs/security-controls.md`.

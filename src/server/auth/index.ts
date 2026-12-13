@@ -3,8 +3,8 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { username } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { twoFactor, username } from "better-auth/plugins";
+import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import * as schema from "@/server/db/schema";
 import { BUILD_SITE_URL } from "@/server/platform/build-context.generated";
@@ -52,6 +52,28 @@ function createAuth() {
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
     user: {
+      // Deleting your own account (Task 34): password required; an owner must hand over first.
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (u) => {
+          const rows = await db
+            .select({ instanceRole: schema.user.instanceRole })
+            .from(schema.user)
+            .where(eq(schema.user.id, u.id))
+            .limit(1);
+          if (rows[0]?.instanceRole === "owner") throw new APIError("FORBIDDEN", { message: "The instance owner can't delete their account here." });
+          const owned = await db
+            .select({ id: schema.workspaceMembers.workspaceId })
+            .from(schema.workspaceMembers)
+            .where(and(eq(schema.workspaceMembers.userId, u.id), eq(schema.workspaceMembers.role, "owner")));
+          for (const w of owned) {
+            const others = await db.select({ id: schema.workspaceMembers.id }).from(schema.workspaceMembers).where(and(eq(schema.workspaceMembers.workspaceId, w.id), ne(schema.workspaceMembers.userId, u.id), eq(schema.workspaceMembers.status, "active"))).limit(1);
+            if (others.length) throw new APIError("FORBIDDEN", { message: "You own a workspace with other people in it. Make someone else the owner, or delete the workspace, first." });
+          }
+          // Workspaces where you were the only person go with you.
+          for (const w of owned) await db.delete(schema.workspaces).where(eq(schema.workspaces.id, w.id));
+        },
+      },
       additionalFields: {
         // Server-controlled: never accepted from client input.
         emailIsPlaceholder: { type: "boolean", defaultValue: false, input: false },
@@ -140,6 +162,8 @@ function createAuth() {
         // Reserved names are rejected in the registration action; the owner may create them (e.g. judge).
         usernameValidator: (name) => usernameProblem(normalizeUsername(name), { allowReserved: true }) === null,
       }),
+      // TOTP two-factor (Task 34): authenticator apps, plus one-time backup codes.
+      twoFactor({ issuer: "TrueZehn", backupCodeOptions: { amount: 10, length: 10 } }),
       nextCookies(), // must stay last
     ],
   });

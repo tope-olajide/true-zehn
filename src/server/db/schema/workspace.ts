@@ -14,6 +14,8 @@ export const workspaces = pgTable("workspaces", {
   isTemplate: boolean("is_template").notNull().default(false),
   isDemo: boolean("is_demo").notNull().default(false),
   onboardingCompletedAt: ts("onboarding_completed_at"),
+  /** Data retention in days per record kind (FR-075); missing or 0 means keep forever. */
+  retention: jsonb().$type<Partial<Record<"activity" | "checkins" | "notifications" | "ask" | "aiUsage" | "audit", number>>>().notNull().default({}),
   createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),

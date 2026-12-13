@@ -27,6 +27,7 @@ import { goalUpdateReminders } from "@/server/goals/service";
 import { requeueMissedStanding } from "@/server/standing/service";
 import { weeklyRecapFor } from "@/server/recaps/service";
 import { dailyWork, sendConnectorEvent } from "@/server/connectors/engine";
+import { applyRetention } from "@/server/governance/service";
 import { getDeployContext } from "@/server/platform/context";
 import { toActor, type Actor } from "@/server/workspaces/service";
 import { hopTarget, isStale, nextRun, runDate, snapToSlot } from "./rules";
@@ -272,5 +273,6 @@ export async function maintenance(): Promise<Record<string, number>> {
     if (w.incremental) await sendConnectorEvent("truezehn.connector.backfill", { provider: w.provider, connectionId: w.connectionId, kind: "manual", incremental: true }).then(() => connectorJobs++).catch(() => null);
     if (w.upkeep) await sendConnectorEvent("truezehn.connector.upkeep", { provider: w.provider, connectionId: w.connectionId }).then(() => connectorJobs++).catch(() => null);
   }
-  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, goalReminders, standingRequeued, digests, retried, connectorJobs };
+  const retentionRemoved = await applyRetention().catch(() => 0);
+  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, goalReminders, standingRequeued, digests, retried, connectorJobs, retentionRemoved };
 }

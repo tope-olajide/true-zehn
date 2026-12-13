@@ -22,7 +22,26 @@ export const user = pgTable("user", {
   isDemoPersona: boolean("is_demo_persona").notNull().default(false),
   isJudge: boolean("is_judge").notNull().default(false),
   disabledAt: ts("disabled_at"),
+  // two-factor plugin (Task 34)
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
 });
+
+/** TOTP secret and backup codes (Better Auth two-factor plugin stores them encrypted). */
+export const twoFactor = pgTable(
+  "two_factor",
+  {
+    id: text().primaryKey(),
+    secret: text().notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    verified: boolean().default(true),
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: ts("locked_until"),
+  },
+  (t) => [index("two_factor_user_idx").on(t.userId), index("two_factor_secret_idx").on(t.secret)],
+);
 
 export const session = pgTable(
   "session",
