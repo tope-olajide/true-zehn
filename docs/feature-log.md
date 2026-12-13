@@ -248,3 +248,31 @@ says where the feature lives, who can use it, and how.
   sent until it's reconnected.
 - **Delivery problems (admins)**: Settings → Delivery problems lists failed, given-up and retrying
   messages from the last 30 days with the reason, and **Retry now**.
+## Goal Journals (Task 17)
+- **Where**: Goal Journals in the sidebar (`/w/<ws>/goals`), the jump menu (Goals group), the
+  "Add a goal" onboarding step, and "Your goals" on the Morning Brief.
+- **List**: My goals (owned, contributing, following) · My teams · All I can see. Grouped by status,
+  or **Tree view** (objectives → key results, up to 3 levels). **Show archived**.
+- **Create** (**New goal**): a Goal or an Objective (OKR); owner; team; who can see it (team and
+  stakeholder teams, everyone, or only the owner and you); how progress is measured (set in each
+  update, a number moving to a target such as "10 → 2 days", or the average of its key results);
+  update reminders (weekly, every 2 weeks, monthly, none); start and due dates. On an objective,
+  **Add key result** nests under it (3 levels max; a child is never more visible than its parent).
+- **Updates** (the journal): Markdown (bold, italic, lists, links, quotes, code), **Add image** or
+  paste/drop an image, pasting a bare link turns it into a Markdown link, **Preview**; status,
+  progress or current value, confidence 1–10. Publishing notifies the owner, contributors,
+  followers and stakeholder teams (only people who can see the goal) and moves the next due date.
+- **Goal page**: progress with "How this is counted", status, suggested risk ("Looks at risk":
+  behind an even pace, low confidence, overdue update, past due date; the owner's status is never
+  changed for them), evidence gap note (private to the owner and managers: progress rose with no
+  linked work), Updates, Linked work, Decision log tabs, progress history chart, confidence trail,
+  key results, milestones (add, tick, delete), contributors, followers, stakeholder teams,
+  **Follow**/**Unfollow**, **Edit**, **Archive**/**Restore**.
+- **Linking work**: on a goal's Linked work tab pick recent work, or on any Activity page use
+  **Link to a goal**. The activity page lists the goals it supports.
+- **Who can do what**: anyone who can post can create goals; owner, creator, a lead of the goal's
+  team, or an admin can edit, archive, add key results, milestones, contributors and stakeholder
+  teams; contributors can post updates and link work; read-only members only view and follow.
+- **Reminders**: "Update due" notifications to the owner from the daily maintenance run (category
+  Briefs and reminders), plus "You own a new goal" and "You're a contributor" (People and teams)
+  and goal updates (Team work). All follow notification preferences and channels.

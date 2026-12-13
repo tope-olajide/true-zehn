@@ -40,7 +40,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 14 | Scheduling engine and morning routine | Done |
 | | 15 | Browser push | Done (real-device delivery checked at CP2) |
 | | 16 | Teams, Slack (outbound), email channels | Done (live delivery checked after the final merge) |
-| 5 Goal Journals | 17 | Goals, OKRs, updates | Planned |
+| 5 Goal Journals | 17 | Goals, OKRs, updates | Done (template OKRs dropped with Task 6) |
 | | 18 | Goal Journals AI | Planned |
 | 6 Library and Memory | 19 | Learning Library | Planned |
 | | 20 | Capture from anywhere | Planned |
@@ -289,7 +289,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-027 | 10 | Done |
 | FR-028 | 29, 30 | Planned |
 | FR-029 | 16, 29 | In progress (outbound Slack and Teams done; Slack inbound in 29) |
-| FR-030 | 9, 17 | In progress (check-in side done) |
+| FR-030 | 9, 17 | Done (link activity to goal from either side) |
 | FR-031 | 32 | Planned |
 | FR-032 | 19 | Planned |
 | FR-033 | 19 | Planned |
@@ -300,11 +300,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-038 | 19 | Planned |
 | FR-039 | 19 | Planned |
 | FR-040 | 20 | Planned |
-| FR-041 | 17 | Planned |
-| FR-042 | 17 | Planned |
-| FR-043 | 17, 19 | Planned |
-| FR-044 | 17 | Planned |
-| FR-045 | 17 | Planned |
+| FR-041 | 17 | Done |
+| FR-042 | 17 | Done |
+| FR-043 | 17, 19 | In progress (activities done; learning in 19) |
+| FR-044 | 17 | Done |
+| FR-045 | 17 | Done |
 | FR-046 | 18 | Planned |
 | FR-047 | 18 | Planned |
 | FR-048 | 21 | Planned |
@@ -343,7 +343,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-081 | 14 | Done |
 | FR-082 | 14 | Done |
 | FR-083 | 14, 25 | In progress (weekly planning done; recap-ready with 25) |
-| FR-084 | 14, 17 | Planned |
+| FR-084 | 14, 17 | Done (goal update reminders; commitment reminders are check-in plan follow-ups) |
 | FR-085 | 13, 15, 16 | Done |
 | FR-086 | 13, 14, 15, 16 | Done (records, retries at 1/5/30 min, Delivery problems view) |
 | FR-087 | 14 | Done |
@@ -353,10 +353,10 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | Done (email verification and self-service email resets when configured) |
 | FR-093 | 4, 11 | Planned |
-| FR-094 | 7, 8 | In progress (headline, key points, 4 sections done; Your goals and Standing answers with Tasks 17 and 23) |
+| FR-094 | 7, 8 | In progress (Your goals done; Standing answers with Task 23) |
 | FR-095 | 8, 14 | Done |
 | FR-096 | 9 | Done |
-| FR-097 | 17, 18 | Planned |
+| FR-097 | 17, 18 | In progress (all but AI-drafted updates and learning tab: 18, 19) |
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
