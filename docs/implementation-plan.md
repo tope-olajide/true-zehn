@@ -42,7 +42,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 16 | Teams, Slack (outbound), email channels | Done (live delivery checked after the final merge) |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Done (template OKRs dropped with Task 6) |
 | | 18 | Goal Journals AI | Done |
-| 6 Library and Memory | 19 | Learning Library | Planned |
+| 6 Library and Memory | 19 | Learning Library | Done |
 | | 20 | Capture from anywhere | Planned |
 | | 21 | Memory | Planned |
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Planned |
@@ -291,18 +291,18 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-029 | 16, 29 | In progress (outbound Slack and Teams done; Slack inbound in 29) |
 | FR-030 | 9, 17 | Done (link activity to goal from either side) |
 | FR-031 | 32 | Planned |
-| FR-032 | 19 | Planned |
-| FR-033 | 19 | Planned |
-| FR-034 | 19 | Planned |
-| FR-035 | 19 | Planned |
-| FR-036 | 19 | Planned |
-| FR-037 | 19 | Planned |
-| FR-038 | 19 | Planned |
-| FR-039 | 19 | Planned |
+| FR-032 | 19 | Done |
+| FR-033 | 19 | Done |
+| FR-034 | 19 | Done |
+| FR-035 | 19 | Done |
+| FR-036 | 19 | Done |
+| FR-037 | 19 | Done |
+| FR-038 | 19 | Done |
+| FR-039 | 19 | Done |
 | FR-040 | 20 | Planned |
 | FR-041 | 17 | Done |
 | FR-042 | 17 | Done |
-| FR-043 | 17, 19 | In progress (activities done; learning in 19) |
+| FR-043 | 17, 19 | Done |
 | FR-044 | 17 | Done |
 | FR-045 | 17 | Done |
 | FR-046 | 18 | Done |
@@ -331,7 +331,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-069 | 12, 32, 33 | Planned |
 | FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Done |
-| FR-072 | 9, 19 | In progress (check-in and activity visibility done; library in 19) |
+| FR-072 | 9, 19 | Done |
 | FR-073 | 34 | Planned |
 | FR-074 | 5, 34 | In progress (workspace audit log done; enterprise audit in 34) |
 | FR-075 | 34 | Planned |
@@ -356,7 +356,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-094 | 7, 8 | In progress (Your goals done; Standing answers with Task 23) |
 | FR-095 | 8, 14 | Done |
 | FR-096 | 9 | Done |
-| FR-097 | 17, 18 | In progress (all but the learning tab: 19) |
+| FR-097 | 17, 18 | Done |
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |

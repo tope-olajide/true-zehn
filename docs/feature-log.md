@@ -295,3 +295,31 @@ says where the feature lives, who can use it, and how.
 - **Privacy**: AI only sees records that everyone who can see the goal may see (never private
   records; team-only work only for team goals of that team). The model gets short references, not
   database IDs, and any reference it invents rejects the answer.
+## Learning Library (Task 19)
+- **Where**: Library in the sidebar (`/w/<ws>/library`), the "Capture something learned"
+  onboarding step, "Continue reading" on the Morning Brief, and the goal page's "What we learned" tab.
+- **Save to library**: **Link** (TrueZehn reads the page: title, site, author, readable text;
+  links to PDFs are read too), **Quick note**, **Book or course** (book, course, video, podcast,
+  paper, newsletter, documentation, article by hand), **PDF** upload (up to 5 MB, text extracted).
+  Each item has topics, status (Inbox, Reading, Completed), who can see it (only me by default,
+  my team, or everyone), team and project.
+- **Safety**: links to private or local addresses (internal networks, cloud metadata, localhost)
+  are refused; every redirect is checked again; pages over 2 MB or slower than 10 seconds are
+  saved as links without text, with the reason shown.
+- **Views**: Inbox, Reading, Completed, Highlights (all yours), Notes, Team Library (items others
+  shared with your team or workspace; private items never appear). Search titles, notes and
+  summaries; filter by type and topic; click a #topic.
+- **Reader**: clean text; select a passage and **Save highlight** (with an optional note), or paste
+  a passage. **Start reading**, **Mark completed**, **Back to Inbox**, **Open original**,
+  **Open PDF** (served only to people who can see the item).
+- **Summary and key ideas**: **Summarise with AI** writes 2–4 sentences and 3–5 key ideas, each
+  backed by a quote from the text (any quote not in the text rejects the answer). Labelled
+  AI-written; **Edit summary** to change it (then labelled "Edited"). Private items are only sent
+  to AI when the owner clicks. Without AI, the opening sentences become the summary.
+- **Reflections**: private by default; on shared items, tick "Share with people who can see this
+  item". Edit or delete your own.
+- **Goals**: link an item to a goal from the item page or the goal's "What we learned" tab. A
+  private item must be shared before linking it to a shared goal.
+- **Reading goal** (optional, only you see it): N items per week or month, progress this period,
+  and optional streaks that never reset your best and don't break while the current period runs.
+- **Notifications**: "A teammate shared to the library" for the item's team (Team work).
