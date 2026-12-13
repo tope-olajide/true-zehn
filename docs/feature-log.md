@@ -445,3 +445,23 @@ says where the feature lives, who can use it, and how.
   your personal year in review), private, exportable as Markdown.
 - **Weekly recap**: turn on in Settings → Morning routine ("Weekly recap of my work"); a private
   recap of the week arrives as "Your weekly recap is ready" (off by default: each one is an AI call).
+
+## Recap stories, sharing and exports (Task 26)
+- **Story mode**: **Play story** on any recap opens it full screen: a cover, the numbers (four to a
+  slide), one slide per chapter, the moments, your reflection, and an ending. Progress bar (each
+  segment jumps to its slide), **Chapters** list, Previous/Next buttons, arrow keys, Page Up/Down,
+  Space, Home/End, swipe on phones, Esc to close. **Reduce motion** turns the slide animation off;
+  it starts off if your device asks for reduced motion. Screen readers hear "Slide 3 of 8: …".
+- **Scroll mode**: the normal recap page (and a **Scroll mode** button inside the story).
+- **Compare**: pick any two recaps you can see (`/w/<ws>/recaps/compare`, or **Compare** on a
+  recap) to see each measure side by side with the change. A warning appears when the two count
+  different things (different audience or subject).
+- **Share link**: on your own recap, **Create share link** (asks first) gives a read-only page at
+  `/r/<link>` anyone can open without an account. It's a frozen copy: numbers, story, moment titles
+  and your reflection, with no links into the workspace and no record ids. It updates when you
+  regenerate or edit your reflection. **Stop sharing** turns it off at once. Shared recaps show
+  "Shared by link" in history. Search engines are told not to index it.
+- **Social card**: shared links show a preview image (title, period, the top three numbers) in
+  Slack, LinkedIn, X and messaging apps.
+- **PDF**: download any recap or contribution record as a PDF (also from the share page); the
+  numbers are the same stored values as the page and the Markdown.

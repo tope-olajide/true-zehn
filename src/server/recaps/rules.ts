@@ -173,3 +173,19 @@ export function recapMarkdown(r: { title: string; period: RecapPeriod; metrics: 
   lines.push("", "_Numbers are counted from TrueZehn records; the story is AI interpretation of those records unless marked otherwise._");
   return lines.join("\n");
 }
+
+// Compare (UI spec §5.12) -----------------------------------------------------------------------------
+
+export type CompareRow = { key: string; label: string; a: number | null; b: number | null; diff: number | null };
+
+/** Side by side by metric key; a metric missing from one recap was zero or not counted there. */
+export function compareMetrics(a: Pick<RecapMetric, "key" | "label" | "value">[], b: Pick<RecapMetric, "key" | "label" | "value">[]): CompareRow[] {
+  const keys = [...new Set([...a.map((m) => m.key), ...b.map((m) => m.key)])];
+  return keys.map((k) => {
+    const x = a.find((m) => m.key === k);
+    const y = b.find((m) => m.key === k);
+    const av = x?.value ?? null;
+    const bv = y?.value ?? null;
+    return { key: k, label: (x ?? y)!.label, a: av, b: bv, diff: av === null && bv === null ? null : (bv ?? 0) - (av ?? 0) };
+  });
+}

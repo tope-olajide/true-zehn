@@ -40,6 +40,9 @@ export const recaps = pgTable(
     reflection: text(),
     model: text(),
     inputHash: text("input_hash").notNull(),
+    /** Public share link (FR-059): the snapshot lives in Blobs under this token; null when not shared. */
+    shareToken: text("share_token").unique(),
+    sharedAt: ts("shared_at"),
     generatedAt: ts("generated_at").notNull().defaultNow(),
     createdAt: ts("created_at").notNull().defaultNow(),
   },

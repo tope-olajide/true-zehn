@@ -1,4 +1,4 @@
-import { AwardIcon, HistoryIcon, PlusIcon } from "lucide-react";
+import { AwardIcon, ColumnsIcon, HistoryIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,6 +29,14 @@ async function Recaps({ params }: { params: PageProps<"/w/[workspace]/recaps">["
         actions={
           canWrite ? (
             <div className="flex flex-wrap gap-2">
+              {rows.length > 1 ? (
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={`/w/${slug}/recaps/compare`}>
+                    <ColumnsIcon data-icon="inline-start" />
+                    Compare
+                  </Link>
+                </Button>
+              ) : null}
               <Button asChild size="sm" variant="outline">
                 <Link href={`/w/${slug}/recaps/contribution`}>
                   <AwardIcon data-icon="inline-start" />
@@ -55,6 +63,7 @@ async function Recaps({ params }: { params: PageProps<"/w/[workspace]/recaps">["
                 </Link>
                 {r.kind === "contribution" ? <Badge variant="info">Contribution record</Badge> : null}
                 {r.status === "insufficient" ? <Badge variant="muted">Not much happened</Badge> : null}
+                {r.sharedAt && r.createdByMemberId === actor.memberId ? <Badge variant="muted">Shared by link</Badge> : null}
                 <Badge variant="muted">{r.audience === "private" ? "Only me" : r.audience === "team" ? "Team" : "Workspace"}</Badge>
                 <span className="text-xs text-muted-foreground">
                   {periodLabel(r.period)} · {r.createdByMemberId === actor.memberId ? "you" : r.by} · {formatDate(r.generatedAt, workspace.dateFormat, workspace.timezone)}

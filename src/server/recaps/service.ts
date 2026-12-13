@@ -6,11 +6,14 @@ import { aiConfigured, callModel } from "@/server/ai/gateway";
 import { aiGate, recordUsage } from "@/server/ai/usage";
 import { assertCan, ForbiddenError } from "@/server/authz/policy";
 import { getDb } from "@/server/db";
-import { activities, checkins, goals, goalUpdates, learningItems, memoryRecords, projects, recaps, teamMembers, teams, user, workspaceMembers, type EvidenceRef, type RecapMetric, type RecapMoment, type RecapPeriod, type RecapSubject } from "@/server/db/schema";
+import { activities, checkins, goals, goalUpdates, learningItems, memoryRecords, projects, recaps, teamMembers, teams, user, workspaceMembers, workspaces, type EvidenceRef, type RecapMetric, type RecapMoment, type RecapPeriod, type RecapSubject } from "@/server/db/schema";
 import { ServiceError } from "@/server/errors";
 import { notify } from "@/server/notifications/emit";
 import type { Actor } from "@/server/workspaces/service";
 import { CHAPTER_SYSTEM, chapterPrompt, isInsufficient, parseChapters, periodLabel, previousRange, rulesChapters } from "./rules";
+import { deleteShare, newShareToken, putShare } from "./share-store";
+import { toSnapshot, type RecapSnapshot } from "./snapshot";
+import { evidenceTitles } from "./view";
 
 type AiUser = { id: string; isOwner: boolean };
 export type Audience = { type: "private" } | { type: "team"; teamId: string } | { type: "workspace" };
@@ -222,6 +225,7 @@ export async function generateRecap(actor: Actor, u: AiUser, input: { kind: "rec
   };
   if (existing) {
     await db.update(recaps).set(values).where(eq(recaps.id, existing.id));
+    if (existing.shareToken) await refreshShare(actor, existing.id);
     return { id: existing.id, status: values.status, message };
   }
   const [row] = await db.insert(recaps).values(values).returning({ id: recaps.id });
@@ -237,7 +241,7 @@ function canSeeRecap(actor: Actor, teamIds: string[], r: { createdByMemberId: st
 export async function listRecaps(actor: Actor) {
   const teamIds = await myTeamIds(actor);
   const rows = await getDb()
-    .select({ id: recaps.id, title: recaps.title, kind: recaps.kind, status: recaps.status, audience: recaps.audience, audienceTeamId: recaps.audienceTeamId, createdByMemberId: recaps.createdByMemberId, period: recaps.period, generatedAt: recaps.generatedAt, by: user.name })
+    .select({ id: recaps.id, title: recaps.title, kind: recaps.kind, status: recaps.status, audience: recaps.audience, audienceTeamId: recaps.audienceTeamId, createdByMemberId: recaps.createdByMemberId, period: recaps.period, generatedAt: recaps.generatedAt, sharedAt: recaps.sharedAt, by: user.name })
     .from(recaps)
     .innerJoin(workspaceMembers, eq(workspaceMembers.id, recaps.createdByMemberId))
     .innerJoin(user, eq(user.id, workspaceMembers.userId))
@@ -258,11 +262,13 @@ export async function saveReflection(actor: Actor, id: string, text: string): Pr
   const { r, isOwner } = await getRecap(actor, id);
   if (!isOwner) throw new ForbiddenError();
   await getDb().update(recaps).set({ reflection: text.trim().slice(0, 5000) || null }).where(eq(recaps.id, r.id));
+  if (r.shareToken) await refreshShare(actor, r.id);
 }
 
 export async function deleteRecap(actor: Actor, id: string): Promise<void> {
   const { r, isOwner } = await getRecap(actor, id);
   if (!isOwner) throw new ForbiddenError();
+  await deleteShare(r.shareToken);
   await getDb().delete(recaps).where(eq(recaps.id, r.id));
 }
 
@@ -276,4 +282,55 @@ export async function weeklyRecapFor(actor: Actor, u: AiUser, today: string, wee
     await notify({ workspaceId: actor.workspaceId, recipients: [actor.memberId], type: "recap.ready", title: "Your weekly recap is ready", body: r.message, path: `/recaps/${r.id}`, dedupeKey: `recap-weekly:${period.from}` });
   }
   return { status: r.status };
+}
+
+// Snapshots, sharing and exports (FR-059, FR-062) -------------------------------------------------
+
+/** The export model for a recap the actor can see: PDF, story mode and share links all use it. */
+export async function recapSnapshot(actor: Actor, id: string): Promise<{ snapshot: RecapSnapshot; isOwner: boolean; shareToken: string | null }> {
+  const { r, isOwner } = await getRecap(actor, id);
+  const db = getDb();
+  const refs = [...r.chapters.flatMap((c) => c.evidence), ...r.moments.map((m) => m.evidence)];
+  const [titles, [ws], [author]] = await Promise.all([
+    evidenceTitles(actor, refs),
+    db.select({ name: workspaces.name }).from(workspaces).where(eq(workspaces.id, actor.workspaceId)).limit(1),
+    db.select({ name: user.name }).from(workspaceMembers).innerJoin(user, eq(user.id, workspaceMembers.userId)).where(eq(workspaceMembers.id, r.createdByMemberId)).limit(1),
+  ]);
+  return { snapshot: toSnapshot(r, titles, { workspace: ws?.name ?? "", author: author?.name ?? "", sharedAt: r.sharedAt }), isOwner, shareToken: isOwner ? r.shareToken : null };
+}
+
+async function refreshShare(actor: Actor, id: string): Promise<void> {
+  const { snapshot, shareToken } = await recapSnapshot(actor, id);
+  if (shareToken) await putShare(shareToken, snapshot);
+}
+
+/**
+ * Publishes a read-only snapshot at /r/<token> (FR-059). Only the creator can share. The snapshot
+ * is frozen: it holds titles and text, never record ids or links, and is rewritten when the owner
+ * regenerates or edits the reflection. Sharing again keeps the same link.
+ */
+export async function shareRecap(actor: Actor, id: string): Promise<string> {
+  assertCan(actor.role, "content.write");
+  const { r, isOwner } = await getRecap(actor, id);
+  if (!isOwner) throw new ForbiddenError("Only the person who made this recap can share it.");
+  const token = r.shareToken ?? newShareToken();
+  const sharedAt = r.sharedAt ?? new Date();
+  await getDb().update(recaps).set({ shareToken: token, sharedAt }).where(eq(recaps.id, r.id));
+  try {
+    const { snapshot } = await recapSnapshot(actor, r.id);
+    await putShare(token, snapshot);
+  } catch (e) {
+    // No blob, no link: undo so the page never shows a link that doesn't work.
+    if (!r.shareToken) await getDb().update(recaps).set({ shareToken: null, sharedAt: null }).where(eq(recaps.id, r.id));
+    throw e;
+  }
+  return token;
+}
+
+/** Revokes the link: the blob is deleted first, so the page stops before the row changes. */
+export async function unshareRecap(actor: Actor, id: string): Promise<void> {
+  const { r, isOwner } = await getRecap(actor, id);
+  if (!isOwner) throw new ForbiddenError();
+  await deleteShare(r.shareToken);
+  await getDb().update(recaps).set({ shareToken: null, sharedAt: null }).where(eq(recaps.id, r.id));
 }

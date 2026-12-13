@@ -1,10 +1,12 @@
 "use client";
 
-import { SparklesIcon } from "lucide-react";
+import { CopyIcon, Link2OffIcon, Share2Icon, SparklesIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
 import { FormError, PendingButton, WorkspaceField } from "@/components/shared/form-bits";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -169,6 +171,105 @@ export function RegenerateRecap({ slug, recapId, hidden }: { slug: string; recap
         <SparklesIcon data-icon="inline-start" />
         Regenerate
       </PendingButton>
+    </form>
+  );
+}
+
+/**
+ * Share link (FR-059): a read-only snapshot at /r/<token>. Creating one asks first, because anyone
+ * with the link can read it; turning it off stops the link at once.
+ */
+const noop = () => () => {};
+export function ShareRecap({ slug, recapId, token, isContribution }: { slug: string; recapId: string; token: string | null; isContribution: boolean }) {
+  const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
+  const [state, action] = useActionState<RecapState, FormData>(recapOpAction, {});
+  const [open, setOpen] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const op = useRef<HTMLInputElement>(null);
+  const last = useRef<RecapState | null>(null);
+  const router = useRouter();
+  useEffect(() => {
+    if (state === last.current) return;
+    last.current = state;
+    if (state.ok) {
+      toast.success(state.message ?? "Saved");
+      router.refresh();
+    } else if (state.error) toast.error(state.error);
+  }, [state, router]);
+  // After a share or unshare the action result wins; otherwise the stored token.
+  const current = state.token !== undefined ? state.token : token;
+  const url = current ? `${origin}/r/${current}` : null;
+  const submit = (o: "share" | "unshare") => {
+    if (op.current) op.current.value = o;
+    form.current?.requestSubmit();
+  };
+  return (
+    <form ref={form} action={action} className="flex flex-col gap-2">
+      <WorkspaceField slug={slug} />
+      <input type="hidden" name="recapId" value={recapId} />
+      <input ref={op} type="hidden" name="op" value="share" />
+      {url ? (
+        <>
+          <label htmlFor="recap-share-url" className="text-sm font-medium">
+            Read-only link
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Input id="recap-share-url" readOnly value={url} className="min-w-64 flex-1 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(url)
+                  .then(() => toast.success("Link copied"))
+                  .catch(() => toast.error("Couldn't copy. Select the link and copy it."))
+              }
+            >
+              <CopyIcon data-icon="inline-start" />
+              Copy link
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <a href={url} target="_blank" rel="noreferrer">
+                Open
+              </a>
+            </Button>
+            <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={() => submit("unshare")}>
+              <Link2OffIcon data-icon="inline-start" />
+              Stop sharing
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">A frozen copy: titles and text only, no links into the workspace. It updates when you regenerate or edit your reflection.</p>
+        </>
+      ) : (
+        <AlertDialog open={open} onOpenChange={setOpen}>
+          <AlertDialogTrigger asChild>
+            <Button type="button" size="sm" variant="outline" className="self-start">
+              <Share2Icon data-icon="inline-start" />
+              Create share link
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Share a read-only copy?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Anyone with the link can read this {isContribution ? "contribution record" : "recap"}: the numbers, the story, the titles of the moments and your reflection. It doesn&apos;t give access to the workspace. You can turn the link off at any time.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  setOpen(false);
+                  submit("share");
+                }}
+              >
+                Create link
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </form>
   );
 }

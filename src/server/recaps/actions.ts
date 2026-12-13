@@ -8,9 +8,9 @@ import { actorFromForm, refreshWorkspace, str } from "@/server/workspaces/action
 import { getMemberWorkspace } from "@/server/workspaces/service";
 import { actorToday } from "@/server/checkins/service";
 import { periodRange } from "./rules";
-import { deleteRecap, generateRecap, saveReflection, type Audience } from "./service";
+import { deleteRecap, generateRecap, saveReflection, shareRecap, unshareRecap, type Audience } from "./service";
 
-export type RecapState = ActionResult & { message?: string };
+export type RecapState = ActionResult & { message?: string; token?: string | null };
 const UUID = /^[0-9a-f-]{36}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -52,6 +52,16 @@ export async function recapOpAction(_prev: RecapState, fd: FormData): Promise<Re
       await saveReflection(actor, id, str(fd, "reflection"));
       refreshWorkspace(actor.workspaceSlug);
       return { ok: true, message: "Reflection saved" };
+    }
+    if (str(fd, "op") === "share") {
+      const token = await shareRecap(actor, id);
+      refreshWorkspace(actor.workspaceSlug);
+      return { ok: true, message: "Share link ready", token };
+    }
+    if (str(fd, "op") === "unshare") {
+      await unshareRecap(actor, id);
+      refreshWorkspace(actor.workspaceSlug);
+      return { ok: true, message: "Link turned off. Anyone opening it now sees nothing.", token: null };
     }
     if (str(fd, "op") === "delete") {
       await deleteRecap(actor, id);

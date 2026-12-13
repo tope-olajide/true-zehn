@@ -1,9 +1,9 @@
-import { DownloadIcon, InfoIcon } from "lucide-react";
+import { ColumnsIcon, DownloadIcon, InfoIcon, PlayIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DeleteRecap, ReflectionEditor, RegenerateRecap } from "@/components/recaps/recap-forms";
+import { DeleteRecap, ReflectionEditor, RegenerateRecap, ShareRecap } from "@/components/recaps/recap-forms";
 import { BigNumber, Chapters, MeasuredNote, Moments } from "@/components/recaps/recap-view";
 import { PageSkeleton } from "@/components/shell/shell-skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -49,12 +49,31 @@ async function Recap({ params, searchParams }: { params: PageProps<"/w/[workspac
         <h1 className="font-serif text-display leading-tight text-balance">{r.title}</h1>
         <div className="flex flex-wrap gap-2">
           {r.kind === "contribution" ? <Badge variant="info">Contribution record · private</Badge> : null}
+          {r.shareToken && isOwner ? <Badge variant="muted">Shared by link</Badge> : null}
+          <Button asChild size="sm">
+            <Link href={`/w/${slug}/recaps/${r.id}/story`}>
+              <PlayIcon data-icon="inline-start" />
+              Play story
+            </Link>
+          </Button>
           {isOwner ? <RegenerateRecap slug={slug} recapId={r.id} hidden={regen} /> : null}
+          <Button asChild size="sm" variant="outline">
+            <a href={`/api/recaps/${r.id}/pdf?w=${slug}`} download>
+              <DownloadIcon data-icon="inline-start" />
+              PDF
+            </a>
+          </Button>
           <Button asChild size="sm" variant="outline">
             <a href={`/api/recaps/${r.id}/markdown?w=${slug}`} download>
               <DownloadIcon data-icon="inline-start" />
               Markdown
             </a>
+          </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link href={`/w/${slug}/recaps/compare?a=${r.id}`}>
+              <ColumnsIcon data-icon="inline-start" />
+              Compare
+            </Link>
           </Button>
           {isOwner ? <DeleteRecap slug={slug} recapId={r.id} /> : null}
         </div>
@@ -94,6 +113,13 @@ async function Recap({ params, searchParams }: { params: PageProps<"/w/[workspac
         <section aria-label="Moments" className="flex flex-col gap-3">
           <h2 className="text-h3 font-semibold">Moments</h2>
           <Moments slug={slug} moments={r.moments} />
+        </section>
+      ) : null}
+
+      {isOwner ? (
+        <section aria-label="Share" className="flex flex-col gap-3">
+          <h2 className="text-h3 font-semibold">Share</h2>
+          <ShareRecap slug={slug} recapId={r.id} token={r.shareToken} isContribution={r.kind === "contribution"} />
         </section>
       ) : null}
 

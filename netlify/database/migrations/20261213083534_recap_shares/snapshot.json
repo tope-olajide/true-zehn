@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7cb97fe8-e3ca-4f15-b3c1-af46801cefa0",
+  "prevIds": [
+    "fd599814-e4d6-4484-88a8-35edbd4435c6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recaps",
+        "share_token"
+      ],
+      "writes": [
+        "s|col|public.recaps.share_token",
+        "n|col|public.recaps.share_token",
+        "e|col|public.recaps.share_token"
+      ],
+      "reads": [
+        "n|tbl|public.recaps",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recaps",
+        "shared_at"
+      ],
+      "writes": [
+        "s|col|public.recaps.shared_at",
+        "n|col|public.recaps.shared_at",
+        "e|col|public.recaps.shared_at"
+      ],
+      "reads": [
+        "n|tbl|public.recaps",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "recaps"
+      ],
+      "writes": [
+        "s|uq|public.recaps.recaps_share_token_key",
+        "n|uq|public.recaps.recaps_share_token_key",
+        "e|uq|public.recaps.recaps_share_token_key",
+        "n|con|public.recaps.recaps_share_token_key",
+        "n|rel|public.recaps_share_token_key"
+      ],
+      "reads": [
+        "n|tbl|public.recaps",
+        "n|sch|public",
+        "n|col|public.recaps.share_token"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recaps",
+        "name": "share_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recaps",
+        "name": "shared_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recaps",
+        "name": "recaps_share_token_key",
+        "nameExplicit": false,
+        "columns": [
+          "share_token"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}
