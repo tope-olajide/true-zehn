@@ -276,3 +276,22 @@ says where the feature lives, who can use it, and how.
 - **Reminders**: "Update due" notifications to the owner from the daily maintenance run (category
   Briefs and reminders), plus "You own a new goal" and "You're a contributor" (People and teams)
   and goal updates (Team work). All follow notification preferences and channels.
+## Goal Journals AI (Task 18)
+- **Draft with AI** (goal page → Post an update): writes an editable Markdown draft from the goal's
+  previous updates, linked work and milestones, with suggested status, confidence and (for
+  percentage goals) progress. Linked work is cited as links. It's labelled AI-written; nothing is
+  published until you click Publish, and the update is marked "Drafted with AI". If AI isn't
+  available, over quota, or the answer fails the evidence check, the draft lists the linked work
+  since the last update and the next milestone instead.
+- **Story tab**: **Write the story with AI** / **Regenerate story** writes a headline and short
+  paragraphs about how the goal moved, oldest first. Every paragraph shows its evidence (updates,
+  milestones, linked work you can see). An unchanged journal makes no AI call. "From the journal"
+  shows a rules-based summary (updates, progress change, confidence change, linked work,
+  milestones) when there's no story yet or the journal has changed.
+- **Suggested links** (Linked work tab → **Suggest links**): AI picks recent work (last 60 days)
+  that looks related, with a reason; without AI, items sharing meaningful words with the goal.
+  Each suggestion waits for **Confirm** or **Dismiss**. Nothing is linked automatically; dismissed
+  or unlinked items aren't suggested again.
+- **Privacy**: AI only sees records that everyone who can see the goal may see (never private
+  records; team-only work only for team goals of that team). The model gets short references, not
+  database IDs, and any reference it invents rejects the answer.

@@ -27,7 +27,6 @@ test("@FR-046 @FR-047 @FR-097 draft an update, suggestions wait for confirmation
   const dialog = page.getByRole("dialog", { name: "Log work" });
   await dialog.getByLabel("What kind of update?").selectOption("shipped");
   await dialog.getByLabel("Summary").fill("Shipped the onboarding checklist");
-  await dialog.getByLabel("Share with").selectOption("workspace").catch(() => undefined);
   await dialog.getByRole("button", { name: "Log it" }).click();
   await expect(dialog).toBeHidden({ timeout: 30_000 });
 

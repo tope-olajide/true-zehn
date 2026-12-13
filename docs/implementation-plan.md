@@ -41,7 +41,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 15 | Browser push | Done (real-device delivery checked at CP2) |
 | | 16 | Teams, Slack (outbound), email channels | Done (live delivery checked after the final merge) |
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Done (template OKRs dropped with Task 6) |
-| | 18 | Goal Journals AI | Planned |
+| | 18 | Goal Journals AI | Done |
 | 6 Library and Memory | 19 | Learning Library | Planned |
 | | 20 | Capture from anywhere | Planned |
 | | 21 | Memory | Planned |
@@ -305,8 +305,8 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-043 | 17, 19 | In progress (activities done; learning in 19) |
 | FR-044 | 17 | Done |
 | FR-045 | 17 | Done |
-| FR-046 | 18 | Planned |
-| FR-047 | 18 | Planned |
+| FR-046 | 18 | Done |
+| FR-047 | 18 | Done (suggestions always need confirmation) |
 | FR-048 | 21 | Planned |
 | FR-049 | 22 | Planned |
 | FR-050 | 22 | Planned |
@@ -356,7 +356,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-094 | 7, 8 | In progress (Your goals done; Standing answers with Task 23) |
 | FR-095 | 8, 14 | Done |
 | FR-096 | 9 | Done |
-| FR-097 | 17, 18 | In progress (all but AI-drafted updates and learning tab: 18, 19) |
+| FR-097 | 17, 18 | In progress (all but the learning tab: 19) |
 | FR-098 | 23 | Planned |
 | FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
