@@ -73,7 +73,7 @@ export const modules: ModuleEntry[] = [
     keywords: ["reading", "learning", "articles", "books", "highlights"],
     onboarding: { id: "learned", title: "Capture something learned", order: 80 },
   },
-  { id: "memory", label: "Memory", path: "memory", icon: BrainIcon, group: "primary", shipped: false, keywords: ["decisions", "lessons"] },
+  { id: "memory", label: "Memory", path: "memory", icon: BrainIcon, group: "primary", shipped: true, keywords: ["decisions", "lessons", "process", "history"] },
   { id: "ask", label: "Ask Zehn", path: "ask", icon: MessageCircleQuestionIcon, group: "primary", shipped: false, keywords: ["ai", "question"] },
   { id: "insights", label: "Insights", path: "insights", icon: ChartColumnIcon, group: "primary", shipped: false },
   { id: "recaps", label: "Recaps", path: "recaps", icon: HistoryIcon, group: "primary", shipped: false, keywords: ["year in review"] },

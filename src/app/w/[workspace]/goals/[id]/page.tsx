@@ -1,4 +1,4 @@
-import { ActivityIcon, BellIcon, BellOffIcon, CalendarClockIcon, CheckIcon, FlagIcon, GavelIcon, InfoIcon, LineChartIcon, PencilIcon, PlusIcon, ScrollTextIcon, Trash2Icon, UsersIcon } from "lucide-react";
+import { BrainIcon, ActivityIcon, BellIcon, BellOffIcon, CalendarClockIcon, CheckIcon, FlagIcon, GavelIcon, InfoIcon, LineChartIcon, PencilIcon, PlusIcon, ScrollTextIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +19,7 @@ import { CADENCE_LABELS, explainProgress } from "@/server/goals/rules";
 import { getGoal } from "@/server/goals/service";
 import { goalStory, pendingSuggestions } from "@/server/goals/ai-service";
 import { learningForGoal, linkableLearning } from "@/server/library/service";
+import { decisionsForGoal } from "@/server/memory/service";
 import { LearningPick } from "@/components/library/learning-pick";
 import { StoryButton, SuggestionButtons, SuggestLinksButton } from "@/components/goals/goal-ai";
 import { AiLabel } from "@/components/shared/ai-label";
@@ -38,11 +39,12 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
   const { goal: g, ancestors, children, updates, milestones, people, stakeholders, links } = data;
   const fmt = (d: Date) => formatDate(d, workspace.dateFormat, workspace.timezone, { withTime: true });
   const [opts, recent] = data.canManage || data.canUpdate ? await Promise.all([goalFormOptions(actor), recentForLinking(actor)]) : [null, []];
-  const [story, suggestions, learned, linkableItems] = await Promise.all([
+  const [story, suggestions, learned, linkableItems, memoryDecisions] = await Promise.all([
     goalStory(actor, g.id),
     data.canUpdate ? pendingSuggestions(actor, g.id) : Promise.resolve([]),
     learningForGoal(actor, g.id),
     data.canUpdate ? linkableLearning(actor, g.visibility) : Promise.resolve([]),
+    decisionsForGoal(actor, g.id),
   ]);
   const linkedIds = new Set(links.map((l) => l.id));
   const chrono = [...updates].reverse();
@@ -153,7 +155,7 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
             <TabsList>
               <TabsTrigger value="updates">Updates ({updates.length})</TabsTrigger>
               <TabsTrigger value="work">Linked work ({links.length})</TabsTrigger>
-              <TabsTrigger value="decisions">Decision log ({decisions.length})</TabsTrigger>
+              <TabsTrigger value="decisions">Decision log ({decisions.length + memoryDecisions.length})</TabsTrigger>
               <TabsTrigger value="learned">What we learned ({learned.length})</TabsTrigger>
               <TabsTrigger value="story">Story</TabsTrigger>
             </TabsList>
@@ -239,7 +241,28 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
                 <p className="text-sm text-muted-foreground">No work linked yet. Linked pull requests, decisions and shipped work show what moved this goal.</p>
               )}
             </TabsContent>
-            <TabsContent value="decisions" className="pt-2">
+            <TabsContent value="decisions" className="flex flex-col gap-4 pt-2">
+              {memoryDecisions.length ? (
+                <ol className="flex flex-col gap-2" aria-label="Recorded decisions">
+                  {memoryDecisions.map((d) => (
+                    <li key={d.id} className="flex items-start gap-2 text-sm">
+                      <BrainIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                      <span className="flex-1">
+                        <Link href={`/w/${slug}/memory/${d.id}`} className="font-medium underline-offset-4 hover:underline">
+                          {d.title}
+                        </Link>
+                        {d.status === "superseded" ? <span className="text-xs text-muted-foreground"> · replaced</span> : null}
+                        <span className="block text-xs text-muted-foreground">{d.headline}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {data.canUpdate ? (
+                <Button asChild size="sm" variant="outline" className="self-start">
+                  <Link href={`/w/${slug}/memory/new?from=goal:${g.id}`}>Record a decision</Link>
+                </Button>
+              ) : null}
               {decisions.length ? (
                 <ol className="flex flex-col gap-2">
                   {decisions.map((d) => (
@@ -254,8 +277,8 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
                     </li>
                   ))}
                 </ol>
-              ) : (
-                <p className="text-sm text-muted-foreground">Decisions linked to this goal appear here in order. Log a Decision and link it from Linked work.</p>
+              ) : memoryDecisions.length ? null : (
+                <p className="text-sm text-muted-foreground">Decisions recorded for this goal, and Decision work linked to it, appear here in order.</p>
               )}
             </TabsContent>
             <TabsContent value="learned" className="flex flex-col gap-4 pt-2">

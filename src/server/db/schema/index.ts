@@ -11,4 +11,4 @@ export * from "./schedules";
 export * from "./push";
 export * from "./channels";
 export * from "./goals";
-export * from "./library";
+export * from "./library";export * from "./memory";

@@ -17,6 +17,7 @@ import { listProjects, myTeams } from "@/server/activity/service";
 import { linkableGoals } from "@/server/goals/service";
 import { readingMinutes, STATUS_LABELS, TYPE_LABELS } from "@/server/library/rules";
 import { getItem } from "@/server/library/service";
+import { RememberedIn } from "@/components/memory/remembered-in";
 import { requireWorkspace } from "@/server/workspaces/context";
 
 export const metadata: Metadata = { title: "Library item" };
@@ -210,6 +211,7 @@ async function Item({ params, searchParams }: { params: PageProps<"/w/[workspace
               {data.canWrite ? <ReflectionForm slug={slug} itemId={item.id} canShare={item.visibility !== "private"} /> : null}
             </div>
           </SectionCard>
+          <RememberedIn actor={actor} slug={slug} type="learning" id={item.id} canWrite={data.canWrite} />
           <SectionCard title="Goals" icon={TargetIcon}>
             <div className="flex flex-col gap-3">
               {data.goals.length ? (

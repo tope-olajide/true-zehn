@@ -2,6 +2,8 @@ import { ExternalLinkIcon, LinkIcon, TargetIcon } from "lucide-react";
 import { GoalProgress } from "@/components/goals/goal-bits";
 import { LinkToGoal } from "@/components/goals/link-to-goal";
 import { goalsForActivity, linkableGoals } from "@/server/goals/service";
+import { RememberedIn } from "@/components/memory/remembered-in";
+import { can } from "@/server/authz/policy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,6 +61,7 @@ async function Record({ params }: { params: PageProps<"/w/[workspace]/activity/[
           </Button>
         ) : null}
       </SectionCard>
+      <RememberedIn actor={actor} slug={slug} type="activity" id={ev.id} canWrite={can(actor.role, "content.write")} />
       <SectionCard title="Goals this supports" icon={TargetIcon}>
         <div className="flex flex-col gap-3">
           {supports.length ? (
