@@ -1,0 +1,1001 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bc2c9031-ee9b-4894-b259-52f01d5a71b5",
+  "prevIds": [
+    "7cb97fe8-e3ca-4f15-b3c1-af46801cefa0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_metrics"
+      ],
+      "writes": [
+        "s|tbl|public.custom_metrics",
+        "n|tbl|public.custom_metrics",
+        "e|tbl|public.custom_metrics",
+        "n|rel|public.custom_metrics",
+        "n|type|public.custom_metrics",
+        "n|rel|public.custom_metrics_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "experiment_markers"
+      ],
+      "writes": [
+        "s|tbl|public.experiment_markers",
+        "n|tbl|public.experiment_markers",
+        "e|tbl|public.experiment_markers",
+        "n|rel|public.experiment_markers",
+        "n|type|public.experiment_markers",
+        "n|rel|public.experiment_markers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_insight_views"
+      ],
+      "writes": [
+        "s|tbl|public.saved_insight_views",
+        "n|tbl|public.saved_insight_views",
+        "e|tbl|public.saved_insight_views",
+        "n|rel|public.saved_insight_views",
+        "n|type|public.saved_insight_views",
+        "n|rel|public.saved_insight_views_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "custom_metrics",
+        "custom_metrics_ws_idx"
+      ],
+      "writes": [
+        "s|idx|public.custom_metrics_ws_idx",
+        "n|idx|public.custom_metrics_ws_idx",
+        "e|idx|public.custom_metrics_ws_idx",
+        "n|rel|public.custom_metrics_ws_idx"
+      ],
+      "reads": [
+        "n|tbl|public.custom_metrics",
+        "n|sch|public",
+        "n|col|public.custom_metrics.workspace_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "experiment_markers",
+        "experiment_markers_ws_idx"
+      ],
+      "writes": [
+        "s|idx|public.experiment_markers_ws_idx",
+        "n|idx|public.experiment_markers_ws_idx",
+        "e|idx|public.experiment_markers_ws_idx",
+        "n|rel|public.experiment_markers_ws_idx"
+      ],
+      "reads": [
+        "n|tbl|public.experiment_markers",
+        "n|sch|public",
+        "n|col|public.experiment_markers.workspace_id",
+        "n|col|public.experiment_markers.on_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "saved_insight_views",
+        "saved_insight_views_member_idx"
+      ],
+      "writes": [
+        "s|idx|public.saved_insight_views_member_idx",
+        "n|idx|public.saved_insight_views_member_idx",
+        "e|idx|public.saved_insight_views_member_idx",
+        "n|rel|public.saved_insight_views_member_idx"
+      ],
+      "reads": [
+        "n|tbl|public.saved_insight_views",
+        "n|sch|public",
+        "n|col|public.saved_insight_views.member_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_metrics"
+      ],
+      "writes": [
+        "s|fk|public.custom_metrics.custom_metrics_workspace_id_workspaces_id_fkey",
+        "n|fk|public.custom_metrics.custom_metrics_workspace_id_workspaces_id_fkey",
+        "e|fk|public.custom_metrics.custom_metrics_workspace_id_workspaces_id_fkey",
+        "n|con|public.custom_metrics.custom_metrics_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.custom_metrics",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.custom_metrics.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_metrics"
+      ],
+      "writes": [
+        "s|fk|public.custom_metrics.custom_metrics_created_by_member_id_workspace_members_id_fkey",
+        "n|fk|public.custom_metrics.custom_metrics_created_by_member_id_workspace_members_id_fkey",
+        "e|fk|public.custom_metrics.custom_metrics_created_by_member_id_workspace_members_id_fkey",
+        "n|con|public.custom_metrics.custom_metrics_created_by_member_id_workspace_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.custom_metrics",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.custom_metrics.created_by_member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_metrics"
+      ],
+      "writes": [
+        "s|fk|public.custom_metrics.custom_metrics_project_id_projects_id_fkey",
+        "n|fk|public.custom_metrics.custom_metrics_project_id_projects_id_fkey",
+        "e|fk|public.custom_metrics.custom_metrics_project_id_projects_id_fkey",
+        "n|con|public.custom_metrics.custom_metrics_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.custom_metrics",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.custom_metrics.project_id",
+        "n|col|public.projects.id",
+        "e|uniqueness|public.projects.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "experiment_markers"
+      ],
+      "writes": [
+        "s|fk|public.experiment_markers.experiment_markers_workspace_id_workspaces_id_fkey",
+        "n|fk|public.experiment_markers.experiment_markers_workspace_id_workspaces_id_fkey",
+        "e|fk|public.experiment_markers.experiment_markers_workspace_id_workspaces_id_fkey",
+        "n|con|public.experiment_markers.experiment_markers_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.experiment_markers",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.experiment_markers.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "experiment_markers"
+      ],
+      "writes": [
+        "s|fk|public.experiment_markers.experiment_markers_team_id_teams_id_fkey",
+        "n|fk|public.experiment_markers.experiment_markers_team_id_teams_id_fkey",
+        "e|fk|public.experiment_markers.experiment_markers_team_id_teams_id_fkey",
+        "n|con|public.experiment_markers.experiment_markers_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.experiment_markers",
+        "n|sch|public",
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.experiment_markers.team_id",
+        "n|col|public.teams.id",
+        "e|uniqueness|public.teams.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "experiment_markers"
+      ],
+      "writes": [
+        "s|fk|public.experiment_markers.experiment_markers_QAdKet0Nht0r_fkey",
+        "n|fk|public.experiment_markers.experiment_markers_QAdKet0Nht0r_fkey",
+        "e|fk|public.experiment_markers.experiment_markers_QAdKet0Nht0r_fkey",
+        "n|con|public.experiment_markers.experiment_markers_QAdKet0Nht0r_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.experiment_markers",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.experiment_markers.created_by_member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_insight_views"
+      ],
+      "writes": [
+        "s|fk|public.saved_insight_views.saved_insight_views_workspace_id_workspaces_id_fkey",
+        "n|fk|public.saved_insight_views.saved_insight_views_workspace_id_workspaces_id_fkey",
+        "e|fk|public.saved_insight_views.saved_insight_views_workspace_id_workspaces_id_fkey",
+        "n|con|public.saved_insight_views.saved_insight_views_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_insight_views",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.saved_insight_views.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_insight_views"
+      ],
+      "writes": [
+        "s|fk|public.saved_insight_views.saved_insight_views_member_id_workspace_members_id_fkey",
+        "n|fk|public.saved_insight_views.saved_insight_views_member_id_workspace_members_id_fkey",
+        "e|fk|public.saved_insight_views.saved_insight_views_member_id_workspace_members_id_fkey",
+        "n|con|public.saved_insight_views.saved_insight_views_member_id_workspace_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_insight_views",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.saved_insight_views.member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "custom_metrics",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "experiment_markers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "saved_insight_views",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "created_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "project_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "actor_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'any'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "visibility",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'private'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "team_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "on_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "created_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "query",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "custom_metrics_ws_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "experiment_markers_ws_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "on_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "saved_insight_views_member_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "custom_metrics_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "custom_metrics_created_by_member_id_workspace_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "custom_metrics_project_id_projects_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "project_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "experiment_markers_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "experiment_markers_team_id_teams_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "team_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "teams",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "experiment_markers_QAdKet0Nht0r_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "saved_insight_views_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "saved_insight_views_member_id_workspace_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_metrics",
+        "name": "custom_metrics_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "experiment_markers",
+        "name": "experiment_markers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_insight_views",
+        "name": "saved_insight_views_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

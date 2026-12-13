@@ -81,7 +81,7 @@ export const modules: ModuleEntry[] = [
   { id: "knowledge", label: "Team knowledge", path: "knowledge", icon: CompassIcon, group: "secondary", shipped: true, keywords: ["start here", "onboarding pack", "blockers", "radar", "expertise", "who knows"] },
   { id: "questions", label: "Standing Questions", path: "questions", icon: RepeatIcon, group: "secondary", shipped: true, keywords: ["recurring", "scheduled question", "1:1", "one on one"] },
   { id: "search", label: "Search", path: "search", icon: SearchIcon, group: "secondary", shipped: true, keywords: ["find", "full text"] },
-  { id: "insights", label: "Insights", path: "insights", icon: ChartColumnIcon, group: "primary", shipped: false },
+  { id: "insights", label: "Insights", path: "insights", icon: ChartColumnIcon, group: "primary", shipped: true, keywords: ["trends", "analytics", "metrics", "dashboard", "experiment"] },
   { id: "recaps", label: "Recaps", path: "recaps", icon: HistoryIcon, group: "primary", shipped: true, keywords: ["year in review"] },
   {
     id: "people",

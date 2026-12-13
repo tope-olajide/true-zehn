@@ -15,6 +15,10 @@ function store() {
   return getStore({ name: contextStoreName("recap-shares"), consistency: "strong" });
 }
 
+function withTimeout<T>(p: Promise<T>, ms = 4000): Promise<T | null> {
+  return Promise.race([p, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
+}
+
 export function newShareToken(): string {
   return randomBytes(24).toString("base64url");
 }
@@ -26,7 +30,11 @@ export async function putShare(token: string, snapshot: RecapSnapshot): Promise<
 
 export async function readShare(token: string): Promise<RecapSnapshot | null> {
   if (!SHARE_TOKEN.test(token)) return null;
-  const s = (await store().get(token, { type: "json" }).catch(() => null)) as RecapSnapshot | null;
+  // A missing key can hang inside the Next.js runtime (platform-verification #10): check first.
+  const st = store();
+  const listed = await withTimeout(st.list({ prefix: token })).catch(() => null);
+  if (!listed?.blobs.some((b) => b.key === token)) return null;
+  const s = (await withTimeout(st.get(token, { type: "json" }) as Promise<RecapSnapshot | null>).catch(() => null)) as RecapSnapshot | null;
   return s && s.v === 1 ? s : null;
 }
 

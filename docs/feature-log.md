@@ -465,3 +465,24 @@ says where the feature lives, who can use it, and how.
   Slack, LinkedIn, X and messaging apps.
 - **PDF**: download any recap or contribution record as a PDF (also from the share page); the
   numbers are the same stored values as the page and the Markdown.
+
+## Insights (Task 27)
+- **Where**: Insights in the sidebar (`/w/<ws>/insights`), between Ask Zehn and Recaps.
+- **Nine cards**, each with the number, the change against the previous period of the same length,
+  a small trend chart (with **Show the numbers** as a table), **How this was counted**, and
+  **See the records** (drill-down to the filtered Activity feed, Goals, Check-ins or Library):
+  Delivery (shipped work and milestones done), Goals (updates; on track, at risk, off track,
+  stale), Blockers (raised, cleared, median days to clear), Check-in rhythm (check-ins and
+  participation), Learning (completed, saved, top topics), Decisions (logged and in Memory),
+  Collaboration (blockers waiting on another team, updates on shared goals), Focus balance (share
+  of work by category), Agent contributions (records by agents and their share).
+- **Filters**: this week, month, quarter, year to date, this year or custom dates; team; project;
+  topic. **My insights** counts only your own records (private ones included) and only you see it.
+- **No rankings**: team and workspace totals only; nothing is broken down by person. Each card says
+  a count of records isn't a measure of value.
+- **Experiment markers**: "Async standups from Oct 1" for a team or the workspace; drawn as dashed
+  lines on the charts with the caveat that a marker shows timing, not cause.
+- **Saved views**: save the current filters by name (private); they appear as links above the cards.
+- **Custom metrics**: name a count of Activity by category, source, project, and people or agents.
+  Each gets the same comparison, plain-words definition and drill-down. Admins can share one with
+  everyone; each person's number counts only what they can see.

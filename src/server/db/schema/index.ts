@@ -16,3 +16,4 @@ export * from "./ask";
 export * from "./standing";
 export * from "./knowledge";
 export * from "./recaps";
+export * from "./insights";

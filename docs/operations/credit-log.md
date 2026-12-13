@@ -29,3 +29,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-13 | Task 24 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Team knowledge E2E written. |
 | 2026-12-13 | Task 25 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Recaps E2E written. One new migration (recaps). |
 | 2026-12-13 | Task 26 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; recaps E2E extended (story, PDF, share, revoke, compare, axe). Share pages read Blobs only. |
+| 2026-12-13 | Task 27 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode (combined E2E now after Task 31); Insights E2E written. Probing the preview found the share page hanging on missing Blobs keys; fixed. |

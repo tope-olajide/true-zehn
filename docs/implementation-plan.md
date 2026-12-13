@@ -18,8 +18,8 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
   lands before Dec 14 11:59 pm PT. No merges to `main` from then until Dec 18. Live and free through Dec 31.
 - **Testing approach (owner decision, Dec 13, for speed):** from Task 22, each task runs type checks, lint on changed
   files and that module's unit tests, and adds its E2E journey without running it. Every push's preview build is
-  checked at the start of the next task. One combined E2E run (parallel, against the preview) happens around Task 27
-  and a full run before Task 35.
+  checked at the start of the next task. One combined E2E run (parallel, against the preview) happens after Task 31
+  (owner decision, Dec 13; moved from Task 27) and a full run before Task 35.
 - After each task: update this file's status and matrix, log credit usage in
   [credit-log.md](./operations/credit-log.md), and (from Task 12) post the build agent's check-in.
 - Feature names follow [product-spec §3](./product-spec.md#3-feature-names).
@@ -54,7 +54,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 24 | Team knowledge | Done (E2E batched) |
 | 8 Recaps | 25 | Recap engine and contribution record | Done (E2E batched) |
 | | 26 | Recap stories, sharing, exports | Done (E2E batched) |
-| 9 Insights | 27 | Insights | Planned |
+| 9 Insights | 27 | Insights | Done (E2E batched) |
 | 10 Collaboration and integrations | 28 | Collaboration | Planned |
 | | 29 | Slack inbound and Linear | Planned |
 | | 30 | Jira, Confluence, Asana, Notion | Planned |
@@ -326,8 +326,8 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-060 | 25 | Done |
 | FR-061 | 25 | Done |
 | FR-062 | 26, 30 | In progress (PDF and Markdown done; Notion in 30) |
-| FR-063 | 27 | Planned |
-| FR-064 | 27 | Planned |
+| FR-063 | 27 | Done |
+| FR-064 | 27 | Done |
 | FR-065 | 28 | Planned |
 | FR-066 | 13 | Done |
 | FR-067 | 26 | Done |
@@ -367,5 +367,5 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Done |
 | FR-103 | 24 | Done |
-| FR-104 | 27 | Planned |
+| FR-104 | 27 | Done |
 | FR-105 | 29, 31, 33, 34 | Planned |
