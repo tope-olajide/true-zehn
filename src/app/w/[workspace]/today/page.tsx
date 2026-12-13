@@ -1,4 +1,4 @@
-import { RepeatIcon, BookOpenIcon, FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
+import { LightbulbIcon, RepeatIcon, BookOpenIcon, FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -20,6 +20,9 @@ import { GoalProgress, GoalStatusBadge, RiskFlag } from "@/components/goals/goal
 import { myGoalsStrip, type GoalListRow } from "@/server/goals/service";
 import { readingNow } from "@/server/library/service";
 import { standingForBrief } from "@/server/standing/service";
+import { discoveriesFor, phraseMissing } from "@/server/knowledge/service";
+import { DiscoveryCard, type DiscoveryCardData } from "@/components/knowledge/knowledge-forms";
+import { after } from "next/server";
 
 export const metadata: Metadata = { title: "Morning Brief" };
 
@@ -32,7 +35,8 @@ function greeting(hour: number): string {
   return "Good evening";
 }
 
-function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId, reading, standing }: {
+function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId, reading, standing, discoveries }: {
+  discoveries: DiscoveryCardData[] | null;
   standing: { id: string; questionId: string; question: string; text: string; diff: { first: boolean; added: string[]; removed: number } }[] | null;
   reading: { id: string; title: string }[] | null;
   goals: GoalListRow[] | null;
@@ -49,6 +53,15 @@ function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex flex-col gap-6">
+        {discoveries?.length ? (
+          <SectionCard title="Worth knowing" icon={LightbulbIcon} description="Spotted in your team's records. Dismiss any that don't help.">
+            <ul className="flex flex-col gap-2">
+              {discoveries.map((d) => (
+                <DiscoveryCard key={d.key} slug={slug} d={d} />
+              ))}
+            </ul>
+          </SectionCard>
+        ) : null}
         <SectionCard title="Your attention" icon={AlertCircleIcon} description="Blockers waiting on you and open blockers in your teams.">
           <BriefItemList slug={slug} dates={dates} readOnly={readOnly} items={snap.attention} empty="Nothing is waiting on you." />
         </SectionCard>
@@ -157,7 +170,9 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
     return <Alert><InfoIcon /><AlertTitle>Team brief unavailable</AlertTitle><AlertDescription>You can only open briefs for teams you&apos;re on.</AlertDescription></Alert>;
   }
   const requestedDate = typeof sp.date === "string" && DATE.test(sp.date) && sp.date < live.today ? sp.date : null;
-  const [saved, history, goals, reading, standing] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor), readingNow(actor), standingForBrief(actor)]);
+  const [saved, history, goals, reading, standing, discoveries] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor), readingNow(actor), standingForBrief(actor), discoveriesFor(actor).catch(() => [])]);
+  // phraseDiscovery runs after the response, so the brief never waits on it.
+  if (discoveries.some((d) => !d.model)) after(() => phraseMissing(actor, { id: user.id, isOwner: user.instanceRole === "owner" }, discoveries));
   const dates = live.dates;
   const tz = live.tz;
   const now = new Date();
@@ -242,7 +257,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
       </header>
 
       {snap ? (
-        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} reading={isPast || live.scope.teamId ? null : reading} standing={isPast || live.scope.teamId ? null : standing} />
+        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} reading={isPast || live.scope.teamId ? null : reading} standing={isPast || live.scope.teamId ? null : standing} discoveries={isPast || live.scope.teamId ? null : discoveries} />
       ) : (
         <p className="text-sm text-muted-foreground">No brief was saved for that day.</p>
       )}

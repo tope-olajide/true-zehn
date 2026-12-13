@@ -51,7 +51,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 21 | Memory | Done (template records dropped with Task 6) |
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Done (E2E batched) |
 | | 23 | Standing Questions | Done (E2E batched) |
-| | 24 | Team knowledge | Planned |
+| | 24 | Team knowledge | Done (E2E batched) |
 | 8 Recaps | 25 | Recap engine and contribution record | Planned |
 | | 26 | Recap stories, sharing, exports | Planned |
 | 9 Insights | 27 | Insights | Planned |
@@ -316,7 +316,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-050 | 22 | Done |
 | FR-051 | 22 | Done |
 | FR-052 | 21, 22 | Done |
-| FR-053 | 24 | Planned |
+| FR-053 | 24 | Done |
 | FR-054 | 22 | Done |
 | FR-055 | 32, 33 | Planned |
 | FR-056 | 25 | Planned |
@@ -366,6 +366,6 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-100 | 33 | Planned |
 | FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Planned |
-| FR-103 | 24 | Planned |
+| FR-103 | 24 | Done |
 | FR-104 | 27 | Planned |
 | FR-105 | 29, 31, 33, 34 | Planned |

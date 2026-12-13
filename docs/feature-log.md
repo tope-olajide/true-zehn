@@ -406,3 +406,23 @@ says where the feature lives, who can use it, and how.
 - **Delivery**: a "Briefs and reminders" notification (so it follows your channels: in TrueZehn,
   push, email, Slack or Teams), sent only when there's something new. Scheduled with one delayed
   event per question (no polling); the daily maintenance run re-queues anything missed.
+## Team knowledge (Task 24)
+- **Worth knowing** (Morning Brief): heads-ups spotted in records you can see, each with its
+  evidence links and a dismiss button (dismissed ones never return):
+  - your recent work matches an existing memory or shared Library item ("there's a recorded
+    decision about this");
+  - a teammate logged similar work this week;
+  - a blocker has been waiting on you, or your own blocker has been open, for 3+ days;
+  - one of your plans looks likely to hit someone's open blocker.
+  New heads-ups are rewritten in friendlier words by AI after the page loads (kept only if they
+  keep the record titles); otherwise the plain text shows.
+- **Team knowledge** (`/w/<ws>/knowledge`, sidebar and jump menu):
+  - **Start here**: a welcome pack per team (members only) or for the workspace: goals that matter
+    now, decisions to know, how we work (processes, context, lessons), recently shipped, worth
+    reading, who to ask. Built only from records everyone in that scope can see (never private).
+    **Write the welcome with AI** adds a short cited intro; unchanged packs make no AI call.
+  - **Blocker radar**: open blockers you can see, oldest first, bucketed under 2 days / 2–5 days /
+    over 5 days, with who's waiting on whom, and a note when several people wait on one person (a
+    prompt to help, not a score).
+  - **Expertise map**: opt-in only. Join with topics people can ask you about; topics from Library
+    items and memories you've shared are added. Leave any time. Private items never count.
