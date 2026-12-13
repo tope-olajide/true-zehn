@@ -1,3 +1,4 @@
+import { Discussion } from "@/components/collaboration/discussion";
 import { ExternalLinkIcon, LinkIcon, TargetIcon } from "lucide-react";
 import { GoalProgress } from "@/components/goals/goal-bits";
 import { LinkToGoal } from "@/components/goals/link-to-goal";
@@ -95,6 +96,7 @@ async function Record({ params }: { params: PageProps<"/w/[workspace]/activity/[
           </ul>
         </SectionCard>
       ) : null}
+      <Discussion actor={actor} slug={slug} type="activity" id={ev.id} dateFormat={workspace.dateFormat} timezone={workspace.timezone} />
     </>
   );
 }

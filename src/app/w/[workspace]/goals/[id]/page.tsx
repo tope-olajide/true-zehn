@@ -1,3 +1,4 @@
+import { Discussion } from "@/components/collaboration/discussion";
 import { BrainIcon, ActivityIcon, BellIcon, BellOffIcon, CalendarClockIcon, CheckIcon, FlagIcon, GavelIcon, InfoIcon, LineChartIcon, PencilIcon, PlusIcon, ScrollTextIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -467,6 +468,7 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
           </SectionCard>
         </aside>
       </div>
+      <Discussion actor={actor} slug={slug} type="goal" id={g.id} dateFormat={workspace.dateFormat} timezone={workspace.timezone} />
     </>
   );
 }

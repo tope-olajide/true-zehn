@@ -1,3 +1,4 @@
+import { Discussion } from "@/components/collaboration/discussion";
 import { ArrowRightIcon, BrainIcon, GitBranchIcon, LinkIcon, PencilIcon, Repeat2Icon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -205,6 +206,7 @@ async function Memory({ params }: { params: PageProps<"/w/[workspace]/memory/[id
           </SectionCard>
         </aside>
       </div>
+      <Discussion actor={actor} slug={slug} type="memory" id={m.id} dateFormat={workspace.dateFormat} timezone={workspace.timezone} />
     </>
   );
 }

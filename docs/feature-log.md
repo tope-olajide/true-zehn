@@ -486,3 +486,19 @@ says where the feature lives, who can use it, and how.
 - **Custom metrics**: name a count of Activity by category, source, project, and people or agents.
   Each gets the same comparison, plain-words definition and drill-down. Admins can share one with
   everyone; each person's number counts only what they can see.
+
+## Collaboration: comments, reactions, mentions (Task 28)
+- **Where**: a **Discussion** section at the bottom of every Activity record, goal, Library item and
+  Memory record. On the team check-ins page each check-in has reactions and a **Comment** link to
+  its discussion page (`/w/<ws>/discuss/checkin/<id>`).
+- **Reactions**: 👍 🎉 ❤️ 👀 🙏 💡 on records and on comments. Click again to remove yours; hover
+  (or a screen reader) tells you who reacted.
+- **Comments and replies**: comment on anything you can see; reply under any comment (one level of
+  threads). Edit your own; delete your own (admins can delete any). Deleted comments show
+  "Comment deleted" so replies keep their context.
+- **@mentions**: type `@username` or use **Mention** to pick someone. Only people who can see the
+  record are notified ("Someone mentioned you in a comment", under "Needs you"); anyone who can't
+  is listed as "Not notified". Mentions are highlighted in the comment.
+- **Replies notify** the person you replied to ("A reply to your comment").
+- **Privacy**: a discussion is exactly as visible as its record. Comments on a private record are
+  seen only by its owner; someone who can't see the record can't open its discussion page.

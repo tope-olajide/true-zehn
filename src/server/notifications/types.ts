@@ -9,7 +9,7 @@ export type Channel = (typeof CHANNELS)[number];
 export const CHANNEL_LABELS: Record<Channel, string> = { in_app: "In TrueZehn", push: "Browser push", email: "Email", teams: "Microsoft Teams", slack: "Slack" };
 
 export const CATEGORIES = {
-  needs_you: { label: "Needs you", description: "Blockers waiting on you and action items assigned to you.", interrupt: true },
+  needs_you: { label: "Needs you", description: "Blockers waiting on you, action items assigned to you, and comments that mention you.", interrupt: true },
   team_work: { label: "Team work", description: "Decisions, agent work and goal updates in your teams.", interrupt: false },
   people: { label: "People and teams", description: "You were added to a team or a goal, or your role changed.", interrupt: false },
   integrations: { label: "Integrations", description: "A connected tool stopped syncing (admins).", interrupt: true },
@@ -27,6 +27,8 @@ export type NotificationType = {
 export const NOTIFICATION_TYPES = [
   { id: "blocker.waiting_on_you", category: "needs_you", module: "checkins", label: "Someone is waiting on you" },
   { id: "action.assigned", category: "needs_you", module: "brief", label: "Action item assigned to you" },
+  { id: "comment.mention", category: "needs_you", module: "activity", label: "Someone mentioned you in a comment" },
+  { id: "comment.reply", category: "team_work", module: "activity", label: "A reply to your comment" },
   { id: "decision.recorded", category: "team_work", module: "activity", label: "Decision recorded in your team" },
   { id: "agent.activity", category: "team_work", module: "activity", label: "An agent shipped something in your team" },
   { id: "team.added", category: "people", module: "people", label: "You were added to a team" },

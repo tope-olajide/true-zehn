@@ -1,3 +1,4 @@
+import { Discussion } from "@/components/collaboration/discussion";
 import { BookOpenIcon, ExternalLinkIcon, FileTextIcon, HighlighterIcon, LightbulbIcon, NotebookPenIcon, SettingsIcon, TargetIcon, Trash2Icon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -244,6 +245,7 @@ async function Item({ params, searchParams }: { params: PageProps<"/w/[workspace
           ) : null}
         </aside>
       </div>
+      <Discussion actor={actor} slug={slug} type="learning" id={item.id} dateFormat={workspace.dateFormat} timezone={workspace.timezone} />
     </>
   );
 }

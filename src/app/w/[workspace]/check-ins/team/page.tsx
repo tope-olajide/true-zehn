@@ -15,6 +15,9 @@ import { getHighlights } from "@/server/checkins/ai-service";
 import { STATE_LABELS, type DayState } from "@/server/checkins/rules";
 import { actorToday, myTeamsWithSchedule, teamDay } from "@/server/checkins/service";
 import { requireWorkspace } from "@/server/workspaces/context";
+import { ReactionBar } from "@/components/collaboration/discussion-client";
+import { can } from "@/server/authz/policy";
+import { discussionSummaries } from "@/server/collaboration/service";
 
 export const metadata: Metadata = { title: "Team check-ins" };
 
@@ -51,6 +54,8 @@ async function TeamCheckins({ params, searchParams }: { params: PageProps<"/w/[w
   const blockers = day.people.flatMap((p) => (p.checkin?.blockers ?? []).map((b) => ({ who: p.name, checkinId: p.checkin!.id, ...b })));
   const submitted = day.people.filter((p) => p.checkin);
   const activeQuestions = day.questions.filter((q) => !q.archivedAt);
+  const talk = await discussionSummaries(actor, "checkin", submitted.map((p) => p.checkin!.id));
+  const canWrite = can(actor.role, "content.write");
 
   return (
     <>
@@ -197,6 +202,15 @@ async function TeamCheckins({ params, searchParams }: { params: PageProps<"/w/[w
                     </div>
                   ))}
                 </dl>
+              ) : null}
+              {p.checkin ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <ReactionBar slug={slug} targetType="checkin" targetId={p.checkin.id} summaries={talk.get(p.checkin.id)?.reactions ?? []} canReact={canWrite} label={`${p.name}'s check-in`} />
+                  <Link href={`/w/${slug}/discuss/checkin/${p.checkin.id}`} className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+                    {talk.get(p.checkin.id)?.comments ? `Comments (${talk.get(p.checkin.id)!.comments})` : "Comment"}
+                    <span className="sr-only"> on {p.name}&apos;s check-in</span>
+                  </Link>
+                </div>
               ) : null}
             </li>
           ))}

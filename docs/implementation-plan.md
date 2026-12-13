@@ -55,7 +55,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 8 Recaps | 25 | Recap engine and contribution record | Done (E2E batched) |
 | | 26 | Recap stories, sharing, exports | Done (E2E batched) |
 | 9 Insights | 27 | Insights | Done (E2E batched) |
-| 10 Collaboration and integrations | 28 | Collaboration | Planned |
+| 10 Collaboration and integrations | 28 | Collaboration | Done (E2E batched) |
 | | 29 | Slack inbound and Linear | Planned |
 | | 30 | Jira, Confluence, Asana, Notion | Planned |
 | | 31 | More connectors | Planned |
@@ -286,7 +286,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-020 | 9 | In progress (custom team questions done; reusable question-set templates not yet) |
 | FR-021 | 9 | Done |
 | FR-022 | 9, 14 | Done |
-| FR-023 | 28 | Planned |
+| FR-023 | 28 | Done |
 | FR-024 | 7, 11 | In progress (manual capture done; GitHub in 11) |
 | FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
 | FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
@@ -328,7 +328,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-062 | 26, 30 | In progress (PDF and Markdown done; Notion in 30) |
 | FR-063 | 27 | Done |
 | FR-064 | 27 | Done |
-| FR-065 | 28 | Planned |
+| FR-065 | 28 | Done |
 | FR-066 | 13 | Done |
 | FR-067 | 26 | Done |
 | FR-068 | 32, 33 | Planned |
