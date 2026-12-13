@@ -29,4 +29,4 @@ export default asyncWorkloadFn(async (event: AsyncWorkloadEvent) => {
   if (res.status >= 500) throw new Error(`schedule run failed: ${res.status}`);
 });
 
-export const asyncWorkloadConfig: AsyncWorkloadConfig = { events: ["truezehn.schedule.tick", "truezehn.schedule.nudge"], maxRetries: 4 };
+export const asyncWorkloadConfig: AsyncWorkloadConfig = { events: ["truezehn.schedule.tick", "truezehn.schedule.nudge", "truezehn.standing.tick"], maxRetries: 4 };

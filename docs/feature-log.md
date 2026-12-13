@@ -388,3 +388,21 @@ says where the feature lives, who can use it, and how.
   memory** (opens the Memory form with the answer and its cited records as evidence, to review
   before saving). Old answers re-check citations: a record you can no longer see shows as
   unavailable.
+## Standing Questions (Task 23)
+- **Where**: Standing Questions (`/w/<ws>/questions`, sidebar and jump menu), "Ask this regularly"
+  under any Ask Zehn answer, and "Standing answers" on the Morning Brief.
+- **Create**: a question, where to look (everything, work, decisions and memory, check-ins, goals,
+  learning), team and project, and when: on chosen days at a 15-minute slot in your time zone, or
+  **before my weekly 1:1** (day, time, and 30 min / 1 h / 2 h / the day before). **Presets**:
+  Blockers in my team, What shipped this week, Decisions this week, Goals at risk, What we
+  learned, Before my 1:1. Option: show the latest answer in my Morning Brief. Pause any time.
+- **Sharing**: only me, the team, or the workspace may subscribe. Every subscriber gets their own
+  answer, built only from what they can see when it's delivered; someone who left the team stops
+  getting it. Subscribers who see exactly the same records share one AI call (charged to the
+  question's owner).
+- **Answers**: cited like Ask Zehn, stored per subscriber, newest first, each with what changed
+  since the previous answer ("2 new records, 1 no longer relevant" and links to the new ones).
+  **Answer now** delivers to you immediately. Without AI, the newest matching records are listed.
+- **Delivery**: a "Briefs and reminders" notification (so it follows your channels: in TrueZehn,
+  push, email, Slack or Teams), sent only when there's something new. Scheduled with one delayed
+  event per question (no polling); the daily maintenance run re-queues anything missed.

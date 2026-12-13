@@ -13,3 +13,4 @@ export * from "./channels";
 export * from "./goals";
 export * from "./library";export * from "./memory";
 export * from "./ask";
+export * from "./standing";

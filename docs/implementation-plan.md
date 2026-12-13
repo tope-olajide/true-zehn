@@ -50,7 +50,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 20 | Capture from anywhere | Done (extension ships as a download; store listings need the owner's Firefox/Edge developer accounts) |
 | | 21 | Memory | Done (template records dropped with Task 6) |
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Done (E2E batched) |
-| | 23 | Standing Questions | Planned |
+| | 23 | Standing Questions | Done (E2E batched) |
 | | 24 | Team knowledge | Planned |
 | 8 Recaps | 25 | Recap engine and contribution record | Planned |
 | | 26 | Recap stories, sharing, exports | Planned |
@@ -357,11 +357,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | Done (email verification and self-service email resets when configured) |
 | FR-093 | 4, 11 | Planned |
-| FR-094 | 7, 8 | In progress (Your goals done; Standing answers with Task 23) |
+| FR-094 | 7, 8 | Done |
 | FR-095 | 8, 14 | Done |
 | FR-096 | 9 | Done |
 | FR-097 | 17, 18 | Done |
-| FR-098 | 23 | Planned |
+| FR-098 | 23 | Done |
 | FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
 | FR-101 | 5, 10 | Done |

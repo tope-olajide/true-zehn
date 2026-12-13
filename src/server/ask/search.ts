@@ -11,12 +11,13 @@ import { tsQueryText, type Source } from "./rules";
  * Permission-filtered full-text retrieval across the workspace (FR-049, FR-052). Every query
  * filters by the asker's visibility in SQL; private check-in fields are never indexed or read.
  */
-type Ctx = { actor: Actor; teamIds: string[]; goalIds: string[]; plan: AskPlan; tsq: SQL | null; ids: string[] | null; limit: number };
+type Ctx = { actor: Actor; teamIds: string[]; goalIds: string[]; plan: AskPlan; tsq: SQL | null; ids: string[] | null; limit: number; recent?: boolean };
 
 const end = (d: string) => new Date(`${d}T23:59:59.999Z`);
 const start = (d: string) => new Date(`${d}T00:00:00Z`);
 const rank = (col: string, tsq: SQL | null) => (tsq ? sql<number>`ts_rank(${sql.raw(col)}, ${tsq})` : sql<number>`0`);
-const match = (col: string, tsq: SQL | null, idCol: SQL | ReturnType<typeof eq> | undefined, ids: string[] | null) => (ids ? idCol : tsq ? sql`${sql.raw(col)} @@ ${tsq}` : sql`false`);
+/** By ids, by full-text match, or (recent mode) no text filter at all; never "everything" by accident. */
+const match = (col: string, tsq: SQL | null, idCol: SQL | ReturnType<typeof eq> | undefined, ids: string[] | null, recent = false) => (ids ? idCol : tsq ? sql`${sql.raw(col)} @@ ${tsq}` : recent ? undefined : sql`false`);
 const clip = (s: string | null | undefined, n = 700) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 async function fromActivities(c: Ctx): Promise<Source[]> {
@@ -29,7 +30,7 @@ async function fromActivities(c: Ctx): Promise<Source[]> {
     .where(
       and(
         visibleTo(c.actor, c.teamIds),
-        match('"activities"."search"', c.tsq, c.ids ? inArray(activities.id, c.ids) : undefined, c.ids),
+        match('"activities"."search"', c.tsq, c.ids ? inArray(activities.id, c.ids) : undefined, c.ids, c.recent),
         p.from ? gte(activities.occurredAt, start(p.from)) : undefined,
         p.to ? lte(activities.occurredAt, end(p.to)) : undefined,
         p.teamId ? eq(activities.teamId, p.teamId) : undefined,
@@ -56,7 +57,7 @@ async function fromCheckins(c: Ctx): Promise<Source[]> {
         eq(checkins.workspaceId, c.actor.workspaceId),
         eq(checkins.status, "submitted"),
         or(eq(checkins.memberId, c.actor.memberId), eq(checkins.visibility, "workspace"), c.teamIds.length ? inArray(checkins.teamId, c.teamIds) : sql`false`),
-        match('"checkins"."search"', c.tsq, c.ids ? inArray(checkins.id, c.ids) : undefined, c.ids),
+        match('"checkins"."search"', c.tsq, c.ids ? inArray(checkins.id, c.ids) : undefined, c.ids, c.recent),
         p.from ? gte(checkins.checkinDate, p.from) : undefined,
         p.to ? lte(checkins.checkinDate, p.to) : undefined,
         p.teamId ? eq(checkins.teamId, p.teamId) : undefined,
@@ -85,7 +86,7 @@ async function fromGoals(c: Ctx): Promise<Source[]> {
   const rows = await getDb()
     .select({ id: goals.id, title: goals.title, description: goals.description, status: goals.status, progress: goals.progress, updatedAt: goals.updatedAt, score: rank('"goals"."search"', c.tsq) })
     .from(goals)
-    .where(and(inArray(goals.id, ids), c.ids ? undefined : match('"goals"."search"', c.tsq, undefined, null), p.teamId ? eq(goals.teamId, p.teamId) : undefined))
+    .where(and(inArray(goals.id, ids), c.ids ? undefined : match('"goals"."search"', c.tsq, undefined, null, c.recent), p.teamId ? eq(goals.teamId, p.teamId) : undefined))
     .orderBy(sql`7 desc`)
     .limit(c.limit);
   return rows.map((r) => ({ type: "goal" as const, id: r.id, title: r.title, text: `${r.status.replace("_", " ")}, ${Math.round(r.progress)}%. ${clip(r.description, 500)}`, date: r.updatedAt.toISOString().slice(0, 10), who: null, href: `/goals/${r.id}`, score: Number(r.score) }));
@@ -103,7 +104,7 @@ async function fromGoalUpdates(c: Ctx): Promise<Source[]> {
     .where(
       and(
         inArray(goalUpdates.goalId, c.goalIds),
-        match('"goal_updates"."search"', c.tsq, c.ids ? inArray(goalUpdates.id, c.ids) : undefined, c.ids),
+        match('"goal_updates"."search"', c.tsq, c.ids ? inArray(goalUpdates.id, c.ids) : undefined, c.ids, c.recent),
         p.from ? gte(goalUpdates.publishedAt, start(p.from)) : undefined,
         p.to ? lte(goalUpdates.publishedAt, end(p.to)) : undefined,
         p.teamId ? eq(goals.teamId, p.teamId) : undefined,
@@ -126,7 +127,7 @@ async function fromLearning(c: Ctx): Promise<Source[]> {
       and(
         eq(learningItems.workspaceId, c.actor.workspaceId),
         or(eq(learningItems.ownerMemberId, c.actor.memberId), eq(learningItems.visibility, "workspace"), c.teamIds.length ? and(eq(learningItems.visibility, "team"), inArray(learningItems.teamId, c.teamIds)) : sql`false`),
-        match('"learning_items"."search"', c.tsq, c.ids ? inArray(learningItems.id, c.ids) : undefined, c.ids),
+        match('"learning_items"."search"', c.tsq, c.ids ? inArray(learningItems.id, c.ids) : undefined, c.ids, c.recent),
         p.from ? gte(learningItems.savedAt, start(p.from)) : undefined,
         p.to ? lte(learningItems.savedAt, end(p.to)) : undefined,
         p.teamId ? eq(learningItems.teamId, p.teamId) : undefined,
@@ -151,7 +152,7 @@ async function fromMemory(c: Ctx): Promise<Source[]> {
         eq(memoryRecords.workspaceId, c.actor.workspaceId),
         ne(memoryRecords.status, "archived"),
         or(eq(memoryRecords.ownerMemberId, c.actor.memberId), eq(memoryRecords.visibility, "workspace"), c.teamIds.length ? and(eq(memoryRecords.visibility, "team"), inArray(memoryRecords.teamId, c.teamIds)) : sql`false`),
-        match('"memory_records"."search"', c.tsq, c.ids ? inArray(memoryRecords.id, c.ids) : undefined, c.ids),
+        match('"memory_records"."search"', c.tsq, c.ids ? inArray(memoryRecords.id, c.ids) : undefined, c.ids, c.recent),
         p.teamId ? eq(memoryRecords.teamId, p.teamId) : undefined,
         p.projectId ? eq(memoryRecords.projectId, p.projectId) : undefined,
       ),
@@ -216,4 +217,13 @@ export async function fetchByIds(actor: Actor, type: SourceType, ids: string[]):
   const ctx = await context(actor);
   const open: AskPlan = { terms: [], from: null, to: null, types: [], teamId: null, projectId: null, source: null, actorType: null, planner: "rules" };
   return FETCH[type]({ actor, ...ctx, plan: open, tsq: null, ids, limit: ids.length });
+}
+
+/** The newest records in scope (last 7 days unless the plan says otherwise), for broad standing questions. */
+export async function recentAll(actor: Actor, plan: AskPlan, perType = 5): Promise<Source[]> {
+  const types = plan.types.length ? plan.types : ALL_TYPES;
+  const p = { ...plan, from: plan.from ?? new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10) };
+  const ctx = await context(actor);
+  const lists = await Promise.all(types.map((t) => FETCH[t]({ actor, ...ctx, plan: p, tsq: null, ids: null, limit: perType, recent: true })));
+  return lists.flat().sort((a, b) => b.date.localeCompare(a.date));
 }

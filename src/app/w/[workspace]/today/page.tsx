@@ -1,4 +1,4 @@
-import { BookOpenIcon, FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
+import { RepeatIcon, BookOpenIcon, FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -19,6 +19,7 @@ import { requireWorkspace } from "@/server/workspaces/context";
 import { GoalProgress, GoalStatusBadge, RiskFlag } from "@/components/goals/goal-bits";
 import { myGoalsStrip, type GoalListRow } from "@/server/goals/service";
 import { readingNow } from "@/server/library/service";
+import { standingForBrief } from "@/server/standing/service";
 
 export const metadata: Metadata = { title: "Morning Brief" };
 
@@ -31,7 +32,8 @@ function greeting(hour: number): string {
   return "Good evening";
 }
 
-function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId, reading }: {
+function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId, reading, standing }: {
+  standing: { id: string; questionId: string; question: string; text: string; diff: { first: boolean; added: string[]; removed: number } }[] | null;
   reading: { id: string; title: string }[] | null;
   goals: GoalListRow[] | null;
   today: string;
@@ -56,6 +58,19 @@ function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, 
         <SectionCard title="What's next" icon={MoveRightIcon} description="Plans your teammates shared.">
           <BriefItemList slug={slug} dates={dates} readOnly={readOnly} items={snap.next} empty="No plans shared yet. Teammates can log a Plan." />
         </SectionCard>
+        {standing?.length ? (
+          <SectionCard title="Standing answers" icon={RepeatIcon} description="Your standing questions, latest answers from the past week." action={<Button asChild variant="ghost" size="sm"><Link href={`/w/${slug}/questions`}>All questions</Link></Button>}>
+            <ul className="flex flex-col gap-4">
+              {standing.map((s) => (
+                <li key={s.id} className="flex flex-col gap-1">
+                  <Link href={`/w/${slug}/questions/${s.questionId}`} className="text-sm font-medium underline-offset-4 hover:underline">{s.question}</Link>
+                  <p className="line-clamp-3 text-sm text-muted-foreground">{s.text.replace(/\[S\d{1,2}\]/g, "")}</p>
+                  {!s.diff.first ? <p className="text-xs text-muted-foreground">{s.diff.added.length ? `${s.diff.added.length} new since the previous answer` : "Nothing new since the previous answer"}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </SectionCard>
+        ) : null}
         <SectionCard title="Action items" icon={ListTodoIcon} description="Open follow-ups, overdue first.">
           <BriefItemList slug={slug} dates={dates} readOnly={readOnly} items={snap.actions} empty="No open action items." />
         </SectionCard>
@@ -142,7 +157,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
     return <Alert><InfoIcon /><AlertTitle>Team brief unavailable</AlertTitle><AlertDescription>You can only open briefs for teams you&apos;re on.</AlertDescription></Alert>;
   }
   const requestedDate = typeof sp.date === "string" && DATE.test(sp.date) && sp.date < live.today ? sp.date : null;
-  const [saved, history, goals, reading] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor), readingNow(actor)]);
+  const [saved, history, goals, reading, standing] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor), readingNow(actor), standingForBrief(actor)]);
   const dates = live.dates;
   const tz = live.tz;
   const now = new Date();
@@ -227,7 +242,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
       </header>
 
       {snap ? (
-        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} reading={isPast || live.scope.teamId ? null : reading} />
+        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} reading={isPast || live.scope.teamId ? null : reading} standing={isPast || live.scope.teamId ? null : standing} />
       ) : (
         <p className="text-sm text-muted-foreground">No brief was saved for that day.</p>
       )}

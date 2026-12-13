@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkIcon, BrainIcon, FilterIcon, SendHorizonalIcon, SparklesIcon } from "lucide-react";
+import { BookmarkIcon, BrainIcon, FilterIcon, RepeatIcon, SendHorizonalIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useRef, useState, useTransition } from "react";
@@ -67,7 +67,7 @@ function SourcesList({ sources, cited }: { sources: ChatSource[]; cited?: Set<st
   );
 }
 
-function AnswerActions({ slug, m }: { slug: string; m: ChatMessage }) {
+function AnswerActions({ slug, m, question }: { slug: string; m: ChatMessage; question?: string }) {
   const [saved, setSaved] = useState(Boolean(m.saved));
   const [busy, start] = useTransition();
   if (!m.id) return null;
@@ -94,6 +94,14 @@ function AnswerActions({ slug, m }: { slug: string; m: ChatMessage }) {
           <Link href={`/w/${slug}/memory/new?from=ask:${m.id}`}>
             <BrainIcon data-icon="inline-start" />
             Save as memory
+          </Link>
+        </Button>
+      ) : null}
+      {question ? (
+        <Button asChild size="sm" variant="ghost">
+          <Link href={`/w/${slug}/questions/new?q=${encodeURIComponent(question)}`}>
+            <RepeatIcon data-icon="inline-start" />
+            Ask this regularly
           </Link>
         </Button>
       ) : null}
@@ -227,7 +235,7 @@ export function AskChat({ slug, conversationId: initialId, initial, teams, proje
                   </Alert>
                 ) : null}
                 {m.coverage ? <p className="text-xs text-muted-foreground">{m.coverage}</p> : null}
-                {m.status !== "streaming" ? <AnswerActions slug={slug} m={m} /> : null}
+                {m.status !== "streaming" ? <AnswerActions slug={slug} m={m} question={messages[i - 1]?.role === "user" ? messages[i - 1].text : undefined} /> : null}
               </div>
               <aside aria-label="Sources for this answer" className="flex flex-col gap-2 border-t pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
                 <p className="text-xs font-medium text-muted-foreground">Sources</p>

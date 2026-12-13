@@ -25,3 +25,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-13 | Task 20 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | Capture E2E (save page, import, token auth, revoke) plus Library E2E 46 s. |
 | 2026-12-13 | Task 21 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | Memory E2E plus Activity E2E 1.7 min; first run found activity titles weren't links (fixed). |
 | 2026-12-13 | Task 22 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode: unit tests only now; Ask E2E written, runs in the combined batch. |
+| 2026-12-13 | Task 23 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Standing Questions E2E written. |
