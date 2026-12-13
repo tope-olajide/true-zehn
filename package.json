@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "secrets": "node scripts/generate-secrets.mjs",
     "check:traceability": "node scripts/check-traceability.mjs",
-    "prebuild": "node scripts/write-build-context.mjs"
+    "prebuild": "node scripts/write-build-context.mjs && node scripts/build-extension.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

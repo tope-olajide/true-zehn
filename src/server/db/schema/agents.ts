@@ -6,6 +6,9 @@ const ts = (name: string) => timestamp(name, { withTimezone: true });
 
 export const AGENT_SCOPES = ["checkins:write", "activities:write"] as const;
 export type AgentScope = (typeof AGENT_SCOPES)[number];
+/** People's own capture tokens (browser extension) can only save to their Library. */
+export const CAPTURE_SCOPE = "library:write" as const;
+export type TokenScopeValue = AgentScope | typeof CAPTURE_SCOPE;
 
 /** Agent teammates (FR-099): who created each agent and what it's for. The member row holds its role. */
 export const agents = pgTable(
@@ -24,7 +27,7 @@ export const agents = pgTable(
   (t) => [index("agents_ws_idx").on(t.workspaceId)],
 );
 
-/** Personal access tokens for agents. Only the SHA-256 hash is stored; the token is shown once. */
+/** Personal access tokens for agents, and capture tokens for people (Library only). Only the SHA-256 hash is stored; the token is shown once. */
 export const personalAccessTokens = pgTable(
   "personal_access_tokens",
   {
@@ -38,7 +41,7 @@ export const personalAccessTokens = pgTable(
     name: text().notNull(),
     tokenHash: text("token_hash").notNull().unique(),
     prefix: text().notNull(),
-    scopes: jsonb().$type<AgentScope[]>().notNull(),
+    scopes: jsonb().$type<TokenScopeValue[]>().notNull(),
     expiresAt: ts("expires_at").notNull(),
     lastUsedAt: ts("last_used_at"),
     revokedAt: ts("revoked_at"),

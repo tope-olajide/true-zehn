@@ -50,3 +50,6 @@ next-env.d.ts
 # local agent secrets (never commit)
 .env.agent
 
+
+# built from extension/ at build time
+public/truezehn-extension.zip

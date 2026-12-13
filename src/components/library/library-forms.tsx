@@ -67,10 +67,10 @@ function ShareFields({ teams, projects, v, e }: { teams: Opt[]; projects: Opt[];
 type Mode = "link" | "note" | "manual" | "pdf";
 
 /** Save a link, a quick note, a book or course, or a PDF (FR-032, FR-037). */
-export function CaptureForm({ slug, teams, projects, onboarding }: { slug: string; teams: Opt[]; projects: Opt[]; onboarding?: { nextStep: string } }) {
+export function CaptureForm({ slug, teams, projects, onboarding, initial }: { slug: string; teams: Opt[]; projects: Opt[]; onboarding?: { nextStep: string }; initial?: Record<string, string> }) {
   const [state, action] = useActionState<LibState, FormData>(captureLearningAction, {});
-  const [mode, setMode] = useState<Mode>("link");
-  const v = state.values ?? {};
+  const [mode, setMode] = useState<Mode>(initial?.url || !initial?.notes ? "link" : "note");
+  const v = state.values ?? initial ?? {};
   const e = state.fieldErrors ?? {};
   const notesId = useId();
   return (

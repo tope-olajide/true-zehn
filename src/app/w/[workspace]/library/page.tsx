@@ -58,7 +58,14 @@ async function Library({ params, searchParams }: { params: PageProps<"/w/[worksp
 
   return (
     <>
-      <PageHeader title="Library" description="What you read, watch and learn, with highlights, reflections and summaries. Private unless you share it." actions={canWrite ? <CaptureDialog slug={slug} teams={teams} projects={projects} /> : null} />
+      <PageHeader title="Library" description="What you read, watch and learn, with highlights, reflections and summaries. Private unless you share it." actions={canWrite ? (
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/w/${slug}/library/capture`}>Capture and import</Link>
+            </Button>
+            <CaptureDialog slug={slug} teams={teams} projects={projects} />
+          </div>
+        ) : null} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <nav aria-label="Library views" className="flex flex-wrap gap-1">

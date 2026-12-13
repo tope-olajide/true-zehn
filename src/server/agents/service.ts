@@ -116,7 +116,7 @@ export async function setAgentActive(actor: Actor, agentMemberId: string, active
   await db.update(workspaceMembers).set({ status: active ? "active" : "disabled", updatedAt: new Date() }).where(eq(workspaceMembers.id, agentMemberId));
   const tokens = await db.select().from(personalAccessTokens).where(and(eq(personalAccessTokens.memberId, agentMemberId), isNull(personalAccessTokens.revokedAt), gt(personalAccessTokens.expiresAt, new Date())));
   for (const t of tokens) {
-    if (active) await putTokenEntry(t.tokenHash, { tokenId: t.id, workspaceId: t.workspaceId, memberId: t.memberId, scopes: t.scopes, expiresAt: t.expiresAt.toISOString() });
+    if (active) await putTokenEntry(t.tokenHash, { tokenId: t.id, workspaceId: t.workspaceId, memberId: t.memberId, scopes: t.scopes.filter((s): s is AgentScope => s !== "library:write"), expiresAt: t.expiresAt.toISOString() });
     else await revokeTokenEntry(t.tokenHash);
   }
   await audit(db, { workspaceId: actor.workspaceId, actorId: actor.userId, action: active ? "agent.enabled" : "agent.disabled", targetType: "agent", targetId: agentMemberId });
