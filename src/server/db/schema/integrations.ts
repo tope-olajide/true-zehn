@@ -22,7 +22,8 @@ export const integrationApps = pgTable("integration_apps", {
 export type ConnectionRepo = { id: number; fullName: string; private: boolean; defaultBranch: string };
 /** Which workspace-visible records a shared Slack or Teams channel receives. */
 export type ChannelEvents = { decisions: boolean; shipped: boolean };
-export type ConnectionConfig = { channel?: string; events?: ChannelEvents };
+/** `connector` holds generic connector state (site URL, webhook ids, refresh times, export parent). */
+export type ConnectionConfig = { channel?: string; events?: ChannelEvents; connector?: Record<string, unknown> & { extra?: Record<string, string> } };
 
 /** A workspace's connection to a provider installation (one GitHub installation per workspace). */
 export const integrationConnections = pgTable(

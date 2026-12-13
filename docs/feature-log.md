@@ -525,3 +525,26 @@ says where the feature lives, who can use it, and how.
     (revokes TrueZehn's access; history stays). Read-only: TrueZehn never writes to Linear.
 - **Admin → Integration apps → Linear**: the owner registers one Linear OAuth app (callback URL and
   webhook URL are shown) and pastes its Client ID, Client Secret and webhook signing secret.
+
+## Jira, Confluence, Asana, Notion (Task 30)
+- **Where**: Integrations → one card each (status, Connect, recent syncs, Sync now, Disconnect,
+  Team for … work, Member mapping). The instance owner registers the apps once in Admin →
+  Integration apps (Atlassian covers Jira and Confluence); each form shows the exact callback and
+  webhook URLs to paste into the vendor's console.
+- **Jira**: issues moved to Done arrive as Shipped ("Done ENG-7: …") with a link, credited to the
+  assignee. 12 months of history import on connect; live updates through Jira webhooks that
+  TrueZehn registers for your projects and refreshes weekly (Jira expires them after 30 days).
+- **Confluence**: new pages arrive as Progress ("Published "Runbook""), credited to the author.
+  Synced daily and on Sync now (Atlassian has no Confluence webhooks for this kind of app).
+- **Asana**: completed tasks arrive as Shipped, credited to the assignee. Live updates per project
+  through Asana webhooks; the secret handshake is accepted only while TrueZehn is creating the
+  webhook.
+- **Notion**: new pages shared with TrueZehn arrive as Progress ("Wrote "Q1 plan""). Optional live
+  updates: the owner adds TrueZehn's webhook URL in Notion, the verification token appears in Admin
+  to paste back.
+- **Export a recap to Notion**: an admin picks the Notion page recaps go under; then the person who
+  made a recap clicks **Notion** on it to create a Notion page with the same numbers, story, moments
+  and reflection.
+- **Everywhere**: people with the same verified email are matched automatically; unmapped work
+  shows under the tool's name. Sign-ins refresh themselves (short-lived tokens are renewed and the
+  new ones stored). Read-only, except the Notion export you ask for. Disconnect keeps history.

@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/time";
 import { periodLabel } from "@/server/recaps/rules";
 import { getRecap } from "@/server/recaps/service";
+import { NotionExportButton } from "@/components/integrations/connector-forms";
+import { notionExportReady } from "@/server/connectors/service";
 import { evidenceTitles } from "@/server/recaps/view";
 import { requireWorkspace } from "@/server/workspaces/context";
 
@@ -24,6 +26,7 @@ async function Recap({ params, searchParams }: { params: PageProps<"/w/[workspac
   const data = await getRecap(actor, id).catch(() => null);
   if (!data) notFound();
   const { r, isOwner } = data;
+  const notionReady = isOwner ? await notionExportReady(actor).catch(() => false) : false;
   const titles = await evidenceTitles(actor, [...r.metrics.flatMap((m) => m.evidence), ...r.chapters.flatMap((c) => c.evidence), ...r.moments.map((m) => m.evidence)]);
   const message = typeof sp.m === "string" ? sp.m.slice(0, 300) : null;
   const regen = { kind: r.kind, period: r.period.kind, anchor: r.period.kind === "ytd" ? r.period.to : r.period.from, from: r.period.from, to: r.period.to, subjectType: r.subject.type, subjectId: r.subject.id ?? "", audience: r.audience === "team" && r.audienceTeamId ? `team:${r.audienceTeamId}` : r.audience };
@@ -69,6 +72,7 @@ async function Recap({ params, searchParams }: { params: PageProps<"/w/[workspac
               Markdown
             </a>
           </Button>
+          {isOwner && notionReady ? <NotionExportButton slug={slug} recapId={r.id} /> : null}
           <Button asChild size="sm" variant="ghost">
             <Link href={`/w/${slug}/recaps/compare?a=${r.id}`}>
               <ColumnsIcon data-icon="inline-start" />

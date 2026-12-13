@@ -13,6 +13,9 @@ async function siteOrigin(): Promise<string> {
 }
 import { githubAppStatus } from "@/server/github/service";
 import { LinearAdmin } from "@/components/integrations/linear-connection";
+import { ConnectorAppForm } from "@/components/integrations/connector-forms";
+import { APP_IDS, APPS, PROVIDERS } from "@/server/connectors/registry";
+import { connectorApps, connectorRedirect, connectorWebhook, notionVerificationToken } from "@/server/connectors/service";
 import { linearAppStatus, linearRedirect, linearWebhookUrl } from "@/server/linear/service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
@@ -48,7 +51,7 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const [usage, githubApp, push, email, slack, linearApp] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack"), linearAppStatus()]);
+  const [usage, githubApp, push, email, slack, linearApp, connApps, notionToken, origin] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack"), linearAppStatus(), connectorApps(), notionVerificationToken().catch(() => null), siteOrigin()]);
   const githubParam = typeof sp.github === "string" ? sp.github : null;
   const githubNotice =
     githubParam === "created"
@@ -104,6 +107,15 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
               <div id="slack" className="scroll-mt-20 border-t pt-4">
                 <SlackAdmin configured={Boolean(slack)} htmlUrl={slack?.htmlUrl ?? null} redirectUrl={`${await siteOrigin()}/api/integrations/slack/callback`} />
               </div>
+              {APP_IDS.map((app) => {
+                const def = PROVIDERS[APPS[app].providers[0]];
+                const urls = APPS[app].providers.flatMap((pid) => [{ label: `${PROVIDERS[pid].label} callback URL`, value: connectorRedirect(origin, pid) }, ...(PROVIDERS[pid].webhook && pid !== "jira" && pid !== "asana" ? [{ label: `${PROVIDERS[pid].label} webhook URL`, value: connectorWebhook(origin, pid) }] : [])]);
+                return (
+                  <div key={app} id={app} className="scroll-mt-20 border-t pt-4">
+                    <ConnectorAppForm app={app} label={APPS[app].label} configured={Boolean(connApps[app])} steps={def.setup.steps} consoleUrl={def.setup.consoleUrl} urls={urls} notionToken={app === "notion" ? notionToken : undefined} />
+                  </div>
+                );
+              })}
               <div id="linear" className="scroll-mt-20 border-t pt-4">
                 <LinearAdmin configured={Boolean(linearApp)} redirectUrl={linearRedirect(await siteOrigin())} webhookUrl={linearWebhookUrl(await siteOrigin())} />
               </div>

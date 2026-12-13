@@ -26,6 +26,7 @@ import { retryStragglers, sendDigests } from "@/server/channels/deliver";
 import { goalUpdateReminders } from "@/server/goals/service";
 import { requeueMissedStanding } from "@/server/standing/service";
 import { weeklyRecapFor } from "@/server/recaps/service";
+import { dailyWork, sendConnectorEvent } from "@/server/connectors/engine";
 import { getDeployContext } from "@/server/platform/context";
 import { toActor, type Actor } from "@/server/workspaces/service";
 import { hopTarget, isStale, nextRun, runDate, snapToSlot } from "./rules";
@@ -265,5 +266,11 @@ export async function maintenance(): Promise<Record<string, number>> {
   const goalReminders = await goalUpdateReminders();
   const standingRequeued = await requeueMissedStanding();
   const [digests, retried] = [await sendDigests(), await retryStragglers()];
-  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, goalReminders, standingRequeued, digests, retried };
+  // Connectors: one event per connection (daily incremental sync, webhook refresh before expiry).
+  let connectorJobs = 0;
+  for (const w of await dailyWork().catch(() => [])) {
+    if (w.incremental) await sendConnectorEvent("truezehn.connector.backfill", { provider: w.provider, connectionId: w.connectionId, kind: "manual", incremental: true }).then(() => connectorJobs++).catch(() => null);
+    if (w.upkeep) await sendConnectorEvent("truezehn.connector.upkeep", { provider: w.provider, connectionId: w.connectionId }).then(() => connectorJobs++).catch(() => null);
+  }
+  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, goalReminders, standingRequeued, digests, retried, connectorJobs };
 }

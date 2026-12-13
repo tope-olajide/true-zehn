@@ -1,6 +1,9 @@
 import { BookOpenIcon, GitPullRequestIcon, ListChecksIcon, MessageSquareIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
 import { ConnectLinearButton, LinearDisconnectButton, LinearMapRow, LinearSyncButton, LinearTeamSelect } from "@/components/integrations/linear-connection";
 import { linearAppStatus, linearConnectionFor } from "@/server/linear/service";
+import { ConnectorCard } from "@/components/integrations/connector-card";
+import { PROVIDER_IDS, PROVIDERS } from "@/server/connectors/registry";
+import { connectorApps, connectorView, notionExportParents } from "@/server/connectors/service";
 import { ChannelButtons, ChannelEventsForm, SlackConnectButton, TeamsChannelForm } from "@/components/channels/channel-forms";
 import { appStatus } from "@/server/channels/config";
 import { workspaceChannelViews, type ChannelConnectionView } from "@/server/channels/service";
@@ -39,6 +42,12 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
   const logins = [...seen.values()];
   const [channels, slackApp, linearApp, lin] = await Promise.all([workspaceChannelViews(actor), appStatus("slack"), linearAppStatus(), linearConnectionFor(actor)]);
   const [linMembers, linTeams] = lin && isAdmin ? (c ? [members, teams] : await Promise.all([listMembers(actor), listTeams(actor)])) : [[], []];
+  const [connApps, connViews] = await Promise.all([connectorApps(), Promise.all(PROVIDER_IDS.map((pid) => connectorView(actor, pid)))]);
+  const anyConn = connViews.some(Boolean);
+  const [connMembers, connTeamRows] = anyConn && isAdmin ? await Promise.all([listMembers(actor), listTeams(actor)]) : [[], []];
+  const connPeople = connMembers.filter((m) => m.status === "active" && m.memberType === "human").map((m) => ({ memberId: m.memberId, name: m.name }));
+  const connTeams = connTeamRows.map((t) => ({ id: t.id, name: t.name }));
+  const notionParentsList = isAdmin && connViews[PROVIDER_IDS.indexOf("notion")] ? await notionExportParents(actor).catch(() => null) : null;
   const linPeople = linMembers.filter((m) => m.status === "active" && m.memberType === "human").map((m) => ({ memberId: m.memberId, name: m.name }));
   const linearStatus = !linearApp ? "Not configured" : !lin ? "Not connected" : lin.conn.status === "error" ? "Needs attention" : "Connected";
   const linearNotice =
@@ -209,7 +218,12 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
         )}
       </SectionCard>
 
-      {slackNotice ? (        <Alert variant={sp.slack === "connected" ? "default" : "destructive"}>
+      {PROVIDER_IDS.map((pid, i) => (
+        <ConnectorCard key={pid} slug={slug} provider={pid} appReady={Boolean(connApps[PROVIDERS[pid].app])} view={connViews[i]} isAdmin={isAdmin} isOwner={user.instanceRole === "owner"} notice={typeof sp[pid] === "string" ? (sp[pid] as string) : null} fmt={fmt} people={connPeople} teams={connTeams} notionParents={pid === "notion" ? notionParentsList : undefined} />
+      ))}
+
+      {slackNotice ? (
+        <Alert variant={sp.slack === "connected" ? "default" : "destructive"}>
           <MessageSquareIcon />
           <AlertDescription>{slackNotice}</AlertDescription>
         </Alert>
