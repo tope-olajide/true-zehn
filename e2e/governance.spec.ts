@@ -74,11 +74,11 @@ test("@FR-073 @FR-074 @FR-075 @FR-076 governance: two-factor, export, retention,
   expect(Object.keys(data.tables)).toEqual(expect.arrayContaining(["workspace_members", "activities", "goals", "memory_records", "comments"]));
   expect(JSON.stringify(data)).not.toMatch(/"(secret|secrets|token_hash|backup_codes)":/);
   expect((await page.request.get(`/api/governance/audit?w=${slug}`)).headers()["content-type"]).toContain("text/csv");
-  await vis(page.getByLabel(/^Notifications/)).selectOption("30");
+  await vis(page.locator("select[name=notifications]")).selectOption("30");
   await vis(page.getByRole("button", { name: "Save retention" })).click();
   await expect(page.getByText(/Retention saved/)).toBeVisible({ timeout: 30_000 });
   await page.reload();
-  await expect(vis(page.getByLabel(/^Notifications/))).toHaveValue("30");
+  await expect(vis(page.locator("select[name=notifications]"))).toHaveValue("30");
 
   // Delete the workspace (owner), then the account.
   await vis(page.getByLabel(`Type ${slug} to confirm`)).fill(slug);
