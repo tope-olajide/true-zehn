@@ -64,7 +64,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 29 | Slack inbound and Linear | Done (E2E batched; live round trips deferred) |
 | | 30 | Jira, Confluence, Asana, Notion | Done (E2E batched; live round trips deferred) |
 | | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built before submission; free-plan API access not verified). |
-| 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Planned |
+| 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Done |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Planned |
 | | 34 | Governance and enterprise administration | Planned |
 | Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
@@ -299,7 +299,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-028 | 29, 30 | Done |
 | FR-029 | 16, 29 | Done |
 | FR-030 | 9, 17 | Done (link activity to goal from either side) |
-| FR-031 | 32 | Planned |
+| FR-031 | 32 | Done |
 | FR-032 | 19 | Done |
 | FR-033 | 19 | Done |
 | FR-034 | 19 | Done |
@@ -323,7 +323,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-052 | 21, 22 | Done |
 | FR-053 | 24 | Done |
 | FR-054 | 22 | Done |
-| FR-055 | 32, 33 | Planned |
+| FR-055 | 32, 33 | In progress (scoped API keys done; CLI and MCP in 33) |
 | FR-056 | 25 | Done |
 | FR-057 | 25 | Done |
 | FR-058 | 25, 26 | Done |
@@ -336,7 +336,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-065 | 28 | Done |
 | FR-066 | 13 | Done |
 | FR-067 | 26 | Done |
-| FR-068 | 32, 33 | Planned |
+| FR-068 | 32, 33 | In progress (REST API and webhooks done; CLI and MCP in 33) |
 | FR-069 | 12, 32, 33 | Planned |
 | FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Done |

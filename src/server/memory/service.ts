@@ -1,3 +1,4 @@
+import { emitEvent } from "@/server/api/webhooks";
 import "server-only";
 import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { visibleTo } from "@/server/activity/service";
@@ -170,6 +171,7 @@ export async function createMemory(actor: Actor, input: MemoryInput): Promise<{ 
       subject: { visibility: input.visibility, teamId: input.teamId, actorMemberId: actor.memberId },
     });
   }
+  if (input.visibility === "workspace") await emitEvent(actor.workspaceId, "memory.recorded", { id: row.id, type: input.type, title: input.title, decided_on: input.decidedOn ?? null });
   return row;
 }
 

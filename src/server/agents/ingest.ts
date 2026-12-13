@@ -8,6 +8,7 @@ import { getDb } from "../db";
 import { activities, checkins, personalAccessTokens, projects, teamMembers, teams, user, workspaceMembers } from "../db/schema";
 import { parsePlanLines, routeBlockers } from "../checkins/rules";
 import { notifyForActivity } from "../notifications/emit";
+import { emitEvent } from "../api/webhooks";
 import { agentActivitySchema, agentCheckinSchema, type TokenEntry } from "./rules";
 import { listAgentCalls, removeAgentCalls } from "./store";
 
@@ -135,6 +136,7 @@ export async function writeAgentActivity(entry: TokenEntry, raw: unknown): Promi
     .onConflictDoNothing({ target: [activities.workspaceId, activities.idempotencyKey] })
     .returning({ id: activities.id });
   if (rows.length) await notifyForActivity({ id: rows[0].id, workspaceId: entry.workspaceId, kind: p.kind, title: p.title, actorMemberId: entry.memberId, actorName: await agentName(entry.memberId), actorIsAgent: true, teamId, visibility: teamId ? (p.visibility ?? "team") : "workspace", assigneeMemberId: null });
+  if (rows.length && (teamId ? (p.visibility ?? "team") : "workspace") === "workspace") await emitEvent(entry.workspaceId, "activity.created", { id: rows[0].id, kind: p.kind, title: p.title, url: null, source: "agent", actor: await agentName(entry.memberId), occurred_at: new Date().toISOString() });
   return { duplicate: rows.length === 0 };
 }
 

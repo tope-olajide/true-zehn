@@ -134,3 +134,32 @@ export async function fetchSafe(raw: string, resolver: Resolver = defaultResolve
   }
   throw new FetchBlocked("The site redirected too many times.");
 }
+
+/**
+ * POST JSON to a public HTTPS URL with the same pinned-DNS guard (outbound webhooks). Redirects
+ * are not followed; the response body is read up to 4 KB.
+ */
+export async function postSafe(raw: string, body: string, headers: Record<string, string>, resolver: Resolver = defaultResolver): Promise<{ status: number; text: string }> {
+  const u = checkUrl(raw);
+  if (u.protocol !== "https:") throw new FetchBlocked("Webhooks must use https://.");
+  const pinned = await resolvePublic(u.hostname, resolver);
+  const pin: LookupFunction = (_host, opts, cb) => {
+    if ((opts as { all?: boolean }).all) (cb as unknown as (e: null, a: { address: string; family: number }[]) => void)(null, [pinned]);
+    else cb(null, pinned.address, pinned.family);
+  };
+  return new Promise((resolve, reject) => {
+    const req = https.request(u, { method: "POST", lookup: pin, timeout: TIMEOUT_MS, headers: { "Content-Type": "application/json", "User-Agent": "TrueZehn-Webhooks/1.0", "Content-Length": String(Buffer.byteLength(body)), ...headers } }, (res) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      res.on("data", (c: Buffer) => {
+        size += c.length;
+        if (size <= 4096) chunks.push(c);
+      });
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString("utf8").slice(0, 4096) }));
+      res.on("error", reject);
+    });
+    req.on("timeout", () => req.destroy(new FetchBlocked("The endpoint took longer than 10 seconds.")));
+    req.on("error", reject);
+    req.end(body);
+  });
+}

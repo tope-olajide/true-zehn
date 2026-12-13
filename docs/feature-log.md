@@ -570,3 +570,24 @@ says where the feature lives, who can use it, and how.
 - **Admin → Integration apps** has a form for each vendor app (GitLab, Bitbucket, Microsoft for
   Azure DevOps and Outlook, Google, Zoom, Trello key) with the exact URLs to paste.
 - **Not built**: Zendesk (no free plan) and Teamwork (planned).
+
+## Public API, webhooks and custom sources (Task 32)
+- **Where**: Settings → **API and webhooks**.
+- **API keys** (`tzak_…`): name, expiry (30, 90 days or a year) and permissions: read activity, log
+  work, read goals, post goal updates, search Memory, send to custom sources (admins). A key acts as
+  you, with your role and only what you can see. Shown once, stored as a hash, revocable at once;
+  last-used time shown.
+- **REST API**: `GET /api/v1/me`, `GET|POST /api/v1/activities` (POST takes an `Idempotency-Key`
+  header so retries insert once), `GET /api/v1/goals`, `POST /api/v1/goals/{id}/updates`,
+  `GET /api/v1/memory?q=`, `POST /api/v1/sources/{slug}/events`. OpenAPI spec at
+  `/api/v1/openapi.json`; curl example and reference on the settings page.
+- **Webhooks** (admins): an https URL plus events (activity.created, checkin.submitted,
+  goal.updated, memory.recorded). Only workspace-visible records are sent; check-in reflections and
+  energy never are. Signed `TrueZehn-Signature: t=…,v1=…` (HMAC-SHA256), with `TrueZehn-Delivery`
+  stable across retries. Retries at 1, 5 and 30 minutes; 10 failures in a row turn it off. **Send a
+  test**, turn on or off, **New secret**, delete, and the last five deliveries. A copy-paste Node
+  verifier is on the page.
+- **Custom sources** (admins): connect any tool that can send JSON. Name it, map its fields (id,
+  title, kind with value translations like `deploy=shipped`, link, time, person's email, details),
+  **Try mapping** on a sample, then post events. The person with that verified email gets the
+  credit (otherwise the source's own agent member); the same id is added once.

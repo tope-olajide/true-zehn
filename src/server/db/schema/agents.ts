@@ -8,7 +8,10 @@ export const AGENT_SCOPES = ["checkins:write", "activities:write"] as const;
 export type AgentScope = (typeof AGENT_SCOPES)[number];
 /** People's own capture tokens (browser extension) can only save to their Library. */
 export const CAPTURE_SCOPE = "library:write" as const;
-export type TokenScopeValue = AgentScope | typeof CAPTURE_SCOPE;
+/** Public API keys (FR-055, FR-068): act as the person who made them, never beyond their own access. */
+export const API_SCOPES = ["activities:read", "activities:write", "goals:read", "goals:write", "memory:read", "sources:write"] as const;
+export type ApiScope = (typeof API_SCOPES)[number];
+export type TokenScopeValue = AgentScope | typeof CAPTURE_SCOPE | ApiScope;
 
 /** Agent teammates (FR-099): who created each agent and what it's for. The member row holds its role. */
 export const agents = pgTable(

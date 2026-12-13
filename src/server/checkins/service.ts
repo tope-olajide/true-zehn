@@ -1,3 +1,4 @@
+import { emitEvent } from "@/server/api/webhooks";
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, like, lt, lte, notInArray, or } from "drizzle-orm";
 import { localTime } from "@/lib/time";
@@ -214,6 +215,8 @@ export async function saveCheckin(actor: Actor, input: SaveInput, today: string)
     return checkinId;
   });
   await notifyCheckinBlockers(actor.workspaceId, checkinId);
+  // Reflections and energy are private and never leave the check-in.
+  if (visibility === "workspace") await emitEvent(actor.workspaceId, "checkin.submitted", { id: checkinId, date: input.date, member_id: actor.memberId, progress: input.progress, plan: input.plan, blockers: input.blockers.map((b) => b.text) });
 }
 
 /** Notifies the people check-in blockers wait on (deduped per blocker and person). */

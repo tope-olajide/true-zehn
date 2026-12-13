@@ -18,3 +18,4 @@ export * from "./knowledge";
 export * from "./recaps";
 export * from "./insights";
 export * from "./collaboration";
+export * from "./api";

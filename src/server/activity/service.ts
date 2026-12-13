@@ -1,3 +1,4 @@
+import { emitEvent } from "@/server/api/webhooks";
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -123,6 +124,8 @@ export async function captureActivity(actor: Actor, input: CaptureInput): Promis
   if (!result.duplicate) {
     const [me] = await db.select({ name: user.name }).from(user).where(eq(user.id, actor.userId)).limit(1);
     await notifyForActivity({ id: result.id, workspaceId: actor.workspaceId, kind: input.kind, title: input.title, actorMemberId: actor.memberId, actorName: me?.name ?? "A teammate", teamId: input.teamId, visibility: input.visibility, assigneeMemberId: input.assigneeMemberId });
+    // Outbound webhooks only ever carry workspace-visible records.
+    if (input.visibility === "workspace") await emitEvent(actor.workspaceId, "activity.created", { id: result.id, kind: input.kind, title: input.title, url: input.url, source: "manual", actor: me?.name ?? null, occurred_at: new Date().toISOString() });
   }
   return result;
 }

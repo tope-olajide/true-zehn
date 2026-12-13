@@ -1,3 +1,4 @@
+import { emitEvent } from "@/server/api/webhooks";
 import "server-only";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lte, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -418,6 +419,7 @@ export async function postUpdate(actor: Actor, id: string, input: UpdateInput): 
   });
   await recomputeAncestors(g.parentId);
   await distribute(actor, g, a, row.id, input);
+  if (g.visibility === "workspace") await emitEvent(actor.workspaceId, "goal.updated", { goal_id: g.id, update_id: row.id, title: g.title, status: input.status, progress: Math.round(progress), confidence: input.confidence });
   return row;
 }
 
