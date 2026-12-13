@@ -49,11 +49,11 @@ test("@FR-063 @FR-064 @FR-104 insights: cards, drill-down, my insights, custom m
   await expect(vis(page.getByText(/Only your own records/))).toBeVisible();
 
   await vis(page.getByLabel("Name", { exact: true })).fill("Shipped by hand");
-  await vis(page.getByLabel("Category")).selectOption("shipped");
-  await vis(page.getByLabel("Source")).selectOption("manual");
+  await vis(page.getByLabel("Category", { exact: true })).selectOption("shipped");
+  await vis(page.getByLabel("Source", { exact: true })).selectOption("manual");
   await vis(page.getByRole("button", { name: "Add metric" })).click();
   await expect(page.getByText("Metric added")).toBeVisible({ timeout: 30_000 });
-  await expect(vis(page.getByText("Shipped by hand"))).toBeVisible();
+  await expect(vis(page.getByText("Shipped by hand")).first()).toBeVisible();
 
   await vis(page.getByLabel("What changed")).fill(`Async standups ${s}`);
   await vis(page.getByRole("button", { name: "Add marker" })).click();
