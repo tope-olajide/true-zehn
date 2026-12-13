@@ -2,7 +2,7 @@
 
 import { CopyIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { TextField } from "@/components/auth/form-fields";
 import { FormError, PendingButton, WorkspaceField } from "@/components/shared/form-bits";
@@ -107,22 +107,33 @@ export function WebhookForm({ slug, events }: { slug: string; events: string[] }
   );
 }
 
-/** A small one-button operation (revoke, ping, enable, delete…). */
+/**
+ * A small one-button operation (revoke, ping, enable, delete…). The toast comes from the action's
+ * result, not component state: the refreshed list may remove this row before state could arrive.
+ */
 export function ApiOp({ slug, op, id, children, variant = "ghost", confirmText }: { slug: string; op: string; id: string; children: ReactNode; variant?: "ghost" | "outline"; confirmText?: string }) {
-  const { state, action } = useApi();
+  const router = useRouter();
+  const [secret, setSecret] = useState<string | null>(null);
+  const run = async (fd: FormData) => {
+    const r = await apiAction({}, fd);
+    if (r.ok) {
+      if (r.message) toast.success(r.message);
+      if (r.secret) setSecret(r.secret);
+      router.refresh();
+    } else if (r.error) toast.error(r.error);
+  };
   return (
-    <form action={action} onSubmit={(e) => confirmText && !confirm(confirmText) && e.preventDefault()}>
+    <form action={run} onSubmit={(e) => confirmText && !confirm(confirmText) && e.preventDefault()}>
       <WorkspaceField slug={slug} />
       <input type="hidden" name="op" value={op} />
       <input type="hidden" name="id" value={id} />
       <PendingButton size="sm" variant={variant} className={op.endsWith("delete") || op.endsWith("revoke") ? "text-destructive" : undefined}>
         {children}
       </PendingButton>
-      {state.secret?.startsWith("whsec_") ? <Secret value={state.secret} label="New signing secret" /> : null}
+      {secret ? <Secret value={secret} label="New signing secret" /> : null}
     </form>
   );
 }
-
 const MAP_FIELDS = [
   { name: "externalId", label: "Unique id field", placeholder: "id", required: true },
   { name: "title", label: "Title field", placeholder: "summary", required: true },
