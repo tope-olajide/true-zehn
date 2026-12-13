@@ -1,5 +1,7 @@
 "use server";
 
+import { createAgentApiKey } from "@/server/api/service";
+
 import { AGENT_SCOPES, type AgentScope } from "@/server/db/schema/agents";
 import { toActionError, type ActionResult } from "@/server/errors";
 import { actorFromForm, optional, refreshWorkspace, str } from "@/server/workspaces/action-helpers";
@@ -20,6 +22,17 @@ export async function createAgentAction(_prev: ActionResult, fd: FormData): Prom
 }
 
 export async function createTokenAction(_prev: ActionResult & { token?: string }, fd: FormData): Promise<ActionResult & { token?: string }> {
+  if (str(fd, "type") === "api") {
+    try {
+      const actor = await actorFromForm(fd);
+      const token = await createAgentApiKey(actor, str(fd, "agentId"), { name: str(fd, "name"), scopes: fd.getAll("apiScopes").map(String), days: Number(str(fd, "days")) || 90 });
+      refreshWorkspace(actor.workspaceSlug);
+      return { ok: true, token };
+    } catch (e) {
+      return toActionError(e);
+    }
+  }
+
   const name = str(fd, "name") || "Token";
   const scopes = fd.getAll("scopes").map(String).filter((s): s is AgentScope => (AGENT_SCOPES as readonly string[]).includes(s));
   const days = [7, 30, 90].includes(Number(str(fd, "days"))) ? Number(str(fd, "days")) : 30;

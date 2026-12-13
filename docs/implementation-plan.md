@@ -65,7 +65,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 30 | Jira, Confluence, Asana, Notion | Done (E2E batched; live round trips deferred) |
 | | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built before submission; free-plan API access not verified). |
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Done |
-| | 33 | MCP server, CLI, agent teammates (part 2) | Planned |
+| | 33 | MCP server, CLI, agent teammates (part 2) | Done |
 | | 34 | Governance and enterprise administration | Planned |
 | Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
 | Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
@@ -323,7 +323,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-052 | 21, 22 | Done |
 | FR-053 | 24 | Done |
 | FR-054 | 22 | Done |
-| FR-055 | 32, 33 | In progress (scoped API keys done; CLI and MCP in 33) |
+| FR-055 | 32, 33 | Done |
 | FR-056 | 25 | Done |
 | FR-057 | 25 | Done |
 | FR-058 | 25, 26 | Done |
@@ -336,7 +336,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-065 | 28 | Done |
 | FR-066 | 13 | Done |
 | FR-067 | 26 | Done |
-| FR-068 | 32, 33 | In progress (REST API and webhooks done; CLI and MCP in 33) |
+| FR-068 | 32, 33 | Done |
 | FR-069 | 12, 32, 33 | Planned |
 | FR-070 | 4 | Done |
 | FR-071 | 2, 8 | Done |
@@ -368,9 +368,9 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-097 | 17, 18 | Done |
 | FR-098 | 23 | Done |
 | FR-099 | 12 | Done |
-| FR-100 | 33 | Planned |
+| FR-100 | 33 | Done |
 | FR-101 | 5, 10 | Done |
 | FR-102 | 25 | Done |
 | FR-103 | 24 | Done |
 | FR-104 | 27 | Done |
-| FR-105 | 29, 31, 33, 34 | In progress (Slack inbound, Confluence, GitLab, Bitbucket, Azure DevOps, Trello, Shortcut, monday.com, Google and Outlook Calendar, Zoom, Bugsnag done; MCP guides in 33, SSO presets in 34; Zendesk and Teamwork planned) |
+| FR-105 | 29, 31, 33, 34 | In progress (Slack inbound, Confluence, GitLab, Bitbucket, Azure DevOps, Trello, Shortcut, monday.com, Google and Outlook Calendar, Zoom, Bugsnag, AI-tool MCP guides done; SSO presets in 34; Zendesk and Teamwork planned) |

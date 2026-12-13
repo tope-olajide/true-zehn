@@ -80,6 +80,26 @@ function TokenForm({ slug, agentId }: { slug: string; agentId: string }) {
           <KeyRoundIcon data-icon="inline-start" />
           Issue token
         </PendingButton>
+        <FieldSet className="sm:col-span-4">
+          <FieldLegend variant="label">Or an API and MCP key, acting as this agent (its own role and teams)</FieldLegend>
+          <div className="flex flex-wrap gap-4">
+            {[
+              ["activities:read", "Read activity"],
+              ["goals:read", "Read goals"],
+              ["memory:read", "Search Memory and drift check"],
+              ["activities:write", "Log work"],
+              ["goals:write", "Goal updates"],
+            ].map(([v, l], i) => (
+              <label key={v} className="flex items-center gap-2 text-sm">
+                <Checkbox name="apiScopes" value={v} defaultChecked={i < 3} /> {l}
+              </label>
+            ))}
+          </div>
+        </FieldSet>
+        <PendingButton variant="outline" name="type" value="api" pendingLabel="Issuing…" className="sm:col-span-4 sm:justify-self-start">
+          <KeyRoundIcon data-icon="inline-start" />
+          Issue MCP key
+        </PendingButton>
       </form>
       <FormError error={state.error} />
       {state.token ? (

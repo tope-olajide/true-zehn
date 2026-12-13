@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { assertCan, ForbiddenError } from "@/server/authz/policy";
+import { requireAgent } from "@/server/agents/service";
 import { ensureBot } from "@/server/connectors/engine";
 import { getDb } from "@/server/db";
 import { activities, customSources, personalAccessTokens, teams, user, webhookDeliveries, webhookEndpoints, workspaceMembers, workspaces, WEBHOOK_EVENTS, type SourceMapping, type WebhookEvent } from "@/server/db/schema";
@@ -41,6 +42,24 @@ export async function createApiKey(actor: Actor, input: { name: string; scopes: 
   return { token: `${API_KEY_PREFIX}${secret}` };
 }
 
+/**
+ * API and MCP keys for an agent teammate (FR-099, FR-100): the key acts as the agent, with the
+ * agent's own role and teams, never the person who created it. Creator or admin only.
+ */
+export async function createAgentApiKey(actor: Actor, agentMemberId: string, input: { name: string; scopes: string[]; days: number }): Promise<string> {
+  const a = await requireAgent(actor, agentMemberId);
+  if (a.status !== "active") throw new ServiceError("Turn the agent back on before issuing a key.");
+  const db = getDb();
+  const [m] = await db.select({ role: workspaceMembers.role }).from(workspaceMembers).where(eq(workspaceMembers.id, agentMemberId)).limit(1);
+  const scopes = [...new Set(input.scopes.filter(isApiScope))].filter((s) => s !== "sources:write" && (m?.role !== "read_only" || !s.endsWith(":write")));
+  if (!scopes.length) throw new ServiceError("Pick at least one permission the agent's role allows.", "scopes");
+  const secret = newToken();
+  const days = [30, 90, 365].includes(input.days) ? input.days : 90;
+  await db.insert(personalAccessTokens).values({ workspaceId: actor.workspaceId, memberId: agentMemberId, name: input.name.trim().slice(0, 60) || "MCP key", tokenHash: hashToken(secret), prefix: `${API_KEY_PREFIX}${secret.slice(0, 4)}`, scopes, expiresAt: new Date(Date.now() + days * 86_400_000), createdBy: actor.userId });
+  await audit(db, { workspaceId: actor.workspaceId, actorId: actor.userId, action: "agent.api_key_created", targetType: "agent", targetId: agentMemberId, metadata: { scopes } });
+  return `${API_KEY_PREFIX}${secret}`;
+}
+
 export async function listApiKeys(actor: Actor) {
   const rows = await getDb()
     .select({ id: personalAccessTokens.id, name: personalAccessTokens.name, prefix: personalAccessTokens.prefix, scopes: personalAccessTokens.scopes, expiresAt: personalAccessTokens.expiresAt, lastUsedAt: personalAccessTokens.lastUsedAt, createdAt: personalAccessTokens.createdAt })
@@ -58,7 +77,7 @@ export async function revokeApiKey(actor: Actor, id: string): Promise<void> {
 export type ApiAuth = { actor: Actor; tokenId: string; scopes: TokenScopeValue[]; isAgent: boolean };
 
 /** Resolves a Bearer API key. Agents' tokens can't be API keys; disabled people and members fail. */
-export async function authApi(header: string | null, needed: ApiScope): Promise<{ ok: true; auth: ApiAuth } | { ok: false; status: 401 | 403; error: string }> {
+export async function authApi(header: string | null, needed: ApiScope | null): Promise<{ ok: true; auth: ApiAuth } | { ok: false; status: 401 | 403; error: string }> {
   const secret = parseApiKey(header);
   if (!secret) return { ok: false, status: 401, error: "Send Authorization: Bearer tzak_… (create a key in Settings → API and webhooks)." };
   const db = getDb();
@@ -72,7 +91,7 @@ export async function authApi(header: string | null, needed: ApiScope): Promise<
     .limit(1);
   if (!row || row.revokedAt || row.expiresAt < new Date() || !row.scopes.some((s) => isApiScope(s))) return { ok: false, status: 401, error: "That API key is unknown, expired or revoked." };
   if (row.memberStatus !== "active" || row.disabledAt) return { ok: false, status: 403, error: "The person who owns this key no longer has access." };
-  if (!hasScope(row.scopes, needed)) return { ok: false, status: 403, error: `This key doesn't have the ${needed} permission.` };
+  if (needed && !hasScope(row.scopes, needed)) return { ok: false, status: 403, error: `This key doesn't have the ${needed} permission.` };
   await db.update(personalAccessTokens).set({ lastUsedAt: new Date() }).where(eq(personalAccessTokens.id, row.id));
   return { ok: true, auth: { actor: { userId: row.userId, memberId: row.memberId, workspaceId: row.workspaceId, workspaceSlug: row.slug, role: row.role }, tokenId: row.id, scopes: row.scopes, isAgent: row.memberType === "agent" } };
 }

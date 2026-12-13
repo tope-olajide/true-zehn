@@ -51,7 +51,7 @@ function canManageAgent(actor: Actor, createdByMemberId: string | null): boolean
   return createdByMemberId === actor.memberId || can(actor.role, "members.manage");
 }
 
-async function requireAgent(actor: Actor, memberId: string) {
+export async function requireAgent(actor: Actor, memberId: string) {
   const [a] = await getDb()
     .select({ memberId: agents.memberId, createdByMemberId: agents.createdByMemberId, userId: workspaceMembers.userId, status: workspaceMembers.status })
     .from(agents)

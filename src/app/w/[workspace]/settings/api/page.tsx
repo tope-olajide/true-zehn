@@ -1,4 +1,4 @@
-import { BookOpenIcon, KeyRoundIcon, PlugZapIcon, WebhookIcon } from "lucide-react";
+import { BookOpenIcon, BotIcon, KeyRoundIcon, PlugZapIcon, WebhookIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
@@ -66,6 +66,26 @@ async function Api({ params }: { params: PageProps<"/w/[workspace]/settings/api"
         </div>
       </SectionCard>
 
+      <SectionCard title="Connect an AI tool (MCP) or the CLI" icon={BotIcon} description="Give Claude, Cursor, VS Code or Kiro your team's context. Tools act as the key's owner; for an agent teammate, issue its key from Settings → Agents so it never gets your access.">
+        <div className="flex flex-col gap-3 text-sm">
+          <p>
+            MCP URL: <code className="break-all">{origin}/api/mcp</code>. Tools: <code>agent_briefing</code>, <code>drift_check</code>, <code>list_activity</code>, <code>list_goals</code>, <code>search_memory</code>, <code>log_work</code>, <code>post_goal_update</code>, <code>whoami</code>. Each needs its permission on the key (briefing: read activity; drift check and Memory: search Memory).
+          </p>
+          <p className="font-medium">Claude Code</p>
+          <pre className="overflow-x-auto rounded-md border bg-muted/40 p-2 text-xs">{`claude mcp add --transport http truezehn ${origin}/api/mcp --header "Authorization: Bearer tzak_…"`}</pre>
+          <p className="font-medium">Cursor (~/.cursor/mcp.json), VS Code (.vscode/mcp.json, key &quot;servers&quot;) and Kiro (.kiro/settings/mcp.json)</p>
+          <pre className="overflow-x-auto rounded-md border bg-muted/40 p-2 text-xs">{JSON.stringify({ mcpServers: { truezehn: { url: `${origin}/api/mcp`, headers: { Authorization: "Bearer tzak_…" } } } }, null, 2)}</pre>
+          <p className="font-medium">Claude Desktop and other stdio-only clients</p>
+          <pre className="overflow-x-auto rounded-md border bg-muted/40 p-2 text-xs">{`npx mcp-remote ${origin}/api/mcp --header "Authorization: Bearer tzak_…"`}</pre>
+          <p className="font-medium">CLI (Node 20+, one file, no install)</p>
+          <pre className="overflow-x-auto rounded-md border bg-muted/40 p-2 text-xs">{`curl -fsSLO ${origin}/cli/truezehn.mjs
+node truezehn.mjs login ${origin} tzak_…
+node truezehn.mjs brief billing
+node truezehn.mjs drift "Add Elasticsearch to invoice search"   # exits 2 on a conflict
+node truezehn.mjs log shipped "Released web 1.8" --id rel-1.8`}</pre>
+          <p className="text-muted-foreground">Good agent habit: start with agent_briefing, run drift_check on the plan before changing anything, and log_work when done.</p>
+        </div>
+      </SectionCard>
       {isAdmin ? (
         <SectionCard title="Webhooks" icon={WebhookIcon} description="TrueZehn posts signed JSON to your URL when things happen. Only records everyone in the workspace can see are sent. Failed deliveries retry at 1, 5 and 30 minutes; 10 failures in a row turn the webhook off.">
           <div className="flex flex-col gap-4">

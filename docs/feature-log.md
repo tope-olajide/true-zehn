@@ -591,3 +591,22 @@ says where the feature lives, who can use it, and how.
   title, kind with value translations like `deploy=shipped`, link, time, person's email, details),
   **Try mapping** on a sample, then post events. The person with that verified email gets the
   credit (otherwise the source's own agent member); the same id is added once.
+
+## MCP server, CLI and agent keys (Task 33)
+- **MCP server** at `/api/mcp` (Streamable HTTP, works with Claude Code, Cursor, VS Code, Kiro, and
+  Claude Desktop through `mcp-remote`). Authenticate with a `tzak_` API key; each tool needs its
+  permission and runs as the key's owner. Tools:
+  - **agent_briefing**: a context pack for an agent starting work: decisions to respect,
+    processes, goals in flight, open blockers and recent shipped work, each with a link; optional
+    topic.
+  - **drift_check**: checks a plan against recorded decisions and processes. Flags conflicts (a
+    decision says not to do this: "Avoid Elasticsearch…"), approaches a newer record replaced, and
+    related records to follow, each with the matched words and a link. Deterministic, no AI.
+  - **list_activity**, **list_goals**, **search_memory**, **whoami** (read), **log_work** and
+    **post_goal_update** (write). No delete tools.
+- **Setup guide** in Settings → API and webhooks: copy-paste config for each AI tool.
+- **CLI**: one file, no install, Node 20+: `curl -fsSLO <site>/cli/truezehn.mjs`. Commands: login,
+  whoami, log (with `--id` for safe retries), activity, goals, update, memory, brief, drift (exits 2
+  on a conflict, so CI can stop a risky change), mcp-config.
+- **Agent teammates, part 2**: Settings → Agents → **Issue MCP key** gives an agent its own API/MCP
+  key. It acts as the agent (its role and teams), never as the person who made it.

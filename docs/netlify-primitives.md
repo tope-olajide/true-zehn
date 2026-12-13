@@ -164,5 +164,6 @@ migrations folder; (3) Activity feed with filters; (4) Settings → Audit log.
 - **Scheduled Functions**: `netlify/functions/maintenance-daily.mts` (`@daily`), the only timer:
   reconciles missed slots, creates missing routines, trims old notifications and run history,
   sends the daily digests, and retries any channel message whose retry event was lost.
+- **MCP server on Netlify**: `/api/mcp` runs the official MCP SDK's web-standard Streamable HTTP transport statelessly in the Next.js server function (a fresh server per request, JSON responses, no SSE), with per-user scoped API keys checked in Netlify Database.
 - **Code-based rate limits** (`netlify.toml`): 20/min on `/api/auth/*`, 120/min on `/api/*`.
 - **Deploy previews** for every push to `dev`, each with its own database branch.
