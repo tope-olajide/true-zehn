@@ -2,6 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("landing page (Task 3)", () => {
+  test.setTimeout(90_000);
+  // Deploy previews inject Netlify's review drawer (and its analytics); production doesn't. Block it.
+  test.beforeEach(async ({ page }) => {
+    await page.route(/\/\.netlify\/scripts\/cdp|app\.netlify\.com\/cdp|cdn\.segment\.com|sessions\.bugsnag\.com/, (r) => r.abort());
+  });
   test("renders the hero, sample brief, and every section", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your team's work has a story");
