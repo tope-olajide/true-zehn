@@ -135,15 +135,17 @@ const MAP_FIELDS = [
 
 export function SourceForm({ slug, teams }: { slug: string; teams: { id: string; name: string }[] }) {
   const { state, action } = useApi();
+  // Echoed back by the action: React resets the form after each submit, so "Try mapping" keeps what was typed.
+  const v = state.values ?? {};
   return (
     <form action={action} noValidate className="flex flex-col gap-3">
       <WorkspaceField slug={slug} />
       <FormError error={state.fieldErrors ? undefined : state.error} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField name="name" label="Source name" placeholder="Deploy bot" maxLength={60} error={state.fieldErrors?.name} />
+        <TextField name="name" label="Source name" placeholder="Deploy bot" maxLength={60} defaultValue={v.name} error={state.fieldErrors?.name} />
         <label className="flex flex-col gap-1 text-sm font-medium">
           Team (optional)
-          <NativeSelect name="teamId" defaultValue="">
+          <NativeSelect name="teamId" defaultValue={v.teamId ?? ""}>
             <NativeSelectOption value="">Everyone in the workspace</NativeSelectOption>
             {teams.map((t) => (
               <NativeSelectOption key={t.id} value={t.id}>
@@ -153,11 +155,11 @@ export function SourceForm({ slug, teams }: { slug: string; teams: { id: string;
           </NativeSelect>
         </label>
         {MAP_FIELDS.map((f) => (
-          <TextField key={f.name} name={f.name} label={f.label} placeholder={f.placeholder} error={f.name === "externalId" ? state.fieldErrors?.mapping : undefined} />
+          <TextField key={f.name} name={f.name} label={f.label} placeholder={f.placeholder} defaultValue={v[f.name]} error={f.name === "externalId" ? state.fieldErrors?.mapping : undefined} />
         ))}
         <label className="flex flex-col gap-1 text-sm font-medium">
           Default kind
-          <NativeSelect name="defaultKind" defaultValue="progress">
+          <NativeSelect name="defaultKind" defaultValue={v.defaultKind || "progress"}>
             {["shipped", "progress", "decision", "blocker", "plan", "action"].map((k) => (
               <NativeSelectOption key={k} value={k}>
                 {k}
@@ -169,11 +171,11 @@ export function SourceForm({ slug, teams }: { slug: string; teams: { id: string;
       <label htmlFor="src-kindmap" className="text-sm font-medium">
         Kind values (optional, one per line: <code>deploy=shipped</code>)
       </label>
-      <Textarea id="src-kindmap" name="kindMap" rows={2} placeholder={"deploy=shipped\nincident=blocker"} />
+      <Textarea id="src-kindmap" name="kindMap" rows={2} defaultValue={v.kindMap} placeholder={"deploy=shipped\nincident=blocker"} />
       <label htmlFor="src-sample" className="text-sm font-medium">
         Sample event (to try the mapping)
       </label>
-      <Textarea id="src-sample" name="sample" rows={4} className="font-mono text-xs" placeholder='{"id": "d-42", "summary": "Deployed web 1.8", "type": "deploy", "author": {"email": "ada@example.com"}}' />
+      <Textarea id="src-sample" name="sample" rows={4} defaultValue={v.sample} className="font-mono text-xs" placeholder='{"id": "d-42", "summary": "Deployed web 1.8", "type": "deploy", "author": {"email": "ada@example.com"}}' />
       {state.preview ? (
         <pre className="overflow-x-auto rounded-md border bg-muted/40 p-2 text-xs" aria-label="Mapped result">
           {state.preview}

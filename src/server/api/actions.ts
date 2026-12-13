@@ -6,7 +6,9 @@ import { applyMapping } from "./rules";
 import { createApiKey, createSource, createWebhook, deleteSource, revokeApiKey, webhookOp } from "./service";
 import type { SourceMapping } from "@/server/db/schema";
 
-export type ApiState = ActionResult & { message?: string; secret?: string; preview?: string };
+export type ApiState = ActionResult & { message?: string; secret?: string; preview?: string; values?: Record<string, string> };
+const SOURCE_FIELDS = ["name", "teamId", "externalId", "title", "kind", "url", "occurredAt", "userEmail", "body", "defaultKind", "kindMap", "sample"];
+const sourceValues = (fd: FormData) => Object.fromEntries(SOURCE_FIELDS.map((k) => [k, String(fd.get(k) ?? "")]));
 const UUID = /^[0-9a-f-]{36}$/;
 
 function mappingFrom(fd: FormData): Partial<SourceMapping> {
@@ -47,10 +49,10 @@ export async function apiAction(_prev: ApiState, fd: FormData): Promise<ApiState
       try {
         sample = JSON.parse(str(fd, "sample"));
       } catch {
-        return { error: "The sample isn't valid JSON." };
+        return { error: "The sample isn't valid JSON.", values: sourceValues(fd) };
       }
       const r = applyMapping({ ...mappingFrom(fd), externalId: str(fd, "externalId") || "id", title: str(fd, "title") || "title" } as SourceMapping, sample);
-      return r.ok ? { ok: true, preview: JSON.stringify({ ...r.value, occurredAt: r.value.occurredAt.toISOString() }, null, 2) } : { error: r.reason };
+      return r.ok ? { ok: true, values: sourceValues(fd), preview: JSON.stringify({ ...r.value, occurredAt: r.value.occurredAt.toISOString() }, null, 2) } : { error: r.reason, values: sourceValues(fd) };
     } else if (op === "source.create") {
       const { slug } = await createSource(actor, { name: str(fd, "name"), mapping: mappingFrom(fd), teamId: optional(fd, "teamId") });
       out = { ok: true, message: `Source "${slug}" created. Send events to /api/v1/sources/${slug}/events.` };
@@ -61,6 +63,6 @@ export async function apiAction(_prev: ApiState, fd: FormData): Promise<ApiState
     refreshWorkspace(actor.workspaceSlug);
     return out;
   } catch (e) {
-    return toActionError(e);
+    return toActionError(e, str(fd, "op").startsWith("source.") ? sourceValues(fd) : undefined);
   }
 }
