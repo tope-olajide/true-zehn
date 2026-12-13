@@ -44,7 +44,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 18 | Goal Journals AI | Done |
 | 6 Library and Memory | 19 | Learning Library | Done |
 | | 20 | Capture from anywhere | Done (extension ships as a download; store listings need the owner's Firefox/Edge developer accounts) |
-| | 21 | Memory | Planned |
+| | 21 | Memory | Done (template records dropped with Task 6) |
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Planned |
 | | 23 | Standing Questions | Planned |
 | | 24 | Team knowledge | Planned |
@@ -307,11 +307,11 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-045 | 17 | Done |
 | FR-046 | 18 | Done |
 | FR-047 | 18 | Done (suggestions always need confirmation) |
-| FR-048 | 21 | Planned |
+| FR-048 | 21 | Done |
 | FR-049 | 22 | Planned |
 | FR-050 | 22 | Planned |
 | FR-051 | 22 | Planned |
-| FR-052 | 21, 22 | Planned |
+| FR-052 | 21, 22 | In progress (Memory search done; cross-module search in 22) |
 | FR-053 | 24 | Planned |
 | FR-054 | 22 | Planned |
 | FR-055 | 32, 33 | Planned |

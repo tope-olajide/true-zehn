@@ -345,3 +345,25 @@ says where the feature lives, who can use it, and how.
 - **RSS and Atom**: paste a feed URL to import its newest 20 posts now. No background polling.
 - **API**: `POST /api/v1/library` with `Authorization: Bearer tzct_…` and JSON
   `{ url, title?, notes?, topics?, visibility?: "private" | "workspace" }`.
+## Memory (Task 21)
+- **Where**: Memory in the sidebar (`/w/<ws>/memory`), **Save as memory** on every Activity record,
+  Library item and goal (goal: "Record a decision" in the Decision log tab).
+- **Nothing is automatic**: a record becomes memory only when someone saves it. Logging a
+  Decision as work does not create one.
+- **Kinds and templates**: Decision (context, decision, alternatives, rationale, consequences,
+  decided on, review on, owner), Lesson (situation, what happened, what we learned, what changes),
+  Process (when to use it, steps), Context (details). Each has a title, team, who can see it (team,
+  everyone, only me), project and topics.
+- **Evidence**: tick recent work, goals and Library items when saving, or **Add evidence** later.
+  Readers only see evidence they're allowed to see; "N more records aren't visible to you" says
+  when some is hidden.
+- **Search**: full-text search across titles and every template field (stemmed: "columns" finds
+  "column"), with highlighted matches; filter by kind, project, topic and status (Current,
+  Replaced, Archived, All); group by project, topic or month.
+- **Replace with a new version** (supersedes): the old record stays, marked "Replaced", with a link
+  forward; the new one shows the history, oldest first. It must be shared at least as widely as
+  the old one. **Edit** fixes wording; **Archive**/**Restore**.
+- **Relationships**: the supersedes history and other memories that share evidence.
+- **Goal Decision log**: recorded decisions citing the goal, plus Decision work linked to it.
+- **Notifications**: team decisions and lessons notify the team (Team work).
+- **Activity feed**: titles now open the record's page.

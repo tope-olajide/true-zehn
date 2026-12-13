@@ -23,3 +23,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-13 | Task 18 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | about 3 AI calls in E2E (draft, suggestions, story) | | AI features fall back to rules when AI is unavailable, so E2E passes either way. |
 | 2026-12-13 | Task 19 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | about 1 AI call in E2E (summary) | | Library E2E plus Brief E2E 66 s, first try. |
 | 2026-12-13 | Task 20 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | Capture E2E (save page, import, token auth, revoke) plus Library E2E 46 s. |
+| 2026-12-13 | Task 21 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | Memory E2E plus Activity E2E 1.7 min; first run found activity titles weren't links (fixed). |
