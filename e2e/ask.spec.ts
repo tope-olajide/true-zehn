@@ -8,7 +8,7 @@ test.skip(!APP, "E2E_APP_URL not set (needs a running app with a database)");
 test.use({ baseURL: APP });
 test.setTimeout(300_000);
 
-test("@FR-049 @FR-050 @FR-051 @FR-052 search and Ask Zehn with sources", async ({ page, request }) => {
+test("@FR-049 @FR-050 @FR-051 @FR-052 @FR-054 search and Ask Zehn with sources", async ({ page, request }) => {
   const s = Date.now().toString(36);
   const vis = <T extends { filter: (o: { visible: boolean }) => T }>(l: T) => l.filter({ visible: true });
   expect((await request.post("/api/ask", { data: { workspace: "x", question: "hello there" } })).status()).toBe(401);
@@ -46,6 +46,15 @@ test("@FR-049 @FR-050 @FR-051 @FR-052 search and Ask Zehn with sources", async (
   await expect(page).toHaveURL(/\/ask\/[0-9a-f-]{36}$/, { timeout: 30_000 });
   await vis(page.getByRole("button", { name: "Save answer" })).first().click();
   await expect(page.getByText("Saved to your answers")).toBeVisible({ timeout: 30_000 });
+  const conversation = page.url();
+  // Save as memory (only offered for verified AI answers): the answer arrives in the Memory form to review.
+  const toMemory = vis(page.getByRole("link", { name: "Save as memory" })).first();
+  if (await toMemory.count()) {
+    await toMemory.click();
+    await expect(vis(page.getByLabel("Title"))).toHaveValue(/Why did we choose Postgres/, { timeout: 30_000 });
+    await expect(vis(page.getByLabel(/^Details/))).not.toHaveValue("");
+    await page.goto(conversation);
+  }
 
   // Nothing matches → an honest "not enough evidence" answer, no invented content.
   await vis(page.getByLabel("Ask Zehn")).fill("What is our quarterly marketing budget for zeppelins?");
