@@ -323,3 +323,25 @@ says where the feature lives, who can use it, and how.
 - **Reading goal** (optional, only you see it): N items per week or month, progress this period,
   and optional streaks that never reset your best and don't break while the current period runs.
 - **Notifications**: "A teammate shared to the library" for the item's team (Team work).
+## Capture from anywhere (Task 20)
+- **Where**: Library → **Capture and import** (`/w/<ws>/library/capture`).
+- **Bookmarklet**: drag "Save to TrueZehn" to the bookmarks bar; clicking it on any page opens a
+  small TrueZehn window (`/save`) with the link, title and selected text filled in. Asks you to
+  sign in first if needed; with several workspaces, asks which one.
+- **Share from Android**: install TrueZehn as an app (Chrome/Edge → Install app), then Share → TrueZehn
+  from any app. Links inside shared text are found automatically. iPhone: use the bookmarklet in Safari.
+- **Browser extension** (Chrome, Edge, Firefox): **Download the extension (.zip)**, load it
+  (Chrome/Edge: Developer mode → Load unpacked; Firefox: about:debugging → Load Temporary Add-on),
+  click its icon, enter your TrueZehn address and a **capture token**, Connect. Then one click
+  saves the current page with your selection as a note, optional topics, private or shared with the
+  workspace. It asks for permission to reach your TrueZehn site only and reads a page only when
+  you click.
+- **Capture tokens**: create (named, shown once, valid a year, up to 5), see last used, **Revoke**.
+  They can only save to your own Library; agent tokens can't be used, and disabled accounts are refused.
+- **Import a file** (up to 2 MB, 500 links): browser bookmarks HTML export (folders become topics),
+  Pocket / Instapaper / Raindrop CSV or any CSV with a URL column (tags, notes; archived items
+  arrive Completed), OPML feed lists (pick feeds to import). Links you already saved are skipped;
+  private or local addresses are dropped. Everything arrives private in your Inbox.
+- **RSS and Atom**: paste a feed URL to import its newest 20 posts now. No background polling.
+- **API**: `POST /api/v1/library` with `Authorization: Bearer tzct_…` and JSON
+  `{ url, title?, notes?, topics?, visibility?: "private" | "workspace" }`.

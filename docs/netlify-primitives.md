@@ -134,7 +134,7 @@ migrations folder; (3) Activity feed with filters; (4) Settings → Audit log.
 ## 3. Supporting primitives
 
 - **Netlify Blobs**: avatars (`/api/avatars/<key>`, CDN-cached for a year); instance flags
-  (claimed, low-power); goal-update images (served only to members of their workspace); uploaded Library PDFs (served only to people who can see the item); GitHub webhook secret (encrypted) and webhook buffer keyed by delivery ID;
+  (claimed, low-power); goal-update images (served only to members of their workspace); uploaded Library PDFs (served only to people who can see the item); the browser extension zip is built at deploy time and served from the CDN; GitHub webhook secret (encrypted) and webhook buffer keyed by delivery ID;
   agent token index (hashes) and agent request buffer. Store names are prefixed by deploy context.
 - **Async Workloads**: `netlify/functions/github-sync.mts` (12-month GitHub backfill, buffered
   webhook flush), `netlify/functions/agent-flush.mts` (buffered agent posts), and

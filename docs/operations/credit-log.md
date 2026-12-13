@@ -22,3 +22,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-13 | Task 17 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Goals E2E 35 s (one rerun after scoping selectors to visible elements: Next keeps previous routes mounted hidden). Brief and Activity E2E re-run green. |
 | 2026-12-13 | Task 18 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | about 3 AI calls in E2E (draft, suggestions, story) | | AI features fall back to rules when AI is unavailable, so E2E passes either way. |
 | 2026-12-13 | Task 19 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | about 1 AI call in E2E (summary) | | Library E2E plus Brief E2E 66 s, first try. |
+| 2026-12-13 | Task 20 (deploy previews only) | not re-read | 0 production; 2 deploy previews | | | 0 | | Capture E2E (save page, import, token auth, revoke) plus Library E2E 46 s. |

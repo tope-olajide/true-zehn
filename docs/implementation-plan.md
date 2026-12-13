@@ -43,7 +43,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 5 Goal Journals | 17 | Goals, OKRs, updates | Done (template OKRs dropped with Task 6) |
 | | 18 | Goal Journals AI | Done |
 | 6 Library and Memory | 19 | Learning Library | Done |
-| | 20 | Capture from anywhere | Planned |
+| | 20 | Capture from anywhere | Done (extension ships as a download; store listings need the owner's Firefox/Edge developer accounts) |
 | | 21 | Memory | Planned |
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Planned |
 | | 23 | Standing Questions | Planned |
@@ -299,7 +299,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-037 | 19 | Done |
 | FR-038 | 19 | Done |
 | FR-039 | 19 | Done |
-| FR-040 | 20 | Planned |
+| FR-040 | 20 | Done |
 | FR-041 | 17 | Done |
 | FR-042 | 17 | Done |
 | FR-043 | 17, 19 | Done |
