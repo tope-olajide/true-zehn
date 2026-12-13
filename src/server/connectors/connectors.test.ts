@@ -41,7 +41,7 @@ describe("@FR-028 @FR-105 OAuth and token refresh", () => {
   });
   it("every provider has setup steps and a history import", () => {
     for (const id of PROVIDER_IDS) {
-      expect(PROVIDERS[id].setup.steps.length).toBeGreaterThan(1);
+      expect(PROVIDERS[id].setup.steps.length).toBeGreaterThan(0);
       expect(typeof PROVIDERS[id].history).toBe("function");
     }
   });

@@ -172,7 +172,7 @@ export const confluence: ProviderDef = {
   app: "atlassian",
   label: "Confluence",
   description: "New pages arrive as Progress (\"Published …\"), credited to the author. Synced daily and on Sync now. Read-only.",
-  oauth: { ...jira.oauth, scopes: ["read:confluence-content.summary", "search:confluence", "read:me", "offline_access"] },
+  oauth: { ...jira.oauth!, scopes: ["read:confluence-content.summary", "search:confluence", "read:me", "offline_access"] },
   account: (t) => siteFor(t, "search:confluence"),
   async *history(ctx: ConnCtx) {
     const siteUrl = ctx.extra.siteUrl ?? "";

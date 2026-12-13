@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PROVIDERS } from "@/server/connectors/registry";
 import type { connectorView } from "@/server/connectors/service";
 import type { ProviderId } from "@/server/connectors/types";
-import { ConnectorMapRow, ConnectorOp, ConnectorSelect } from "./connector-forms";
+import { ConnectorMapRow, ConnectorOp, ConnectorSelect, ConnectorTokenForm } from "./connector-forms";
 
 type View = Awaited<ReturnType<typeof connectorView>>;
 const NOTICE: Record<string, string> = {
@@ -17,8 +17,11 @@ const NOTICE: Record<string, string> = {
 };
 
 /** Integrations card for one generic connector: status, connect, runs, sync, team, mapping. */
-export function ConnectorCard({ slug, provider, appReady, view, isAdmin, isOwner, notice, fmt, people, teams, notionParents }: { slug: string; provider: ProviderId; appReady: boolean; view: View; isAdmin: boolean; isOwner: boolean; notice: string | null; fmt: (d: Date) => string; people: { memberId: string; name: string }[]; teams: { id: string; name: string }[]; notionParents?: { id: string; title: string }[] | null }) {
+export function ConnectorCard({ slug, provider, appReady, view, isAdmin, canWrite, isOwner, notice, fmt, people, teams, notionParents, authorizeHref }: { slug: string; provider: ProviderId; appReady: boolean; view: View; isAdmin: boolean; canWrite: boolean; isOwner: boolean; notice: string | null; fmt: (d: Date) => string; people: { memberId: string; name: string }[]; teams: { id: string; name: string }[]; notionParents?: { id: string; title: string }[] | null; authorizeHref?: string | null }) {
   const def = PROVIDERS[provider];
+  // Calendars are personal: each person connects their own. Everything else is a workspace admin's job.
+  const canManage = def.personal ? canWrite : isAdmin;
+  isAdmin = isAdmin && !def.personal;
   const status = !appReady ? "Not configured" : !view ? "Not connected" : view.conn.status === "error" ? "Needs attention" : "Connected";
   const variant = status === "Connected" ? "success" : status === "Needs attention" ? "destructive" : "muted";
   return (
@@ -26,7 +29,7 @@ export function ConnectorCard({ slug, provider, appReady, view, isAdmin, isOwner
       <SectionCard
         title={
           <span className="flex items-center gap-2">
-            {def.label} <Badge variant={variant}>{status}</Badge>
+            {def.label} {def.personal ? <Badge variant="outline">Just you</Badge> : null} <Badge variant={variant}>{status}</Badge>
           </span>
         }
         description={def.description}
@@ -42,18 +45,22 @@ export function ConnectorCard({ slug, provider, appReady, view, isAdmin, isOwner
           {!appReady ? (
             isOwner ? (
               <Button asChild size="sm" className="self-start">
-                <Link href={`/admin#${def.app}`}>Set up the {def.app === "atlassian" ? "Atlassian" : def.label} app in Admin</Link>
+                <Link href={`/admin#${def.app}`}>Set up the {def.app === "atlassian" ? "Atlassian" : def.app === "microsoft" ? "Microsoft" : def.label} app in Admin</Link>
               </Button>
             ) : (
               <p className="text-muted-foreground">Ask the instance owner to register the app in Admin → Integration apps.</p>
             )
           ) : !view ? (
-            isAdmin ? (
-              <ConnectorOp slug={slug} provider={provider} op="connect" variant="default">
-                Connect {def.label}
-              </ConnectorOp>
+            canManage ? (
+              def.token ? (
+                <ConnectorTokenForm slug={slug} provider={provider} label={def.token.fields[0]?.label ?? "Token"} help={def.token.help} authorizeHref={authorizeHref ?? null} />
+              ) : (
+                <ConnectorOp slug={slug} provider={provider} op="connect" variant="default">
+                  Connect {def.label}
+                </ConnectorOp>
+              )
             ) : (
-              <p className="text-muted-foreground">Ask a workspace admin to connect {def.label}.</p>
+              <p className="text-muted-foreground">{def.personal ? "Your role is read-only." : `Ask a workspace admin to connect ${def.label}.`}</p>
             )
           ) : (
             <>
@@ -67,7 +74,12 @@ export function ConnectorCard({ slug, provider, appReady, view, isAdmin, isOwner
                 <dd>{view.conn.accountLogin}</dd>
                 <dt className="text-muted-foreground">Last sync</dt>
                 <dd>{view.conn.lastSyncAt ? fmt(view.conn.lastSyncAt) : "Importing…"}</dd>
-                {def.webhook ? (
+                {def.personal ? (
+                  <>
+                    <dt className="text-muted-foreground">Time off</dt>
+                    <dd>Synced daily: 30 days back to 6 months ahead. Counts as your time off.</dd>
+                  </>
+                ) : def.webhook ? (
                   <>
                     <dt className="text-muted-foreground">Live updates</dt>
                     <dd>{provider === "notion" ? "Through the integration's webhook (set up by the instance owner)" : view.webhooks ? `${view.webhooks} webhook${view.webhooks === 1 ? "" : "s"} registered` : "Not registered yet (Sync now retries)"}</dd>
@@ -88,7 +100,7 @@ export function ConnectorCard({ slug, provider, appReady, view, isAdmin, isOwner
                   ))}
                 </ul>
               ) : null}
-              {isAdmin ? (
+              {canManage ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <ConnectorOp slug={slug} provider={provider} op="sync">
                     Sync now

@@ -1,0 +1,140 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f49fde95-97f3-4d7c-8a87-1e5b449784a0",
+  "prevIds": [
+    "8baa39b6-48f8-4158-ab74-f73a7f5ea098"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "leave_periods",
+        "source"
+      ],
+      "writes": [
+        "s|col|public.leave_periods.source",
+        "n|col|public.leave_periods.source",
+        "e|col|public.leave_periods.source"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "leave_periods",
+        "external_id"
+      ],
+      "writes": [
+        "s|col|public.leave_periods.external_id",
+        "n|col|public.leave_periods.external_id",
+        "e|col|public.leave_periods.external_id"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "leave_periods",
+        "leave_periods_source_uq"
+      ],
+      "writes": [
+        "s|idx|public.leave_periods_source_uq",
+        "n|idx|public.leave_periods_source_uq",
+        "e|idx|public.leave_periods_source_uq",
+        "n|rel|public.leave_periods_source_uq"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public",
+        "n|col|public.leave_periods.member_id",
+        "n|col|public.leave_periods.source",
+        "n|col|public.leave_periods.external_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'manual'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "external_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "leave_periods_source_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "source",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "external_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -5,8 +5,11 @@
  * idempotent inserts, member mapping, runs, notifications). Function-safe: no framework imports.
  */
 
-export type ProviderId = "jira" | "confluence" | "asana" | "notion";
-export type AppId = "atlassian" | "asana" | "notion";
+export type ProviderId = "jira" | "confluence" | "asana" | "notion" | "gitlab" | "bitbucket" | "azure-devops" | "trello" | "shortcut" | "monday" | "bugsnag" | "zoom" | "google-calendar" | "outlook-calendar";
+export type AppId = "atlassian" | "asana" | "notion" | "gitlab" | "bitbucket" | "microsoft" | "google" | "zoom" | "trello";
+
+/** Time off read from a calendar (Task 31); becomes leave, so check-in reminders skip those days. */
+export type LeaveItem = { externalId: string; startsOn: string; endsOn: string; note: string };
 
 export type Tokens = { accessToken: string; refreshToken: string | null; expiresAt: number | null };
 
@@ -36,20 +39,26 @@ export type WebhookCheck =
 
 export type ProviderDef = {
   id: ProviderId;
-  app: AppId;
+  app: AppId | null;
   label: string;
   /** What arrives in Activity, shown on the Integrations card. */
   description: string;
-  oauth: {
+  /** Connected by a person for themselves (calendars); otherwise by a workspace admin for everyone. */
+  personal?: boolean;
+  /** Token connectors (no OAuth app): the person pastes a token; `app` is set only if a key is also needed (Trello). */
+  token?: { fields: { name: string; label: string; secret?: boolean }[]; help: string; authorizeLink?: (appKey: string) => string };
+  oauth?: {
     authorizeUrl: string;
     tokenUrl: string;
     scopes: string[];
     scopeSeparator?: string;
     extraAuthorize?: Record<string, string>;
     /** "body-json" (Atlassian), "body-form" (Asana), "basic-json" (Notion). */
-    tokenStyle: "body-json" | "body-form" | "basic-json";
+    tokenStyle: "body-json" | "body-form" | "basic-json" | "basic-form";
   };
-  account(tokens: Tokens, tokenResponse: Record<string, unknown>): Promise<Account>;
+  account(tokens: Tokens, tokenResponse: Record<string, unknown>, extra?: Record<string, string>): Promise<Account>;
+  /** Calendars: time off in a window around today. */
+  leave?(ctx: ConnCtx): Promise<LeaveItem[]>;
   /** Pages through history since ctx.since; yields normalized items. */
   history(ctx: ConnCtx): AsyncGenerator<ExtItem[]>;
   webhook?: {
@@ -61,5 +70,5 @@ export type ProviderDef = {
   afterConnect?(ctx: ConnCtx & { origin: string; connectionId: string; config: Record<string, unknown>; expectHandshake: (key: string) => Promise<void> }): Promise<Record<string, unknown>>;
   /** Daily upkeep (webhook refresh, incremental sync). */
   daily?: { refreshWebhooks?: boolean; incremental?: boolean };
-  setup: { consoleUrl: string; steps: string[]; needsWebhookSecret: boolean; webhookSecretLabel?: string };
+  setup: { consoleUrl: string; steps: string[]; needsWebhookSecret: boolean; webhookSecretLabel?: string; secretOptional?: boolean };
 };

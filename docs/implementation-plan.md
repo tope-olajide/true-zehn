@@ -17,7 +17,8 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
   `update` and `ask` round trips from Slack (app recreated from the new manifest, Signing Secret saved); Linear OAuth app
   registered, an organization connected, backfill imports and a completed issue arrives by webhook; Atlassian, Asana and
   Notion apps registered, each connected once (Jira webhook registered, Asana project handshakes, Notion verification
-  token pasted back), and a recap exported to Notion.
+  token pasted back), and a recap exported to Notion; Task 31 apps (GitLab, Bitbucket, Microsoft, Google, Zoom, Trello
+  key) registered and one each connected, with a Google or Outlook out-of-office event showing as time off.
 - **Time trigger:** no later than Dec 14, 2026 12:00 PT (20:00 WAT), stop and run Task 35. The final production deploy
   lands before Dec 14 11:59 pm PT. No merges to `main` from then until Dec 18. Live and free through Dec 31.
 - **Testing approach (owner decision, Dec 13, for speed):** from Task 22, each task runs type checks, lint on changed
@@ -62,7 +63,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 10 Collaboration and integrations | 28 | Collaboration | Done (E2E batched) |
 | | 29 | Slack inbound and Linear | Done (E2E batched; live round trips deferred) |
 | | 30 | Jira, Confluence, Asana, Notion | Done (E2E batched; live round trips deferred) |
-| | 31 | More connectors | Planned |
+| | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built before submission; free-plan API access not verified). |
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Planned |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Planned |
 | | 34 | Governance and enterprise administration | Planned |
@@ -372,4 +373,4 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-102 | 25 | Done |
 | FR-103 | 24 | Done |
 | FR-104 | 27 | Done |
-| FR-105 | 29, 31, 33, 34 | In progress (Slack inbound commands and Confluence done) |
+| FR-105 | 29, 31, 33, 34 | In progress (Slack inbound, Confluence, GitLab, Bitbucket, Azure DevOps, Trello, Shortcut, monday.com, Google and Outlook Calendar, Zoom, Bugsnag done; MCP guides in 33, SSO presets in 34; Zendesk and Teamwork planned) |

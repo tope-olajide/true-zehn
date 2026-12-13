@@ -548,3 +548,25 @@ says where the feature lives, who can use it, and how.
 - **Everywhere**: people with the same verified email are matched automatically; unmapped work
   shows under the tool's name. Sign-ins refresh themselves (short-lived tokens are renewed and the
   new ones stored). Read-only, except the Notion export you ask for. Disconnect keeps history.
+
+## More connectors and calendars (Task 31)
+- **Integrations** now also has GitLab, Bitbucket, Azure DevOps, Trello, Shortcut, monday.com,
+  Bugsnag and Zoom, plus Google Calendar and Outlook Calendar. Same card for each: status,
+  connect, recent syncs, Sync now, Disconnect, team, member mapping. All are read-only and sync
+  daily (and on Sync now); 12 months of history import on connect.
+  - **GitLab** merged merge requests, **Bitbucket** merged pull requests and **Azure DevOps**
+    completed pull requests arrive as Shipped, credited to the author.
+  - **Trello** cards moved to a Done, Complete, Shipped or Released list arrive as Shipped.
+  - **Shortcut** completed stories and **monday.com** items with Status "Done" arrive as Shipped.
+  - **Bugsnag** errors marked Fixed arrive as Progress ("Fixed TypeError in web").
+  - **Zoom** cloud recordings arrive as Progress with the share link, so meetings can be found.
+- **Paste a token** for Shortcut, monday.com and Bugsnag (no app setup); Trello uses a read-only
+  token from its authorize link once the owner saves the Trello API key.
+- **Calendars are personal** ("Just you"): each person connects their own Google or Outlook
+  calendar. Only time off is read: out-of-office events, and all-day events named like time off
+  (OOO, vacation, PTO, holiday, leave). It becomes time off in TrueZehn, so check-in reminders,
+  late marks and the brief skip those days. Synced daily, 30 days back to 6 months ahead;
+  disconnecting removes calendar time off (time off typed by hand stays).
+- **Admin → Integration apps** has a form for each vendor app (GitLab, Bitbucket, Microsoft for
+  Azure DevOps and Outlook, Google, Zoom, Trello key) with the exact URLs to paste.
+- **Not built**: Zendesk (no free plan) and Teamwork (planned).

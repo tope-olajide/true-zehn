@@ -16,6 +16,7 @@ export async function appCreds(app: AppId): Promise<AppCreds | null> {
 }
 
 export function authorizeUrl(def: ProviderDef, clientId: string, redirectUri: string, state: string): string {
+  if (!def.oauth) throw new Error(`${def.label} doesn't use OAuth.`);
   const q = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: "code", state, ...(def.oauth.extraAuthorize ?? {}) });
   if (def.oauth.scopes.length) q.set("scope", def.oauth.scopes.join(def.oauth.scopeSeparator ?? " "));
   return `${def.oauth.authorizeUrl}?${q}`;
@@ -23,9 +24,10 @@ export function authorizeUrl(def: ProviderDef, clientId: string, redirectUri: st
 
 /** Builds the token request in the provider's style. Exported for tests. */
 export function tokenRequest(def: ProviderDef, creds: AppCreds, body: Record<string, string>): { url: string; init: RequestInit } {
-  if (def.oauth.tokenStyle === "basic-json") {
-    return { url: def.oauth.tokenUrl, init: { method: "POST", headers: { Authorization: `Basic ${Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString("base64")}`, "Content-Type": "application/json" }, body: JSON.stringify(body) } };
-  }
+  if (!def.oauth) throw new Error(`${def.label} doesn't use OAuth.`);
+  const basic = `Basic ${Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString("base64")}`;
+  if (def.oauth.tokenStyle === "basic-json") return { url: def.oauth.tokenUrl, init: { method: "POST", headers: { Authorization: basic, "Content-Type": "application/json" }, body: JSON.stringify(body) } };
+  if (def.oauth.tokenStyle === "basic-form") return { url: def.oauth.tokenUrl, init: { method: "POST", headers: { Authorization: basic, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body).toString() } };
   const full = { ...body, client_id: creds.clientId, client_secret: creds.clientSecret };
   if (def.oauth.tokenStyle === "body-json") return { url: def.oauth.tokenUrl, init: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(full) } };
   return { url: def.oauth.tokenUrl, init: { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(full).toString() } };

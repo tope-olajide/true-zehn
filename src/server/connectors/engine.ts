@@ -4,17 +4,17 @@
  * the Async Workloads function, so it avoids framework imports (FR-026: retries insert once).
  */
 import { AsyncWorkloadsClient } from "@netlify/async-workloads";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
 import { getDb } from "../db";
-import { activities, integrationConnections, memberIdentityLinks, syncRuns, user, workspaceMembers } from "../db/schema";
+import { activities, integrationConnections, leavePeriods, memberIdentityLinks, syncRuns, user, workspaceMembers } from "../db/schema";
 import { placeholderEmail } from "../auth/rules";
 import { decrypt, encrypt } from "../github/crypto";
 import { adminRecipients, notify } from "../notifications/emit";
 import { getDeployContext } from "../platform/context";
 import { appCreds, refresh } from "./oauth";
-import { PROVIDERS } from "./registry";
+import { providerOf, PROVIDERS } from "./registry";
 import { expectHandshake, listEvents, removeEvents } from "./store";
-import type { ConnCtx, ExtItem, ProviderDef, ProviderId, Tokens } from "./types";
+import type { ConnCtx, ExtItem, LeaveItem, ProviderDef, ProviderId, Tokens } from "./types";
 
 type Connection = typeof integrationConnections.$inferSelect;
 export const HISTORY_MONTHS = 12;
@@ -48,7 +48,7 @@ export const needsRefresh = (t: Tokens, now = Date.now()) => Boolean(t.expiresAt
 export async function tokenFor(conn: Connection, def: ProviderDef): Promise<string> {
   if (!conn.secrets) throw new Error(`${def.label} isn't connected.`);
   const t = JSON.parse(decrypt(conn.secrets)) as Tokens;
-  if (!needsRefresh(t)) return t.accessToken;
+  if (!needsRefresh(t) || !def.oauth || !def.app) return t.accessToken;
   if (!t.refreshToken) throw new Error(`${def.label}'s sign-in expired. Reconnect ${def.label}.`);
   const creds = await appCreds(def.app);
   if (!creds) throw new Error(`The ${def.label} app isn't set up on this instance.`);
@@ -121,7 +121,7 @@ export async function ingest(conn: Connection, def: ProviderDef, items: ExtItem[
 
 async function loadConn(id: string): Promise<{ conn: Connection; def: ProviderDef } | null> {
   const [conn] = await getDb().select().from(integrationConnections).where(eq(integrationConnections.id, id)).limit(1);
-  const def = conn ? PROVIDERS[conn.provider as ProviderId] : undefined;
+  const def = conn ? providerOf(conn.provider) : undefined;
   return conn && def ? { conn, def } : null;
 }
 
@@ -140,6 +140,10 @@ export async function backfill(e: ConnectorEvent): Promise<{ inserted: number; s
     let total = { inserted: 0, skipped: 0 };
     for await (const batch of def.history(ctx)) {
       const r = await ingest(conn, def, batch);
+      total = { inserted: total.inserted + r.inserted, skipped: total.skipped + r.skipped };
+    }
+    if (def.leave) {
+      const r = await syncLeave(conn, def, await def.leave(ctx));
       total = { inserted: total.inserted + r.inserted, skipped: total.skipped + r.skipped };
     }
     let config = conn.config;
@@ -215,11 +219,10 @@ export async function upkeep(e: ConnectorEvent): Promise<string> {
 
 /** Connections due for daily work (called from maintenance.daily, which sends one event each). */
 export async function dailyWork(): Promise<{ provider: ProviderId; connectionId: string; incremental: boolean; upkeep: boolean }[]> {
-  const ids = Object.keys(PROVIDERS) as ProviderId[];
-  const rows = await getDb().select({ id: integrationConnections.id, provider: integrationConnections.provider }).from(integrationConnections).where(and(inArray(integrationConnections.provider, ids), isNotNull(integrationConnections.secrets)));
-  return rows.map((r) => {
-    const def = PROVIDERS[r.provider as ProviderId];
-    return { provider: def.id, connectionId: r.id, incremental: Boolean(def.daily?.incremental), upkeep: Boolean(def.daily?.refreshWebhooks) };
+  const rows = await getDb().select({ id: integrationConnections.id, provider: integrationConnections.provider }).from(integrationConnections).where(isNotNull(integrationConnections.secrets));
+  return rows.flatMap((r) => {
+    const def = providerOf(r.provider);
+    return def ? [{ provider: def.id, connectionId: r.id, incremental: Boolean(def.daily?.incremental), upkeep: Boolean(def.daily?.refreshWebhooks) }] : [];
   });
 }
 
@@ -241,4 +244,27 @@ export async function seenUsers(workspaceId: string, provider: ProviderId): Prom
     .orderBy(desc(sql`count(*)`))
     .limit(50);
   return rows.filter((r) => r.id).map((r) => ({ id: r.id, name: r.name ?? `${PROVIDERS[provider].label} user`, n: r.n }));
+}
+
+/**
+ * Calendar time off becomes leave for the person who connected the calendar (Task 31), so the
+ * check-in skip rules (on_leave) apply. Events removed or no longer time off are removed too.
+ */
+export async function syncLeave(conn: Connection, def: ProviderDef, items: LeaveItem[]): Promise<{ inserted: number; skipped: number }> {
+  const memberId = conn.provider.split(":")[1];
+  if (!def.personal || !memberId) return { inserted: 0, skipped: 0 };
+  const db = getDb();
+  let inserted = 0;
+  for (const l of items.slice(0, 500)) {
+    const rows = await db
+      .insert(leavePeriods)
+      .values({ workspaceId: conn.workspaceId, memberId, startsOn: l.startsOn, endsOn: l.endsOn, note: l.note, source: def.id, externalId: l.externalId })
+      .onConflictDoUpdate({ target: [leavePeriods.memberId, leavePeriods.source, leavePeriods.externalId], set: { startsOn: l.startsOn, endsOn: l.endsOn, note: l.note } })
+      .returning({ id: leavePeriods.id });
+    inserted += rows.length;
+  }
+  const windowStart = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+  const keep = items.map((l) => l.externalId);
+  await db.delete(leavePeriods).where(and(eq(leavePeriods.memberId, memberId), eq(leavePeriods.source, def.id), gte(leavePeriods.endsOn, windowStart), keep.length ? notInArray(leavePeriods.externalId, keep) : undefined));
+  return { inserted, skipped: 0 };
 }

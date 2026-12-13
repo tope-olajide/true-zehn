@@ -17,7 +17,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/co
   const raw = await request.text();
   if (raw.length > MAX_BODY) return new Response("Too large", { status: 413 });
   const check = await def.webhook.verify(raw, request.headers, new URL(request.url), {
-    appSecret: await appWebhookSecret(def.app),
+    appSecret: def.app ? await appWebhookSecret(def.app) : null,
     connectionSecret,
     // Asana handshakes must be expected (TrueZehn is creating that webhook); Notion's comes from the owner's setup.
     saveHandshake: (key, value) => acceptHandshake(key, value, provider !== "notion"),

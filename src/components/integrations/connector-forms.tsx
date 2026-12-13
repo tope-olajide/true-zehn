@@ -190,3 +190,31 @@ export function NotionExportButton({ slug, recapId }: { slug: string; recapId: s
     </form>
   );
 }
+
+/** Token connectors: paste a token (Trello first opens an authorize link that shows it). */
+export function ConnectorTokenForm({ slug, provider, label, help, authorizeHref }: { slug: string; provider: string; label: string; help: string; authorizeHref: string | null }) {
+  const [state, action] = useActionState<ConnectorState, FormData>(connectorAction, {});
+  useNotify(state);
+  return (
+    <form action={action} noValidate className="flex flex-col gap-2">
+      <WorkspaceField slug={slug} />
+      <input type="hidden" name="provider" value={provider} />
+      <input type="hidden" name="op" value="token" />
+      <p className="text-muted-foreground">{help}</p>
+      {authorizeHref ? (
+        <a href={authorizeHref} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 self-start text-sm underline underline-offset-4">
+          Get a token <ExternalLinkIcon className="size-3" aria-hidden />
+        </a>
+      ) : null}
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="min-w-64 flex-1">
+          <TextField name="token" label={label} type="password" autoComplete="off" error={state.fieldErrors?.token} />
+        </div>
+        <PendingButton size="sm" pendingLabel="Checking…">
+          Connect
+        </PendingButton>
+      </div>
+      <FormError error={state.fieldErrors ? undefined : state.error} />
+    </form>
+  );
+}

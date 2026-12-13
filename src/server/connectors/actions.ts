@@ -6,7 +6,7 @@ import { requireOwner } from "@/server/auth/session";
 import { toActionError, type ActionResult } from "@/server/errors";
 import { actorFromForm, optional, refreshWorkspace, str } from "@/server/workspaces/action-helpers";
 import { isApp, isProvider } from "./registry";
-import { clearNotionVerificationToken, connectorSyncNow, connectUrl, disconnectConnector, exportRecapToNotion, mapConnectorUser, removeConnectorApp, setConnectorTeam, setNotionExportParent, setupConnectorApp } from "./service";
+import { clearNotionVerificationToken, connectorSyncNow, connectUrl, connectWithToken, disconnectConnector, exportRecapToNotion, mapConnectorUser, removeConnectorApp, setConnectorTeam, setNotionExportParent, setupConnectorApp } from "./service";
 
 export type ConnectorState = ActionResult & { url?: string; message?: string; values?: Record<string, string> };
 
@@ -44,6 +44,7 @@ export async function connectorAction(_prev: ConnectorState, fd: FormData): Prom
     const op = str(fd, "op");
     let out: ConnectorState;
     if (op === "connect") return { ok: true, url: await connectUrl(actor, provider, await origin()) };
+    else if (op === "token") out = { ok: true, message: `Connected to ${await connectWithToken(actor, provider, str(fd, "token"), await origin())}. History is importing in the background.` };
     else if (op === "sync") out = { ok: true, message: await connectorSyncNow(actor, provider, await origin()) };
     else if (op === "map") {
       const id = str(fd, "extUserId");

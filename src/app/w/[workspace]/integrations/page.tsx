@@ -219,7 +219,7 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
       </SectionCard>
 
       {PROVIDER_IDS.map((pid, i) => (
-        <ConnectorCard key={pid} slug={slug} provider={pid} appReady={Boolean(connApps[PROVIDERS[pid].app])} view={connViews[i]} isAdmin={isAdmin} isOwner={user.instanceRole === "owner"} notice={typeof sp[pid] === "string" ? (sp[pid] as string) : null} fmt={fmt} people={connPeople} teams={connTeams} notionParents={pid === "notion" ? notionParentsList : undefined} />
+        <ConnectorCard key={pid} slug={slug} provider={pid} appReady={PROVIDERS[pid].app ? Boolean(connApps[PROVIDERS[pid].app!]) : true} view={connViews[i]} isAdmin={isAdmin} canWrite={can(actor.role, "content.write")} authorizeHref={pid === "trello" && connApps.trello ? PROVIDERS.trello.token?.authorizeLink?.(connApps.trello.clientId) : null} isOwner={user.instanceRole === "owner"} notice={typeof sp[pid] === "string" ? (sp[pid] as string) : null} fmt={fmt} people={connPeople} teams={connTeams} notionParents={pid === "notion" ? notionParentsList : undefined} />
       ))}
 
       {slackNotice ? (

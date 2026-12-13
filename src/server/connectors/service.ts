@@ -3,7 +3,7 @@ import { and, desc, eq, like } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { assertCan, ForbiddenError } from "@/server/authz/policy";
 import { getDb } from "@/server/db";
-import { integrationApps, integrationConnections, memberIdentityLinks, syncRuns, teams, workspaceMembers } from "@/server/db/schema";
+import { integrationApps, integrationConnections, leavePeriods, memberIdentityLinks, syncRuns, teams, workspaceMembers } from "@/server/db/schema";
 import { ServiceError } from "@/server/errors";
 import { encrypt, signState, verifyState } from "@/server/github/crypto";
 import { recapSnapshot } from "@/server/recaps/service";
@@ -11,9 +11,14 @@ import { getMemberWorkspace, toActor, type Actor } from "@/server/workspaces/ser
 import { ensureBot, reattribute, seenUsers, sendConnectorEvent, tokenFor } from "./engine";
 import { createNotionPage, NOTION_TOKEN_KEY, notionParents, recapBlocks } from "./notion";
 import { appCreds, authorizeUrl, exchangeCode } from "./oauth";
-import { APPS, PROVIDERS } from "./registry";
+import { APPS, connectionKey, PROVIDERS } from "./registry";
 import { connectionSecret, saveAppWebhookSecret, saveConnectionSecret } from "./store";
-import type { AppId, ProviderId } from "./types";
+import type { AppId, ProviderDef, ProviderId } from "./types";
+
+/** Calendars are personal (any member with write access, for themselves); the rest need a workspace admin. */
+function canManage(actor: Actor, def: ProviderDef) {
+  assertCan(actor.role, def.personal ? "content.write" : "workspace.update");
+}
 
 /**
  * Generic connectors (Task 30): the instance owner registers one OAuth app per vendor; workspace
@@ -39,7 +44,8 @@ export async function setupConnectorApp(ownerId: string, app: AppId, input: { cl
   const clientId = input.clientId.trim();
   const clientSecret = input.clientSecret.trim();
   if (!/^[A-Za-z0-9_.:-]{8,200}$/.test(clientId)) throw new ServiceError("Paste the Client ID from the provider's developer console.", "clientId");
-  if (!/^[A-Za-z0-9_.:~+/=-]{8,300}$/.test(clientSecret)) throw new ServiceError("Paste the Client Secret from the same page.", "clientSecret");
+  const secretOptional = APPS[app].providers.every((pid) => PROVIDERS[pid].setup.secretOptional);
+  if (!(secretOptional && !clientSecret) && !/^[A-Za-z0-9_.:~+/=-]{8,300}$/.test(clientSecret)) throw new ServiceError("Paste the Client Secret from the same page.", "clientSecret");
   const values = { provider: `connector:${app}`, appId: clientId, slug: app, name: `TrueZehn for ${APPS[app].label}`, htmlUrl: PROVIDERS[APPS[app].providers[0]].setup.consoleUrl, secrets: encrypt(JSON.stringify({ clientSecret, webhookSecret: input.webhookSecret?.trim() || null })), createdBy: ownerId, createdAt: new Date() };
   const db = getDb();
   await db.insert(integrationApps).values(values).onConflictDoUpdate({ target: integrationApps.provider, set: values });
@@ -61,8 +67,9 @@ export const notionVerificationToken = () => connectionSecret(NOTION_TOKEN_KEY);
 export const clearNotionVerificationToken = () => saveConnectionSecret(NOTION_TOKEN_KEY, null);
 
 export async function connectUrl(actor: Actor, provider: ProviderId, origin: string): Promise<string> {
-  assertCan(actor.role, "workspace.update");
   const def = PROVIDERS[provider];
+  canManage(actor, def);
+  if (!def.oauth || !def.app) throw new ServiceError(`${def.label} connects with a token. Paste it on the card.`);
   const creds = await appCreds(def.app);
   if (!creds) throw new ServiceError(`The instance owner hasn't set up the ${APPS[def.app].label} app yet.`);
   const state = signState({ purpose: `connect:${provider}`, ws: actor.workspaceSlug, user: actor.userId }, stateSecret(), 1800);
@@ -76,32 +83,13 @@ export async function completeConnect(input: { provider: ProviderId; state: stri
   const ws = await getMemberWorkspace(s.ws, input.userId);
   if (!ws) return { slug: s.ws, result: "expired" };
   const actor = toActor(ws, input.userId);
-  assertCan(actor.role, "workspace.update");
   const def = PROVIDERS[input.provider];
-  const creds = await appCreds(def.app);
+  canManage(actor, def);
+  const creds = def.app ? await appCreds(def.app) : null;
   if (!creds) return { slug: s.ws, result: "failed" };
   try {
     const { tokens, raw } = await exchangeCode(def, creds, input.code, connectorRedirect(input.origin, input.provider));
-    const account = await def.account(tokens, raw);
-    const db = getDb();
-    const bot = await ensureBot(actor.workspaceId, def.label);
-    const [prev] = await db.select({ config: integrationConnections.config }).from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, def.id))).limit(1);
-    const values = {
-      workspaceId: actor.workspaceId,
-      provider: def.id,
-      installationId: account.accountId,
-      accountLogin: account.accountName,
-      botMemberId: bot,
-      secrets: encrypt(JSON.stringify(tokens)),
-      config: { ...(prev?.config ?? {}), connector: { ...(prev?.config.connector ?? {}), extra: account.extra ?? {} } },
-      status: "active" as const,
-      lastError: null,
-      connectedBy: actor.userId,
-    };
-    const [conn] = await db.insert(integrationConnections).values(values).onConflictDoUpdate({ target: [integrationConnections.workspaceId, integrationConnections.provider], set: values }).returning({ id: integrationConnections.id });
-    if (account.viewerId) await db.insert(memberIdentityLinks).values({ workspaceId: actor.workspaceId, provider: def.id, externalLogin: account.viewerId, memberId: actor.memberId }).onConflictDoNothing();
-    await audit(db, { workspaceId: actor.workspaceId, actorId: actor.userId, action: `integration.${def.id}.connected`, targetType: "integration", targetId: conn.id, metadata: { account: account.accountName } });
-    await sendConnectorEvent("truezehn.connector.backfill", { provider: def.id, connectionId: conn.id, kind: "backfill", origin: input.origin });
+    await saveConnection(actor, def, tokens, await def.account(tokens, raw), input.origin, {});
     return { slug: s.ws, result: "connected" };
   } catch (e) {
     console.error(`${input.provider} connect failed`, e instanceof Error ? e.message : e);
@@ -109,9 +97,58 @@ export async function completeConnect(input: { provider: ProviderId; state: stri
   }
 }
 
+/** Token connectors (Shortcut, monday.com, Bugsnag, Trello): the token is checked by reading the account. */
+export async function connectWithToken(actor: Actor, provider: ProviderId, token: string, origin: string): Promise<string> {
+  const def = PROVIDERS[provider];
+  canManage(actor, def);
+  if (!def.token) throw new ServiceError(`${def.label} connects with its own sign-in.`);
+  const t = token.trim();
+  if (!/^[A-Za-z0-9_.:=+/-]{16,500}$/.test(t)) throw new ServiceError("Paste the whole token.", "token");
+  const extra: Record<string, string> = {};
+  if (def.app) {
+    const creds = await appCreds(def.app);
+    if (!creds) throw new ServiceError(`The instance owner hasn't set up the ${APPS[def.app].label} key yet.`);
+    extra.key = creds.clientId;
+  }
+  const tokens = { accessToken: t, refreshToken: null, expiresAt: null };
+  let account;
+  try {
+    account = await def.account(tokens, {}, extra);
+  } catch {
+    throw new ServiceError(`${def.label} didn't accept that token. Check it and try again.`, "token");
+  }
+  await saveConnection(actor, def, tokens, account, origin, extra);
+  return account.accountName;
+}
+
+async function saveConnection(actor: Actor, def: ProviderDef, tokens: { accessToken: string; refreshToken: string | null; expiresAt: number | null }, account: { accountId: string; accountName: string; viewerId: string | null; extra?: Record<string, string> }, origin: string, extraIn: Record<string, string>) {
+  {
+    const db = getDb();
+    const key = connectionKey(def, actor.memberId);
+    const bot = def.personal ? null : await ensureBot(actor.workspaceId, def.label);
+    const [prev] = await db.select({ config: integrationConnections.config }).from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, key))).limit(1);
+    const values = {
+      workspaceId: actor.workspaceId,
+      provider: key,
+      installationId: account.accountId,
+      accountLogin: account.accountName,
+      botMemberId: bot,
+      secrets: encrypt(JSON.stringify(tokens)),
+      config: { ...(prev?.config ?? {}), connector: { ...(prev?.config.connector ?? {}), extra: { ...(account.extra ?? {}), ...extraIn } } },
+      status: "active" as const,
+      lastError: null,
+      connectedBy: actor.userId,
+    };
+    const [conn] = await db.insert(integrationConnections).values(values).onConflictDoUpdate({ target: [integrationConnections.workspaceId, integrationConnections.provider], set: values }).returning({ id: integrationConnections.id });
+    if (account.viewerId && !def.personal) await db.insert(memberIdentityLinks).values({ workspaceId: actor.workspaceId, provider: def.id, externalLogin: account.viewerId, memberId: actor.memberId }).onConflictDoNothing();
+    await audit(db, { workspaceId: actor.workspaceId, actorId: actor.userId, action: `integration.${def.id}.connected`, targetType: "integration", targetId: conn.id, metadata: { account: account.accountName } });
+    await sendConnectorEvent("truezehn.connector.backfill", { provider: def.id, connectionId: conn.id, kind: "backfill", origin });
+  }
+}
+
 export async function connectorView(actor: Actor, provider: ProviderId) {
   const db = getDb();
-  const [conn] = await db.select().from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, provider))).limit(1);
+  const [conn] = await db.select().from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, connectionKey(PROVIDERS[provider], actor.memberId)))).limit(1);
   if (!conn) return null;
   const [runs, links, people] = await Promise.all([
     db.select().from(syncRuns).where(eq(syncRuns.connectionId, conn.id)).orderBy(desc(syncRuns.startedAt)).limit(5),
@@ -124,13 +161,13 @@ export async function connectorView(actor: Actor, provider: ProviderId) {
 }
 
 async function connRow(actor: Actor, provider: ProviderId) {
-  const [c] = await getDb().select().from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, provider))).limit(1);
+  const [c] = await getDb().select().from(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, connectionKey(PROVIDERS[provider], actor.memberId)))).limit(1);
   if (!c) throw new ServiceError(`${PROVIDERS[provider].label} isn't connected.`);
   return c;
 }
 
 export async function connectorSyncNow(actor: Actor, provider: ProviderId, origin: string): Promise<string> {
-  assertCan(actor.role, "workspace.update");
+  canManage(actor, PROVIDERS[provider]);
   const v = await connectorView(actor, provider);
   if (!v) throw new ServiceError(`${PROVIDERS[provider].label} isn't connected.`);
   const last = v.runs.find((r) => r.kind !== "webhooks");
@@ -157,6 +194,7 @@ export async function mapConnectorUser(actor: Actor, provider: ProviderId, extUs
 
 export async function setConnectorTeam(actor: Actor, provider: ProviderId, teamId: string | null): Promise<void> {
   assertCan(actor.role, "workspace.update");
+  if (PROVIDERS[provider].personal) throw new ServiceError("Calendars don't have a team.");
   if (teamId) {
     const [t] = await getDb().select({ id: teams.id }).from(teams).where(and(eq(teams.workspaceId, actor.workspaceId), eq(teams.id, teamId))).limit(1);
     if (!t) throw new ServiceError("Choose a team from this workspace.");
@@ -166,9 +204,12 @@ export async function setConnectorTeam(actor: Actor, provider: ProviderId, teamI
 
 /** Disconnect removes TrueZehn's tokens; imported history stays. Revoke the app in the vendor too. */
 export async function disconnectConnector(actor: Actor, provider: ProviderId): Promise<void> {
-  assertCan(actor.role, "workspace.update");
+  const def = PROVIDERS[provider];
+  canManage(actor, def);
   const db = getDb();
-  await db.delete(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, provider)));
+  await db.delete(integrationConnections).where(and(eq(integrationConnections.workspaceId, actor.workspaceId), eq(integrationConnections.provider, connectionKey(def, actor.memberId))));
+  // A disconnected calendar stops counting as time off; leave typed by hand stays.
+  if (def.personal) await db.delete(leavePeriods).where(and(eq(leavePeriods.memberId, actor.memberId), eq(leavePeriods.source, def.id)));
   await audit(db, { workspaceId: actor.workspaceId, actorId: actor.userId, action: `integration.${provider}.disconnected`, targetType: "integration" });
 }
 

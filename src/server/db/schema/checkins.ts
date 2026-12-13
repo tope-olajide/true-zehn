@@ -158,7 +158,10 @@ export const leavePeriods = pgTable(
     startsOn: date("starts_on").notNull(),
     endsOn: date("ends_on").notNull(),
     note: text(),
+    /** "manual", or the calendar it came from ("google-calendar", "outlook-calendar"); calendar rows sync. */
+    source: text().notNull().default("manual"),
+    externalId: text("external_id"),
     createdAt: ts("created_at").notNull().defaultNow(),
   },
-  (t) => [index("leave_periods_member_idx").on(t.memberId, t.startsOn)],
+  (t) => [index("leave_periods_member_idx").on(t.memberId, t.startsOn), uniqueIndex("leave_periods_source_uq").on(t.memberId, t.source, t.externalId)],
 );
