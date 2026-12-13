@@ -10,10 +10,10 @@ export const CHANNEL_LABELS: Record<Channel, string> = { in_app: "In TrueZehn", 
 
 export const CATEGORIES = {
   needs_you: { label: "Needs you", description: "Blockers waiting on you and action items assigned to you.", interrupt: true },
-  team_work: { label: "Team work", description: "Decisions and agent work in your teams.", interrupt: false },
-  people: { label: "People and teams", description: "You were added to a team, or your role changed.", interrupt: false },
+  team_work: { label: "Team work", description: "Decisions, agent work and goal updates in your teams.", interrupt: false },
+  people: { label: "People and teams", description: "You were added to a team or a goal, or your role changed.", interrupt: false },
   integrations: { label: "Integrations", description: "A connected tool stopped syncing (admins).", interrupt: true },
-  routine: { label: "Briefs and reminders", description: "Your Morning Brief is ready, check-in reminders, weekly planning.", interrupt: true },
+  routine: { label: "Briefs and reminders", description: "Your Morning Brief is ready, check-in and goal update reminders, weekly planning.", interrupt: true },
 } as const;
 export type Category = keyof typeof CATEGORIES;
 
@@ -36,6 +36,9 @@ export const NOTIFICATION_TYPES = [
   { id: "brief.not_viewed", category: "routine", module: "brief", label: "Your Morning Brief is waiting" },
   { id: "checkin.due", category: "routine", module: "checkins", label: "Time to check in" },
   { id: "weekly.planning", category: "routine", module: "brief", label: "Plan your week" },
+  { id: "goal.update", category: "team_work", module: "goals", label: "An update on a goal you follow" },
+  { id: "goal.added", category: "people", module: "goals", label: "You were made a goal's owner or contributor" },
+  { id: "goal.update_due", category: "routine", module: "goals", label: "A goal update is due" },
 ] as const satisfies readonly NotificationType[];
 export type NotificationTypeId = (typeof NOTIFICATION_TYPES)[number]["id"];
 

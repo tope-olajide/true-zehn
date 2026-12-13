@@ -67,5 +67,5 @@ export async function updateProjectAction(_prev: ActionResult, fd: FormData): Pr
 /** Jump menu: teams, people and projects, loaded when the menu opens. */
 export async function jumpTargetsAction(slug: string) {
   const actor = await actorFor(slug);
-  return actor ? jumpTargets(actor) : { teams: [], people: [], projects: [] };
+  return actor ? jumpTargets(actor) : { teams: [], people: [], projects: [], goals: [] };
 }

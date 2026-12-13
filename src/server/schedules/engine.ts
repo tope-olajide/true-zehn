@@ -23,6 +23,7 @@ import { generateBrief, getSavedBrief } from "@/server/brief/service";
 import { dayState } from "@/server/checkins/rules";
 import { notify } from "@/server/notifications/emit";
 import { retryStragglers, sendDigests } from "@/server/channels/deliver";
+import { goalUpdateReminders } from "@/server/goals/service";
 import { getDeployContext } from "@/server/platform/context";
 import { toActor, type Actor } from "@/server/workspaces/service";
 import { hopTarget, isStale, nextRun, runDate, snapToSlot } from "./rules";
@@ -251,6 +252,8 @@ export async function maintenance(): Promise<Record<string, number>> {
   for (const s of missed) await queue(s);
   const oldNotes = await db.delete(notifications).where(and(isNotNull(notifications.readAt), lt(notifications.createdAt, new Date(Date.now() - 90 * 86_400_000)))).returning({ id: notifications.id });
   const oldRuns = await db.delete(scheduleRuns).where(and(lt(scheduleRuns.createdAt, new Date(Date.now() - 30 * 86_400_000)), notInArray(scheduleRuns.status, ["running"]))).returning({ id: scheduleRuns.id });
+  // Goal reminders go first so today's digests include them.
+  const goalReminders = await goalUpdateReminders();
   const [digests, retried] = [await sendDigests(), await retryStragglers()];
-  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, digests, retried };
+  return { created: people.length, requeued: missed.length, trimmedNotifications: oldNotes.length, trimmedRuns: oldRuns.length, goalReminders, digests, retried };
 }

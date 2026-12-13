@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { OnboardingProfileForm } from "@/components/people/profile-form";
 import { RoutineForm } from "@/components/settings/routine-form";
 import { routineValues } from "@/server/schedules/view";
+import { GoalForm } from "@/components/goals/goal-forms";
+import { goalFormOptions } from "@/server/goals/view";
+import { actorToday } from "@/server/checkins/service";
 import { RoleStepForm, TeamStepForm } from "@/components/onboarding/onboarding-forms";
 import { PendingButton, WorkspaceField } from "@/components/shared/form-bits";
 import { PageSkeleton } from "@/components/shell/shell-skeleton";
@@ -27,6 +30,7 @@ const stepCopy: Record<string, { title: string; description: string }> = {
   role: { title: "Your role", description: "One question so the defaults fit how you work." },
   profile: { title: "About you", description: "Your time zone and hours, so reminders and teammates respect your day." },
   routine: { title: "Your morning routine", description: "When your Morning Brief arrives and when TrueZehn reminds you to check in." },
+  goal: { title: "Add a goal", description: "One thing you or your team is working towards. Updates and linked work build its journal." },
   done: { title: "You're set", description: "Your workspace is ready." },
 };
 
@@ -89,6 +93,17 @@ async function Onboarding({ params, searchParams }: { params: PageProps<"/w/[wor
   } else if (current.id === "routine") {
     const { v } = await routineValues(slug);
     body = <RoutineForm slug={slug} v={v} next={skipHref} />;
+  } else if (current.id === "goal") {
+    const [{ people, teams }, { today }] = await Promise.all([goalFormOptions(actor), actorToday(actor)]);
+    body = (
+      <GoalForm
+        slug={slug}
+        people={people}
+        teams={teams}
+        onboarding={{ nextStep: next?.id ?? "done" }}
+        d={{ title: "", description: "", type: "goal", ownerMemberId: actor.memberId, teamId: teams[0]?.id ?? "", visibility: teams.length ? "team" : "workspace", progressMode: "manual", startValue: "", targetValue: "", unit: "", startDate: today, dueDate: "", cadence: "weekly" }}
+      />
+    );
   } else if (current.id === "done") {
     const briefShipped = shippedModules().some((m) => m.id === "brief");
     body = (

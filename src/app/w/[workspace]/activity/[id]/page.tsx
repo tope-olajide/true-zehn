@@ -1,4 +1,7 @@
-import { ExternalLinkIcon, LinkIcon } from "lucide-react";
+import { ExternalLinkIcon, LinkIcon, TargetIcon } from "lucide-react";
+import { GoalProgress } from "@/components/goals/goal-bits";
+import { LinkToGoal } from "@/components/goals/link-to-goal";
+import { goalsForActivity, linkableGoals } from "@/server/goals/service";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +27,8 @@ async function Record({ params }: { params: PageProps<"/w/[workspace]/activity/[
   const ev = await getEvidence(actor, id);
   if (!ev) notFound();
   const when = formatDate(ev.occurredAt, workspace.dateFormat, workspace.timezone, { withTime: true });
+  const [supports, allLinkable] = await Promise.all([goalsForActivity(actor, ev.id), linkableGoals(actor)]);
+  const linkable = allLinkable.filter((g) => !supports.some((s) => s.id === g.id));
   const sourceLabel = ev.source === "manual" ? "Logged by hand" : ev.source === "checkin" ? "From a check-in" : ev.source;
   return (
     <>
@@ -53,6 +58,25 @@ async function Record({ params }: { params: PageProps<"/w/[workspace]/activity/[
             </a>
           </Button>
         ) : null}
+      </SectionCard>
+      <SectionCard title="Goals this supports" icon={TargetIcon}>
+        <div className="flex flex-col gap-3">
+          {supports.length ? (
+            <ul className="flex flex-col gap-2">
+              {supports.map((g) => (
+                <li key={g.id} className="flex flex-col gap-1">
+                  <Link href={`/w/${slug}/goals/${g.id}`} className="text-sm font-medium underline-offset-4 hover:underline">
+                    {g.title}
+                  </Link>
+                  <GoalProgress value={g.progress} label={g.title} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Not linked to a goal.</p>
+          )}
+          {linkable.length ? <LinkToGoal slug={slug} activityId={ev.id} goals={linkable} /> : null}
+        </div>
       </SectionCard>
       {ev.links.length ? (
         <SectionCard title="Linked records" icon={LinkIcon}>

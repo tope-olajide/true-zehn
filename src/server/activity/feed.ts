@@ -1,4 +1,5 @@
 import "server-only";
+import { jumpGoals } from "@/server/goals/service";
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, max, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { zonedMidnight } from "@/lib/time";
 import { getDb } from "@/server/db";
@@ -146,7 +147,7 @@ export async function teamOverview(actor: Actor, teamId: string) {
 /** Targets for the jump menu: visible teams, active people, active projects (loaded on open). */
 export async function jumpTargets(actor: Actor) {
   const db = getDb();
-  const [teamRows, people, projectRows] = await Promise.all([
+  const [teamRows, people, projectRows, goalRows] = await Promise.all([
     listTeams(actor),
     db
       .select({ name: user.name, username: user.username })
@@ -156,6 +157,7 @@ export async function jumpTargets(actor: Actor) {
       .orderBy(asc(user.name))
       .limit(200),
     db.select({ name: projects.name, slug: projects.slug }).from(projects).where(and(eq(projects.workspaceId, actor.workspaceId), eq(projects.status, "active"))).orderBy(asc(projects.name)).limit(100),
+    jumpGoals(actor),
   ]);
-  return { teams: teamRows.map((t) => ({ name: t.name, slug: t.slug })), people: people.filter((p) => p.username), projects: projectRows };
+  return { teams: teamRows.map((t) => ({ name: t.name, slug: t.slug })), people: people.filter((p) => p.username), projects: projectRows, goals: goalRows };
 }

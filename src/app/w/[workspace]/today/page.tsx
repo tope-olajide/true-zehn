@@ -1,4 +1,4 @@
-import { ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
+import { FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,6 +16,8 @@ import { formatDate } from "@/lib/time";
 import { can } from "@/server/authz/policy";
 import { briefHistory, computeBrief, getSavedBrief, type BriefSnapshot } from "@/server/brief/service";
 import { requireWorkspace } from "@/server/workspaces/context";
+import { GoalProgress, GoalStatusBadge, RiskFlag } from "@/components/goals/goal-bits";
+import { myGoalsStrip, type GoalListRow } from "@/server/goals/service";
 
 export const metadata: Metadata = { title: "Morning Brief" };
 
@@ -28,7 +30,10 @@ function greeting(hour: number): string {
   return "Good evening";
 }
 
-function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly }: {
+function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId }: {
+  goals: GoalListRow[] | null;
+  today: string;
+  meId: string;
   slug: string;
   snap: BriefSnapshot;
   dates: { format: string; timeZone: string };
@@ -53,7 +58,28 @@ function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly }: {
           <BriefItemList slug={slug} dates={dates} readOnly={readOnly} items={snap.actions} empty="No open action items." />
         </SectionCard>
       </div>
-      <aside className="flex flex-col gap-6" aria-label="Your focus and team pulse">
+      <aside className="flex flex-col gap-6" aria-label="Your goals, focus and team pulse">
+        {goals ? (
+          <SectionCard title="Your goals" icon={FlagIcon} description="Goals you own, contribute to or follow." action={<Button asChild variant="ghost" size="sm"><Link href={`/w/${slug}/goals`}>All goals</Link></Button>}>
+            {goals.length ? (
+              <ul className="flex flex-col gap-3">
+                {goals.map((g) => (
+                  <li key={g.id} className="flex flex-col gap-1">
+                    <Link href={`/w/${slug}/goals/${g.id}`} className="text-sm font-medium underline-offset-4 hover:underline">{g.title}</Link>
+                    <GoalProgress value={g.progress} label={g.title} />
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <GoalStatusBadge status={g.status} />
+                      <RiskFlag risk={g.risk} compact />
+                      {g.nextUpdateDue && g.nextUpdateDue <= today && g.ownerMemberId === meId ? <Link href={`/w/${slug}/goals/${g.id}#update`} className="font-medium text-primary underline-offset-4 hover:underline">Update due</Link> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No goals yet. <Link href={`/w/${slug}/goals/new`} className="underline underline-offset-4">Add one</Link> to see its progress here.</p>
+            )}
+          </SectionCard>
+        ) : null}
         {focus ? (
           <SectionCard title="Your focus" icon={TargetIcon} description="Only you see this list.">
             <FocusList slug={slug} items={focus} />
@@ -103,7 +129,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
     return <Alert><InfoIcon /><AlertTitle>Team brief unavailable</AlertTitle><AlertDescription>You can only open briefs for teams you&apos;re on.</AlertDescription></Alert>;
   }
   const requestedDate = typeof sp.date === "string" && DATE.test(sp.date) && sp.date < live.today ? sp.date : null;
-  const [saved, history] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey)]);
+  const [saved, history, goals] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor)]);
   const dates = live.dates;
   const tz = live.tz;
   const now = new Date();
@@ -188,7 +214,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
       </header>
 
       {snap ? (
-        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} />
+        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} />
       ) : (
         <p className="text-sm text-muted-foreground">No brief was saved for that day.</p>
       )}

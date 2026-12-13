@@ -59,8 +59,8 @@ export const modules: ModuleEntry[] = [
     path: "goals",
     icon: TargetIcon,
     group: "primary",
-    shipped: false,
-    keywords: ["okr"],
+    shipped: true,
+    keywords: ["okr", "objectives", "key results"],
     onboarding: { id: "goal", title: "Add a goal", order: 70 },
   },
   {

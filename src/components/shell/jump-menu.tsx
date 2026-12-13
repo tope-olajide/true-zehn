@@ -13,6 +13,7 @@ import {
   BellIcon,
   UsersIcon,
   FolderKanbanIcon,
+  TargetIcon,
 } from "lucide-react";
 import { jumpTargetsAction } from "@/server/activity/feed-actions";
 import { useTheme } from "next-themes";
@@ -137,6 +138,16 @@ export function JumpMenu({
                   <CommandItem key={p.slug} value={`project ${p.name}`} onSelect={() => go(`/w/${workspace.slug}/projects/${p.slug}`)}>
                     <FolderKanbanIcon />
                     {p.name}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            {targets?.goals.length ? (
+              <CommandGroup heading="Goals">
+                {targets.goals.map((g) => (
+                  <CommandItem key={g.id} value={`goal ${g.title}`} onSelect={() => go(`/w/${workspace.slug}/goals/${g.id}`)}>
+                    <TargetIcon />
+                    {g.title}
                   </CommandItem>
                 ))}
               </CommandGroup>
