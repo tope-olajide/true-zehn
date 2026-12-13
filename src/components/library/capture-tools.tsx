@@ -85,8 +85,13 @@ export function TokenCreator({ slug }: { slug: string }) {
 }
 
 export function RevokeToken({ slug, id, name }: { slug: string; id: string; name: string }) {
-  const [state, action] = useActionState<ImportState, FormData>(revokeTokenAction, {});
-  useDone(state);
+  // Toast from the action: the row (and this component) disappears as soon as the list refreshes.
+  const [, action] = useActionState<ImportState, FormData>(async (p, fd) => {
+    const r = await revokeTokenAction(p, fd);
+    if (r.ok) toast.success(r.message ?? "Token revoked");
+    else if (r.error) toast.error(r.error);
+    return r;
+  }, {});
   return (
     <form action={action} onSubmit={(e) => !confirm(`Revoke “${name}”? Anything using it stops working.`) && e.preventDefault()}>
       <WorkspaceField slug={slug} />

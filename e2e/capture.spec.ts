@@ -58,6 +58,6 @@ test("@FR-040 save page, bookmark import, extension token auth", async ({ page, 
   await page.goto(`${ws}/library/capture`);
   page.once("dialog", (d) => d.accept());
   await vis(page.getByRole("button", { name: /Revoke/ })).first().click();
-  await expect(page.getByText("Token revoked")).toBeVisible({ timeout: 30_000 });
+  await expect(vis(page.getByText("No capture tokens yet."))).toBeVisible({ timeout: 30_000 });
   expect((await request.post("/api/v1/library", { data: { url: "https://example.com/after" }, headers: { Authorization: `Bearer ${token}` } })).status()).toBe(401);
 });
