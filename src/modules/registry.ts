@@ -82,7 +82,7 @@ export const modules: ModuleEntry[] = [
   { id: "questions", label: "Standing Questions", path: "questions", icon: RepeatIcon, group: "secondary", shipped: true, keywords: ["recurring", "scheduled question", "1:1", "one on one"] },
   { id: "search", label: "Search", path: "search", icon: SearchIcon, group: "secondary", shipped: true, keywords: ["find", "full text"] },
   { id: "insights", label: "Insights", path: "insights", icon: ChartColumnIcon, group: "primary", shipped: false },
-  { id: "recaps", label: "Recaps", path: "recaps", icon: HistoryIcon, group: "primary", shipped: false, keywords: ["year in review"] },
+  { id: "recaps", label: "Recaps", path: "recaps", icon: HistoryIcon, group: "primary", shipped: true, keywords: ["year in review"] },
   {
     id: "people",
     label: "Teams & People",

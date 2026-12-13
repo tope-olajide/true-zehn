@@ -38,6 +38,7 @@ export const NOTIFICATION_TYPES = [
   { id: "weekly.planning", category: "routine", module: "brief", label: "Plan your week" },
   { id: "goal.update", category: "team_work", module: "goals", label: "An update on a goal you follow" },
   { id: "goal.added", category: "people", module: "goals", label: "You were made a goal's owner or contributor" },
+  { id: "recap.ready", category: "routine", module: "recaps", label: "Your recap is ready" },
   { id: "standing.answer", category: "routine", module: "questions", label: "An answer to a standing question" },
   { id: "goal.update_due", category: "routine", module: "goals", label: "A goal update is due" },
   { id: "memory.recorded", category: "team_work", module: "memory", label: "A decision or lesson was recorded in your team" },
@@ -48,3 +49,4 @@ export type NotificationTypeId = (typeof NOTIFICATION_TYPES)[number]["id"];
 export function typeInfo(id: string): NotificationType | undefined {
   return NOTIFICATION_TYPES.find((t) => t.id === id);
 }
+

@@ -3,7 +3,7 @@ import { workspaceMembers, workspaces } from "./workspace";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 
-export const SCHEDULE_KINDS = ["brief", "checkin_reminder", "weekly_planning"] as const;
+export const SCHEDULE_KINDS = ["brief", "checkin_reminder", "weekly_planning", "weekly_recap"] as const;
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
 /**

@@ -45,11 +45,12 @@ export type RoutineValues = {
   brief: { time: string; days: number[]; enabled: boolean; next: string | null };
   checkin: { time: string; days: number[]; enabled: boolean };
   planning: { enabled: boolean; weekday: string };
+  recap: { enabled: boolean; weekday: string };
 };
 
 export function RoutineForm({ slug, v, next }: { slug: string; v: RoutineValues; next?: string }) {
   const [state, action] = useActionState<ActionResult, FormData>(saveRoutineAction, {});
-  const ids = { brief: useId(), checkin: useId(), planning: useId() };
+  const ids = { brief: useId(), checkin: useId(), planning: useId(), recap: useId() };
   useEffect(() => {
     if (state.ok) toast.success("Morning routine saved");
   }, [state]);
@@ -90,6 +91,12 @@ export function RoutineForm({ slug, v, next }: { slug: string; v: RoutineValues;
         <Switch id={ids.planning} name="planningEnabled" defaultChecked={v.planning.enabled} />
         <label htmlFor={ids.planning} className="text-sm">
           Weekly planning reminder ({v.planning.weekday} mornings)
+        </label>
+      </div>
+      <div className="flex items-center gap-3">
+        <Switch id={ids.recap} name="recapEnabled" defaultChecked={v.recap.enabled} />
+        <label htmlFor={ids.recap} className="text-sm">
+          Weekly recap of my work ({v.recap.weekday} at 16:00, private to me)
         </label>
       </div>
       <p className="text-xs text-muted-foreground">Delivered in TrueZehn now. Browser push, email, Teams and Slack follow your notification preferences once they&apos;re set up.</p>

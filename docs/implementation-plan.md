@@ -52,7 +52,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 7 Ask Zehn | 22 | Search and Ask Zehn | Done (E2E batched) |
 | | 23 | Standing Questions | Done (E2E batched) |
 | | 24 | Team knowledge | Done (E2E batched) |
-| 8 Recaps | 25 | Recap engine and contribution record | Planned |
+| 8 Recaps | 25 | Recap engine and contribution record | Done (E2E batched) |
 | | 26 | Recap stories, sharing, exports | Planned |
 | 9 Insights | 27 | Insights | Planned |
 | 10 Collaboration and integrations | 28 | Collaboration | Planned |
@@ -319,13 +319,13 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-053 | 24 | Done |
 | FR-054 | 22 | Done |
 | FR-055 | 32, 33 | Planned |
-| FR-056 | 25 | Planned |
-| FR-057 | 25 | Planned |
-| FR-058 | 25, 26 | Planned |
+| FR-056 | 25 | Done |
+| FR-057 | 25 | Done |
+| FR-058 | 25, 26 | In progress (chapters with evidence done; story mode in 26) |
 | FR-059 | 26 | Planned |
-| FR-060 | 25 | Planned |
-| FR-061 | 25 | Planned |
-| FR-062 | 26, 30 | Planned |
+| FR-060 | 25 | Done |
+| FR-061 | 25 | Done |
+| FR-062 | 26, 30 | In progress (Markdown export done; PDF in 26, Notion in 30) |
 | FR-063 | 27 | Planned |
 | FR-064 | 27 | Planned |
 | FR-065 | 28 | Planned |
@@ -346,7 +346,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-080 | 13 | Done |
 | FR-081 | 14 | Done |
 | FR-082 | 14 | Done |
-| FR-083 | 14, 25 | In progress (weekly planning done; recap-ready with 25) |
+| FR-083 | 14, 25 | Done |
 | FR-084 | 14, 17 | Done (goal update reminders; commitment reminders are check-in plan follow-ups) |
 | FR-085 | 13, 15, 16 | Done |
 | FR-086 | 13, 14, 15, 16 | Done (records, retries at 1/5/30 min, Delivery problems view) |
@@ -365,7 +365,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-099 | 12 | Done |
 | FR-100 | 33 | Planned |
 | FR-101 | 5, 10 | Done |
-| FR-102 | 25 | Planned |
+| FR-102 | 25 | Done |
 | FR-103 | 24 | Done |
 | FR-104 | 27 | Planned |
 | FR-105 | 29, 31, 33, 34 | Planned |

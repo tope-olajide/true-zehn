@@ -426,3 +426,22 @@ says where the feature lives, who can use it, and how.
     prompt to help, not a score).
   - **Expertise map**: opt-in only. Join with topics people can ask you about; topics from Library
     items and memories you've shared are added. Leave any time. Private items never count.
+## Recaps and contribution record (Task 25)
+- **Where**: Recaps in the sidebar (`/w/<ws>/recaps`): history, **New recap**, **Contribution record**.
+- **Builder**: period (today, this week, month, quarter, year to date, this year, or custom up to
+  400 days), about (a person, team, project, or the whole workspace) and who can see it (only me,
+  a team I'm on, everyone). **Preview the numbers** shows what it will use, without saving.
+- **Counting**: only records the whole chosen audience can see; never anyone's private records;
+  check-in reflections and energy never counted. Numbers: things shipped, decisions, blockers
+  cleared, goal updates, goals reached, things learned, memories recorded, check-ins, and for
+  teams and the workspace "people active" (a total, never a ranking). Each shows the previous
+  period, **How this was counted**, and the records behind it.
+- **The story**: AI chapters that must cite the moments and may only use numbers that were
+  measured; otherwise chapters list what happened. AI text is labelled "AI interpretation",
+  separate from numbers and from your **reflection** (yours, editable). **Regenerate** skips the
+  AI when nothing changed. Too little activity → "Not enough happened" and no story.
+- **Moments** timeline with links; **Markdown** export of any recap.
+- **Contribution record**: your own evidence-backed record (default year to date; "This year" is
+  your personal year in review), private, exportable as Markdown.
+- **Weekly recap**: turn on in Settings → Morning routine ("Weekly recap of my work"); a private
+  recap of the week arrives as "Your weekly recap is ready" (off by default: each one is an AI call).

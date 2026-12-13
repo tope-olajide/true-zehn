@@ -27,3 +27,4 @@ One row per day and after every task or production deploy. Numbers come from Net
 | 2026-12-13 | Task 22 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode: unit tests only now; Ask E2E written, runs in the combined batch. |
 | 2026-12-13 | Task 23 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Standing Questions E2E written. |
 | 2026-12-13 | Task 24 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Team knowledge E2E written. |
+| 2026-12-13 | Task 25 (deploy previews only) | not re-read | 0 production; 1 deploy preview | | | 0 | | Batched-test mode; Recaps E2E written. One new migration (recaps). |

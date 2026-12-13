@@ -30,6 +30,7 @@ export async function saveRoutineAction(_prev: ActionResult, fd: FormData): Prom
     const planning = await routineDefaults(actor.workspaceId);
     const ws = await getMemberWorkspace(actor.workspaceSlug, actor.userId);
     await saveSchedule(actor, "weekly_planning", { time: planning.planningTime, days: [ws?.weekStart ?? 1], enabled: fd.get("planningEnabled") === "on", timeZone: tz });
+    await saveSchedule(actor, "weekly_recap", { time: "16:00", days: [((ws?.weekStart ?? 1) + 4) % 7], enabled: fd.get("recapEnabled") === "on", timeZone: tz });
     refreshWorkspace(actor.workspaceSlug);
     if (str(fd, "next")) href = str(fd, "next").startsWith(`/w/${actor.workspaceSlug}/`) ? str(fd, "next") : null;
   } catch (e) {

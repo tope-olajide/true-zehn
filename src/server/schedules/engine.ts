@@ -25,6 +25,7 @@ import { notify } from "@/server/notifications/emit";
 import { retryStragglers, sendDigests } from "@/server/channels/deliver";
 import { goalUpdateReminders } from "@/server/goals/service";
 import { requeueMissedStanding } from "@/server/standing/service";
+import { weeklyRecapFor } from "@/server/recaps/service";
 import { getDeployContext } from "@/server/platform/context";
 import { toActor, type Actor } from "@/server/workspaces/service";
 import { hopTarget, isStale, nextRun, runDate, snapToSlot } from "./rules";
@@ -83,15 +84,17 @@ export async function ensureSchedules(memberId: string): Promise<void> {
   const d = await routineDefaults(m.workspaceId);
   const tz = m.tz ?? m.wsZone;
   const ci = await checkinSchedule(memberId);
-  const wanted: { kind: ScheduleKind; time: string; days: number[] }[] = [
+  const wanted: { kind: ScheduleKind; time: string; days: number[]; enabled?: number }[] = [
     { kind: "brief", time: d.briefTime, days: d.briefDays },
     { kind: "checkin_reminder", time: ci.time, days: ci.days },
     { kind: "weekly_planning", time: d.planningTime, days: [m.weekStart] },
+    // Off until the person turns it on: each recap is an AI call.
+    { kind: "weekly_recap", time: "16:00", days: [(m.weekStart + 4) % 7], enabled: 0 },
   ];
   for (const w of wanted.filter((x) => !have.has(x.kind))) {
     const [row] = await db
       .insert(schedules)
-      .values({ workspaceId: m.workspaceId, memberId, kind: w.kind, time: snapToSlot(w.time), days: w.days, timeZone: tz })
+      .values({ workspaceId: m.workspaceId, memberId, kind: w.kind, time: snapToSlot(w.time), days: w.days, timeZone: tz, enabled: w.enabled ?? 1 })
       .onConflictDoNothing({ target: [schedules.memberId, schedules.kind] })
       .returning();
     if (row) await queue(row);
@@ -208,6 +211,11 @@ async function execute(s: Schedule, slotAt: Date): Promise<RunResult> {
     if (state !== "late") return { status: "skipped", detail: state === "submitted" ? "Already checked in" : state === "not_working" ? "Not working today" : state === "snoozed" ? "Snoozed" : "Not scheduled" };
     await notify({ workspaceId: m.workspaceId, recipients: [m.memberId], type: "checkin.due", title: "Time to check in", body: "Share progress, today's plan and anything blocking you.", path: "/check-ins", dedupeKey: `checkin-due:${date}` });
     return { status: "sent" };
+  }
+  if (s.kind === "weekly_recap") {
+    const actor: Actor = toActor({ id: m.workspaceId, slug: m.slug, role: m.role, memberId: m.memberId } as never, m.userId);
+    const r = await weeklyRecapFor(actor, { id: m.userId, isOwner: u.instanceRole === "owner" }, date, m.weekStart);
+    return { status: r.status === "ready" ? "sent" : "skipped", detail: r.status === "ready" ? "Weekly recap" : "Not enough happened this week" };
   }
   await notify({ workspaceId: m.workspaceId, recipients: [m.memberId], type: "weekly.planning", title: "Plan your week", body: "Set your focus for the week ahead.", path: "/today", dedupeKey: `weekly:${date}` });
   return { status: "sent" };
