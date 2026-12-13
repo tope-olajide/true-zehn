@@ -34,6 +34,7 @@ test("@FR-053 @FR-103 discoveries, blocker radar, opt-in expertise, Start here",
   const dialog = page.getByRole("dialog", { name: "Log work" });
   await dialog.getByLabel("What kind of update?").selectOption("blocker");
   await dialog.getByLabel("Summary").fill("Migrating invoice search to Postgres is blocked on credentials");
+  await dialog.getByLabel("Details (optional)").fill("Waiting for database credentials.");
   await dialog.getByRole("button", { name: "Log it" }).click();
   await expect(dialog).toBeHidden({ timeout: 30_000 });
 

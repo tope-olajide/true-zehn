@@ -29,7 +29,7 @@ test("@FR-028 @FR-029 @FR-105 inbound endpoints reject unsigned requests; Linear
   await expect(page).toHaveURL(/\/onboarding$/, { timeout: 60_000 });
   const ws = new URL(page.url()).pathname.replace(/\/onboarding$/, "");
   await page.goto(`${ws}/integrations`);
-  const card = page.getByText("Linear", { exact: true }).filter({ visible: true }).first();
+  const card = page.getByText(/Completed Linear issues arrive as Progress/).filter({ visible: true }).first();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/Not configured|Not connected|Connected|Needs attention/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/\/truezehn checkin/).filter({ visible: true })).toBeVisible();

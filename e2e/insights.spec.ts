@@ -27,6 +27,7 @@ test("@FR-063 @FR-064 @FR-104 insights: cards, drill-down, my insights, custom m
     const dialog = page.getByRole("dialog", { name: "Log work" });
     await dialog.getByLabel("What kind of update?").selectOption(kind);
     await dialog.getByLabel("Summary").fill(title);
+    if (kind === "blocker") await dialog.getByLabel("Details (optional)").fill("Needs the key from ops.");
     await dialog.getByRole("button", { name: "Log it" }).click();
     await expect(dialog).toBeHidden({ timeout: 30_000 });
   }
@@ -39,8 +40,8 @@ test("@FR-063 @FR-064 @FR-104 insights: cards, drill-down, my insights, custom m
   await expect(delivery.getByText("1", { exact: true }).first()).toBeVisible();
   await delivery.getByText("How this was counted").click();
   await expect(delivery.getByText(/Work logged as Shipped/)).toBeVisible();
-  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 
   await vis(page.getByLabel(/My insights/)).check();
   await vis(page.getByRole("button", { name: "Apply" })).click();

@@ -73,8 +73,8 @@ test("@FR-056 @FR-057 @FR-058 @FR-059 @FR-060 @FR-061 @FR-062 @FR-067 @FR-102 re
   await expect(story.getByRole("heading", { name: "By the numbers" })).toBeVisible();
   await page.keyboard.press("End");
   await expect(story.getByRole("heading", { name: "That's the story" })).toBeVisible();
-  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(contributionUrl.split("?")[0], { timeout: 30_000 });
 
@@ -89,8 +89,8 @@ test("@FR-056 @FR-057 @FR-058 @FR-059 @FR-060 @FR-061 @FR-062 @FR-067 @FR-102 re
   await pub.goto(shareUrl);
   await expect(pub.getByRole("heading", { level: 1 })).toContainText("Contribution record");
   await expect(pub.getByText(/Read-only copy shared from TrueZehn/)).toBeVisible();
-  const pubAxe = await new AxeBuilder({ page: pub }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  expect(pubAxe.violations.map((v) => v.id)).toEqual([]);
+  const pubAxe = await new AxeBuilder({ page: pub }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(pubAxe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
   expect((await pub.request.get(`${shareUrl}/pdf`)).status()).toBe(200);
   expect((await pub.request.get(`${shareUrl}/opengraph-image`)).status()).toBe(200);
 

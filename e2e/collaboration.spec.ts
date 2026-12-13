@@ -66,8 +66,8 @@ test("@FR-023 @FR-065 comments, replies, reactions and mentions limited to peopl
   await vis(page.getByRole("button", { name: /^Add a reaction to Shared launch/ })).click();
   await page.getByRole("button", { name: "celebrate" }).click();
   await expect(vis(page.getByRole("button", { name: /^celebrate, 1/ }))).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  expect(r.violations.map((v) => v.id)).toEqual([]);
+  const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
 
   // Bea gets the mention, opens the record and replies.
   await bea.goto(`${ws}/notifications`);

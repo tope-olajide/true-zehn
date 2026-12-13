@@ -84,8 +84,10 @@ export function RecapStory({ snapshot, closeHref, scrollHref }: { snapshot: Reca
                 onClick={() => go(n)}
                 aria-label={`Go to ${n + 1}: ${s.title}`}
                 aria-current={n === i ? "step" : undefined}
-                className={cn("block h-1.5 w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring", n <= i ? "bg-primary" : "bg-muted")}
-              />
+                className="flex h-6 w-full items-center rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span aria-hidden className={cn("block h-1.5 w-full rounded-full", n <= i ? "bg-primary" : "bg-muted")} />
+              </button>
             </li>
           ))}
         </ol>
