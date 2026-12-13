@@ -132,13 +132,18 @@ export function SlackAdmin({ configured, htmlUrl, redirectUrl }: { configured: b
       <p className="flex items-center gap-2">
         Slack app: {configured ? <Badge variant="success">Configured</Badge> : <Badge variant="muted">Not configured</Badge>}
       </p>
+      {configured ? (
+        <p className="text-muted-foreground">
+          For <code>/truezehn</code> in Slack, the app needs the <code>commands</code> scope, a slash command <code>/truezehn</code> pointing to <code className="break-all">{redirectUrl.replace(/\/callback$/, "/commands")}</code>, Interactivity pointing to <code className="break-all">{redirectUrl.replace(/\/callback$/, "/interactive")}</code>, and the Signing Secret saved below. Apps created from the manifest after Dec 13 have all of these; then reinstall it from Integrations.
+        </p>
+      ) : null}
       {!configured ? (
         <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-muted-foreground">
           <li>
             Click <strong className="text-foreground">Create the Slack app</strong>. Slack opens with the app filled in from a manifest: a bot that posts messages and DMs, reads member names, and lets each workspace pick a channel. Choose your Slack workspace and click Create.
           </li>
           <li>
-            In the app&apos;s <strong className="text-foreground">Basic Information</strong>, under App Credentials, copy the Client ID and Client Secret into the form below. Optionally copy the App ID too.
+            In the app&apos;s <strong className="text-foreground">Basic Information</strong>, under App Credentials, copy the Client ID, Client Secret and Signing Secret into the form below. Optionally copy the App ID too. The manifest also adds the <code>/truezehn</code> command and interactive modals.
           </li>
           <li>
             To let other Slack workspaces install it, open <strong className="text-foreground">Manage Distribution</strong> and turn on public distribution. Your own Slack workspace works without this.
@@ -189,11 +194,12 @@ export function SlackAdmin({ configured, htmlUrl, redirectUrl }: { configured: b
           </>
         )}
       </div>
-      <form action={save} noValidate className="grid gap-4 sm:grid-cols-3">
+      <form action={save} noValidate className="grid gap-4 sm:grid-cols-2">
         <TextField name="clientId" label="Client ID" autoComplete="off" defaultValue={state.values?.clientId ?? ""} error={state.fieldErrors?.clientId} />
         <TextField name="clientSecret" label="Client Secret" type="password" autoComplete="off" error={state.fieldErrors?.clientSecret} />
+        <TextField name="signingSecret" label="Signing Secret" type="password" autoComplete="off" error={state.fieldErrors?.signingSecret} />
         <TextField name="appId" label="App ID (optional)" autoComplete="off" defaultValue={state.values?.appId ?? ""} error={state.fieldErrors?.appId} />
-        <div className="sm:col-span-3">
+        <div className="sm:col-span-2">
           <FormError error={state.fieldErrors ? undefined : state.error} />
           <PendingButton size="sm" variant={configured ? "outline" : "default"} pendingLabel="Saving…">
             {configured ? "Replace credentials" : "Save Slack app"}

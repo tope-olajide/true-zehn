@@ -76,7 +76,7 @@ export async function saveSlackAppAction(_prev: R, fd: FormData): Promise<R> {
   const values = { clientId: str(fd, "clientId"), appId: str(fd, "appId") };
   try {
     const owner = await requireOwner();
-    await setupSlackApp(owner.id, { clientId: values.clientId, clientSecret: str(fd, "clientSecret"), appId: values.appId || null });
+    await setupSlackApp(owner.id, { clientId: values.clientId, clientSecret: str(fd, "clientSecret"), appId: values.appId || null, signingSecret: str(fd, "signingSecret") });
     revalidatePath("/admin");
     return { ok: true, message: "Slack app saved. Workspace admins can now add it to Slack from Integrations." };
   } catch (e) {

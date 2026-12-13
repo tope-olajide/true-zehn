@@ -12,6 +12,8 @@ async function siteOrigin(): Promise<string> {
   return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
 }
 import { githubAppStatus } from "@/server/github/service";
+import { LinearAdmin } from "@/components/integrations/linear-connection";
+import { linearAppStatus, linearRedirect, linearWebhookUrl } from "@/server/linear/service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -46,7 +48,7 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const [usage, githubApp, push, email, slack] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack")]);
+  const [usage, githubApp, push, email, slack, linearApp] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack"), linearAppStatus()]);
   const githubParam = typeof sp.github === "string" ? sp.github : null;
   const githubNotice =
     githubParam === "created"
@@ -101,6 +103,9 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
               </div>
               <div id="slack" className="scroll-mt-20 border-t pt-4">
                 <SlackAdmin configured={Boolean(slack)} htmlUrl={slack?.htmlUrl ?? null} redirectUrl={`${await siteOrigin()}/api/integrations/slack/callback`} />
+              </div>
+              <div id="linear" className="scroll-mt-20 border-t pt-4">
+                <LinearAdmin configured={Boolean(linearApp)} redirectUrl={linearRedirect(await siteOrigin())} webhookUrl={linearWebhookUrl(await siteOrigin())} />
               </div>
             </div>
           </SectionCard>

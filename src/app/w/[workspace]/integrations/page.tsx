@@ -1,4 +1,6 @@
-import { BookOpenIcon, GitPullRequestIcon, MessageSquareIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { BookOpenIcon, GitPullRequestIcon, ListChecksIcon, MessageSquareIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { ConnectLinearButton, LinearDisconnectButton, LinearMapRow, LinearSyncButton, LinearTeamSelect } from "@/components/integrations/linear-connection";
+import { linearAppStatus, linearConnectionFor } from "@/server/linear/service";
 import { ChannelButtons, ChannelEventsForm, SlackConnectButton, TeamsChannelForm } from "@/components/channels/channel-forms";
 import { appStatus } from "@/server/channels/config";
 import { workspaceChannelViews, type ChannelConnectionView } from "@/server/channels/service";
@@ -35,7 +37,12 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
   const seen = new Map((c?.logins ?? []).map((l) => [l.login.toLowerCase(), l]));
   for (const l of c?.links ?? []) if (!seen.has(l.login.toLowerCase())) seen.set(l.login.toLowerCase(), { login: l.login, n: 0 });
   const logins = [...seen.values()];
-  const [channels, slackApp] = await Promise.all([workspaceChannelViews(actor), appStatus("slack")]);
+  const [channels, slackApp, linearApp, lin] = await Promise.all([workspaceChannelViews(actor), appStatus("slack"), linearAppStatus(), linearConnectionFor(actor)]);
+  const [linMembers, linTeams] = lin && isAdmin ? (c ? [members, teams] : await Promise.all([listMembers(actor), listTeams(actor)])) : [[], []];
+  const linPeople = linMembers.filter((m) => m.status === "active" && m.memberType === "human").map((m) => ({ memberId: m.memberId, name: m.name }));
+  const linearStatus = !linearApp ? "Not configured" : !lin ? "Not connected" : lin.conn.status === "error" ? "Needs attention" : "Connected";
+  const linearNotice =
+    sp.linear === "connected" ? "Linear connected. Completed issues from the last 12 months are importing in the background." : sp.linear === "denied" ? "Linear wasn't connected: the request was cancelled." : sp.linear === "expired" ? "That Linear link expired or was started by someone else. Try again." : sp.linear === "failed" ? "Linear didn't finish connecting. Check the Linear app's credentials in Admin and try again." : null;
   const slack = channels.find((x) => x.provider === "slack") ?? null;
   const teamsConn = channels.find((x) => x.provider === "teams") ?? null;
   const slackStatus = !slackApp ? "Not configured" : !slack ? "Not connected" : slack.status === "error" ? "Needs attention" : "Connected";
@@ -127,8 +134,82 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
         </SectionCard>
       ) : null}
 
-      {slackNotice ? (
-        <Alert variant={sp.slack === "connected" ? "default" : "destructive"}>
+      {linearNotice ? (
+        <Alert variant={sp.linear === "connected" ? "default" : "destructive"}>
+          <ListChecksIcon />
+          <AlertDescription>{linearNotice}</AlertDescription>
+        </Alert>
+      ) : null}
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
+            Linear <Badge variant={badge(linearStatus)}>{linearStatus}</Badge>
+          </span>
+        }
+        icon={ListChecksIcon}
+        description="Completed Linear issues arrive as Progress in Activity, credited to the assignee. Read-only: TrueZehn never writes to Linear."
+      >
+        {!linearApp ? (
+          <div className="flex flex-col gap-3 text-sm">
+            <p>The Linear app for this TrueZehn instance hasn&apos;t been set up yet.</p>
+            {user.instanceRole === "owner" ? (
+              <Button asChild size="sm" className="self-start">
+                <Link href="/admin#linear">Set it up in Admin</Link>
+              </Button>
+            ) : (
+              <p className="text-muted-foreground">Ask the instance owner to register it in Admin → Integration apps.</p>
+            )}
+          </div>
+        ) : !lin ? (
+          <div className="flex flex-col gap-3 text-sm">
+            <p>Connect your Linear organization. The last 12 months of completed issues import in the background; new ones arrive within about two minutes.</p>
+            {isAdmin ? <ConnectLinearButton slug={slug} /> : <p className="text-muted-foreground">Ask a workspace admin to connect Linear.</p>}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-5">
+            {lin.conn.lastError ? (
+              <Alert variant="destructive">
+                <AlertDescription>{lin.conn.lastError}</AlertDescription>
+              </Alert>
+            ) : null}
+            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+              <dt className="text-muted-foreground">Organization</dt>
+              <dd>{lin.conn.accountLogin}</dd>
+              <dt className="text-muted-foreground">Last sync</dt>
+              <dd>{lin.conn.lastSyncAt ? fmt(lin.conn.lastSyncAt) : "Importing…"}</dd>
+            </dl>
+            {lin.runs.length ? (
+              <ul className="flex flex-col gap-1 text-xs text-muted-foreground" aria-label="Recent Linear syncs">
+                {lin.runs.map((r) => (
+                  <li key={r.id}>
+                    {fmt(r.startedAt)} · {r.kind === "webhooks" ? "Live updates" : r.kind === "backfill" ? "12-month import" : "Sync now"} · {r.status === "ok" ? `${r.inserted} new, ${r.skipped} already here` : r.status === "running" ? "running" : `failed: ${r.error}`}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {isAdmin ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <LinearSyncButton slug={slug} />
+                <LinearDisconnectButton slug={slug} />
+              </div>
+            ) : null}
+            {isAdmin ? <LinearTeamSelect slug={slug} teamId={lin.conn.teamId} teams={linTeams.map((t) => ({ id: t.id, name: t.name }))} /> : null}
+            {isAdmin && lin.people.length ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">Member mapping</p>
+                <p className="text-xs text-muted-foreground">People with the same verified email are matched automatically. Unmapped work shows under Linear.</p>
+                <ul className="flex flex-col divide-y">
+                  {lin.people.map((p) => (
+                    <LinearMapRow key={p.id} slug={slug} id={p.id} name={p.name} count={p.n} memberId={lin.links.find((l) => l.id === p.id)?.memberId ?? null} people={linPeople} />
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </SectionCard>
+
+      {slackNotice ? (        <Alert variant={sp.slack === "connected" ? "default" : "destructive"}>
           <MessageSquareIcon />
           <AlertDescription>{slackNotice}</AlertDescription>
         </Alert>
@@ -140,7 +221,7 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
           </span>
         }
         icon={MessageSquareIcon}
-        description="Post decisions and shipped work to a Slack channel, and let people get their notifications and Morning Brief as Slack DMs."
+        description="Post decisions and shipped work to a Slack channel, get notifications and the Morning Brief as Slack DMs, and use /truezehn to check in, post goal updates and ask Zehn."
       >
         {!slackApp ? (
           <div className="flex flex-col gap-3 text-sm">
@@ -197,6 +278,9 @@ async function Integrations({ params, searchParams }: { params: PageProps<"/w/[w
               <li>Choose what gets posted (decisions, shipped work). Only workspace-visible records are posted.</li>
               <li>
                 <strong>Everyone:</strong> Settings → Notifications → Slack, paste your Slack member ID, then tick Slack for the categories you want.
+              </li>
+              <li>
+                Then type <code>/truezehn checkin</code>, <code>/truezehn update</code> or <code>/truezehn ask &lt;question&gt;</code> in Slack. It acts as you, with your TrueZehn permissions.
               </li>
               <li>To stop, click Disconnect. TrueZehn revokes its Slack token; remove the app in Slack too if you like.</li>
             </ol>

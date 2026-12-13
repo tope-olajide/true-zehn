@@ -36,6 +36,7 @@ All calls are server-only (enforced by `src/server/ai/server-only.test.ts`).
 | Ask Zehn query planning: the model may only return filters (terms, dates, kinds, a visible team or project name), validated before use | same page | `src/server/ask/rules.ts` (`parsePlan`), `src/server/ask/service.ts` (`planAskQuery`) |
 | Standing Questions: scheduled, cited answers per subscriber from what each can see at delivery; subscribers with identical views share one call | `/w/<ws>/questions` | `src/server/standing/service.ts` |
 | Start here pack intro for newcomers, citing the pack's own records; skipped when unchanged | `/w/<ws>/knowledge` | `src/server/knowledge/service.ts` (`generatePack`) |
+| Ask Zehn from Slack: `/truezehn ask` replies within Slack's 3 seconds, then the cited answer is written after the response (`after()`) and replaces the placeholder | Slack | `src/server/slack/service.ts` (`handleCommand`), `src/app/api/integrations/slack/commands/route.ts` |
 | Discovery phrasing on the Morning Brief, run after the response (`after()`), kept only if it keeps the record titles; cached per person | `/w/<ws>/today` → Worth knowing | same file (`phraseMissing`) |
 | Recap and contribution-record chapters: each chapter cites moments (E1…), may only use numbers that were measured by SQL, and is rejected otherwise (rules-based chapters are used instead); too little data writes no AI at all | `/w/<ws>/recaps` → **New recap**, **Contribution record**; weekly recap routine | `src/server/recaps/service.ts` (`generateRecap`), `src/server/recaps/rules.ts` (`parseChapters`, `allowedNumbers`) |
 
@@ -144,7 +145,7 @@ migrations folder; (3) Activity feed with filters; (4) Settings → Audit log.
 
 - **Netlify Blobs**: avatars (`/api/avatars/<key>`, CDN-cached for a year); instance flags
   (claimed, low-power); goal-update images (served only to members of their workspace); uploaded Library PDFs (served only to people who can see the item); the browser extension zip is built at deploy time and served from the CDN; GitHub webhook secret (encrypted) and webhook buffer keyed by delivery ID;
-  agent token index (hashes) and agent request buffer; **public recap share pages**: sharing writes a frozen snapshot to the `recap-shares` store, and `/r/<token>` (the page, story mode, PDF and social card) reads only that blob, so a public visitor never wakes the database (a unit test walks the route's imports and fails on any database or service module); strong consistency means **Stop sharing** (delete the blob) stops the link on the next request. Store names are prefixed by deploy context.
+  agent token index (hashes) and agent request buffer; the Linear webhook secret (encrypted) and a Linear webhook buffer keyed by `Linear-Delivery` ID (same no-database path as GitHub); **public recap share pages**: sharing writes a frozen snapshot to the `recap-shares` store, and `/r/<token>` (the page, story mode, PDF and social card) reads only that blob, so a public visitor never wakes the database (a unit test walks the route's imports and fails on any database or service module); strong consistency means **Stop sharing** (delete the blob) stops the link on the next request. Store names are prefixed by deploy context.
 - **Async Workloads**: `netlify/functions/github-sync.mts` (12-month GitHub backfill, buffered
   webhook flush), `netlify/functions/agent-flush.mts` (buffered agent posts), and
   `netlify/functions/schedule-tick.mts`, the **scheduler**: every personal schedule (Morning Brief,
@@ -155,6 +156,7 @@ migrations folder; (3) Activity feed with filters; (4) Settings → Audit log.
   internal call; the run row is unique per schedule and slot, so retries can't double-send.
   The same function handles `truezehn.standing.tick` for Standing Questions (`standing_runs` is
   unique per question and slot). The weekly recap is one more schedule kind (`weekly_recap`, off by default).
+  `netlify/functions/linear-sync.mts` runs the Linear 12-month backfill of completed issues (paged GraphQL, refreshing and storing the rotated OAuth tokens) and the buffered-webhook flush.
   `netlify/functions/channel-retry.mts` retries email, Slack and Teams messages: a failed send
   books one delayed event at 1, 5 or 30 minutes (no polling), and the attempt itself books the next.
 - **Scheduled Functions**: `netlify/functions/maintenance-daily.mts` (`@daily`), the only timer:

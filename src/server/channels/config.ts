@@ -8,7 +8,8 @@ import { integrationApps } from "../db/schema";
 import { decrypt, encrypt } from "../github/crypto";
 
 export type EmailConfig = { from: string; apiKey: string };
-export type SlackApp = { clientId: string; clientSecret: string; appId: string | null };
+/** signingSecret verifies slash commands and modal submissions (older setups may not have it yet). */
+export type SlackApp = { clientId: string; clientSecret: string; appId: string | null; signingSecret: string | null };
 
 let emailCache: { v: EmailConfig | null; at: number } | null = null;
 let slackCache: { v: SlackApp | null; at: number } | null = null;
@@ -36,7 +37,8 @@ export async function removeEmailConfig(): Promise<void> {
 export async function slackApp(): Promise<SlackApp | null> {
   if (slackCache && Date.now() - slackCache.at < TTL) return slackCache.v;
   const [row] = await getDb().select().from(integrationApps).where(eq(integrationApps.provider, "slack")).limit(1);
-  const v = row ? { clientId: row.appId, appId: row.slug === "slack" ? null : row.slug, clientSecret: (JSON.parse(decrypt(row.secrets)) as { clientSecret: string }).clientSecret } : null;
+  const s = row ? (JSON.parse(decrypt(row.secrets)) as { clientSecret: string; signingSecret?: string }) : null;
+  const v = row && s ? { clientId: row.appId, appId: row.slug === "slack" ? null : row.slug, clientSecret: s.clientSecret, signingSecret: s.signingSecret ?? null } : null;
   slackCache = { v, at: Date.now() };
   return v;
 }
@@ -48,7 +50,7 @@ export async function saveSlackApp(app: SlackApp, ownerId: string): Promise<void
     slug: app.appId ?? "slack",
     name: "TrueZehn for Slack",
     htmlUrl: app.appId ? `https://api.slack.com/apps/${app.appId}` : "https://api.slack.com/apps",
-    secrets: encrypt(JSON.stringify({ clientSecret: app.clientSecret })),
+    secrets: encrypt(JSON.stringify({ clientSecret: app.clientSecret, signingSecret: app.signingSecret })),
     createdBy: ownerId,
     createdAt: new Date(),
   };
@@ -70,15 +72,18 @@ export async function appStatus(provider: "resend" | "slack"): Promise<{ appId: 
   return r ?? null;
 }
 
-/** Bot scopes the Slack app asks for: post messages and DMs, read member names, and pick a channel. */
-export const SLACK_SCOPES = ["chat:write", "im:write", "users:read", "incoming-webhook"] as const;
+/** Bot scopes: post messages and DMs, read member names, pick a channel, and the /truezehn command. */
+export const SLACK_SCOPES = ["chat:write", "im:write", "users:read", "incoming-webhook", "commands"] as const;
 
 /** Slack app manifest, opened with Slack's "Create app from manifest" link. */
 export function slackManifest(origin: string) {
   return {
     display_information: { name: "TrueZehn", description: "Morning Briefs, check-in reminders and team updates from TrueZehn.", background_color: "#1c1c1a" },
-    features: { bot_user: { display_name: "TrueZehn", always_online: false } },
+    features: {
+      bot_user: { display_name: "TrueZehn", always_online: false },
+      slash_commands: [{ command: "/truezehn", url: `${origin}/api/integrations/slack/commands`, description: "Check in, post a goal update, or ask Zehn", usage_hint: "checkin | update | ask <question>", should_escape: false }],
+    },
     oauth_config: { redirect_urls: [`${origin}/api/integrations/slack/callback`], scopes: { bot: [...SLACK_SCOPES] } },
-    settings: { org_deploy_enabled: false, socket_mode_enabled: false, token_rotation_enabled: false },
+    settings: { interactivity: { is_enabled: true, request_url: `${origin}/api/integrations/slack/interactive` }, org_deploy_enabled: false, socket_mode_enabled: false, token_rotation_enabled: false },
   };
 }

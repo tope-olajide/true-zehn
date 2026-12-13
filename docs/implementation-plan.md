@@ -13,7 +13,9 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 - **Deferred production checks** (scheduled functions and the GitHub App only work on production): claim `/setup`
   with `INSTANCE_SETUP_TOKEN`; create the GitHub App from production and connect `tope-olajide/true-zehn`; a routine
   set for the next 15-minute slot shows "Sent" in Delivery history; delayed Async Workloads event fires;
-  `maintenance.daily` runs; a real-browser push arrives; Teams, Slack and email test messages arrive.
+  `maintenance.daily` runs; a real-browser push arrives; Teams, Slack and email test messages arrive; `/truezehn checkin`,
+  `update` and `ask` round trips from Slack (app recreated from the new manifest, Signing Secret saved); Linear OAuth app
+  registered, an organization connected, backfill imports and a completed issue arrives by webhook.
 - **Time trigger:** no later than Dec 14, 2026 12:00 PT (20:00 WAT), stop and run Task 35. The final production deploy
   lands before Dec 14 11:59 pm PT. No merges to `main` from then until Dec 18. Live and free through Dec 31.
 - **Testing approach (owner decision, Dec 13, for speed):** from Task 22, each task runs type checks, lint on changed
@@ -56,7 +58,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | | 26 | Recap stories, sharing, exports | Done (E2E batched) |
 | 9 Insights | 27 | Insights | Done (E2E batched) |
 | 10 Collaboration and integrations | 28 | Collaboration | Done (E2E batched) |
-| | 29 | Slack inbound and Linear | Planned |
+| | 29 | Slack inbound and Linear | Done (E2E batched; live round trips deferred) |
 | | 30 | Jira, Confluence, Asana, Notion | Planned |
 | | 31 | More connectors | Planned |
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Planned |
@@ -291,8 +293,8 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-025 | 7, 11 | In progress (manual records done; GitHub in 11) |
 | FR-026 | 7, 11 | In progress (capture idempotency key done; webhooks in 11) |
 | FR-027 | 10 | Done |
-| FR-028 | 29, 30 | Planned |
-| FR-029 | 16, 29 | In progress (outbound Slack and Teams done; Slack inbound in 29) |
+| FR-028 | 29, 30 | In progress (Linear done; Jira and Asana in 30) |
+| FR-029 | 16, 29 | Done |
 | FR-030 | 9, 17 | Done (link activity to goal from either side) |
 | FR-031 | 32 | Planned |
 | FR-032 | 19 | Done |
@@ -368,4 +370,4 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-102 | 25 | Done |
 | FR-103 | 24 | Done |
 | FR-104 | 27 | Done |
-| FR-105 | 29, 31, 33, 34 | Planned |
+| FR-105 | 29, 31, 33, 34 | In progress (Slack inbound commands done) |

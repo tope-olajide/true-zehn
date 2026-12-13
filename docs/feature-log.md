@@ -502,3 +502,26 @@ says where the feature lives, who can use it, and how.
 - **Replies notify** the person you replied to ("A reply to your comment").
 - **Privacy**: a discussion is exactly as visible as its record. Comments on a private record are
   seen only by its owner; someone who can't see the record can't open its discussion page.
+
+## Slack commands and Linear (Task 29)
+- **/truezehn in Slack** (after linking your Slack account in Settings → Notifications):
+  - `/truezehn checkin` opens a check-in form in Slack (what you did, what's next, blockers one per
+    line, team, who can see it), prefilled with today's check-in if you already wrote one. Your
+    reflection, energy and team answers are kept.
+  - `/truezehn update [goal name]` opens a goal update form for goals you own or contribute to
+    (status, progress, confidence, what moved). Followers are notified as usual.
+  - `/truezehn ask <question>` (or just `/truezehn <question>`) answers privately in Slack with
+    links to the records it cites. Same rules as Ask Zehn: only records you can see.
+  - Not linked yet? The reply tells you your Slack member ID and where to paste it.
+  - Every request is checked against Slack's signature; you act with exactly your TrueZehn role.
+- **Admin**: the Slack app form now also takes the Signing Secret; the manifest adds the command,
+  interactivity and the `commands` scope.
+- **Linear** (Integrations → Linear): a workspace admin connects the Linear organization. The last
+  12 months of completed issues import in the background, then new completions arrive within about
+  two minutes by webhook. Each becomes "Completed ENG-12: …" in Activity, credited to the assignee.
+  - People with the same verified email are matched automatically; **Member mapping** handles the
+    rest (unmapped work shows under "Linear").
+  - **Team for Linear work** keeps imported issues inside one team. **Sync now** and **Disconnect**
+    (revokes TrueZehn's access; history stays). Read-only: TrueZehn never writes to Linear.
+- **Admin → Integration apps → Linear**: the owner registers one Linear OAuth app (callback URL and
+  webhook URL are shown) and pastes its Client ID, Client Secret and webhook signing secret.

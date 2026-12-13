@@ -5,7 +5,7 @@ import { audit } from "@/server/audit";
 import { normalizeUsername } from "@/server/auth/rules";
 import { assertCan } from "@/server/authz/policy";
 import { getDb } from "@/server/db";
-import { channelLinks, channelPosts, emailCodes, integrationConnections, notificationDeliveries, notifications, passwordResetLinks, user, workspaceMembers } from "@/server/db/schema";
+import { channelLinks, channelPosts, emailCodes, integrationConnections, memberIdentityLinks, notificationDeliveries, notifications, passwordResetLinks, user, workspaceMembers } from "@/server/db/schema";
 import type { ChannelEvents } from "@/server/db/schema/integrations";
 import { ServiceError } from "@/server/errors";
 import { decrypt, encrypt, signState, verifyState } from "@/server/github/crypto";
@@ -53,12 +53,13 @@ export async function teardownEmail(ownerId: string): Promise<void> {
   await audit(getDb(), { actorId: ownerId, action: "instance.email.removed", targetType: "instance", targetId: "1" });
 }
 
-export async function setupSlackApp(ownerId: string, input: { clientId: string; clientSecret: string; appId: string | null }): Promise<void> {
+export async function setupSlackApp(ownerId: string, input: { clientId: string; clientSecret: string; appId: string | null; signingSecret: string }): Promise<void> {
   if (!/^\d{6,20}\.\d{6,20}$/.test(input.clientId.trim())) throw new ServiceError("The Client ID looks like 1234567890.1234567890 (Basic Information → App Credentials).", "clientId");
   if (!/^[a-f0-9]{32}$/i.test(input.clientSecret.trim())) throw new ServiceError("The Client Secret is 32 letters and numbers (click Show next to it in Slack).", "clientSecret");
   const appId = input.appId?.trim().toUpperCase() || null;
   if (appId && !/^A[A-Z0-9]{6,15}$/.test(appId)) throw new ServiceError("The App ID starts with A, like A07ABCDEF12.", "appId");
-  await saveSlackApp({ clientId: input.clientId.trim(), clientSecret: input.clientSecret.trim(), appId }, ownerId);
+  if (!/^[a-f0-9]{32}$/i.test(input.signingSecret.trim())) throw new ServiceError("The Signing Secret is 32 letters and numbers, just below the Client Secret (it checks /truezehn commands really come from Slack).", "signingSecret");
+  await saveSlackApp({ clientId: input.clientId.trim(), clientSecret: input.clientSecret.trim(), appId, signingSecret: input.signingSecret.trim() }, ownerId);
   await audit(getDb(), { actorId: ownerId, action: "instance.slack.configured", targetType: "instance", targetId: "1" });
 }
 
@@ -229,11 +230,19 @@ export async function linkMySlack(actor: Actor, rawId: string): Promise<string> 
   if (u.team_id && u.team_id !== c.installationId) throw new ServiceError("That member ID belongs to a different Slack workspace.", "slackId");
   const name = u.profile?.display_name || u.profile?.real_name || u.real_name || id.value;
   await upsertLink(actor, "slack", id.value, `@${name.slice(0, 60)} in ${c.accountLogin}`);
+  // Reverse lookup for /truezehn: Slack team and member ID to this person (one Slack account per member).
+  const db = getDb();
+  await db.delete(memberIdentityLinks).where(and(eq(memberIdentityLinks.workspaceId, actor.workspaceId), eq(memberIdentityLinks.provider, "slack"), eq(memberIdentityLinks.memberId, actor.memberId)));
+  await db
+    .insert(memberIdentityLinks)
+    .values({ workspaceId: actor.workspaceId, provider: "slack", externalLogin: `${c.installationId}:${id.value}`, memberId: actor.memberId })
+    .onConflictDoUpdate({ target: [memberIdentityLinks.workspaceId, memberIdentityLinks.provider, memberIdentityLinks.externalLogin], set: { memberId: actor.memberId } });
   return name;
 }
 
 export async function unlinkMine(actor: Actor, provider: "slack" | "teams"): Promise<void> {
   await getDb().delete(channelLinks).where(and(eq(channelLinks.memberId, actor.memberId), eq(channelLinks.provider, provider)));
+  if (provider === "slack") await getDb().delete(memberIdentityLinks).where(and(eq(memberIdentityLinks.workspaceId, actor.workspaceId), eq(memberIdentityLinks.provider, "slack"), eq(memberIdentityLinks.memberId, actor.memberId)));
 }
 
 export async function testMine(actor: Actor, channel: External) {
