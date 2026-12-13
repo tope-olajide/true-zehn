@@ -3,10 +3,12 @@ import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Wordmark } from "@/components/shell/wordmark";
 import { Button } from "@/components/ui/button";
 
-const links = [
-  { href: "#product", label: "Product" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#year-in-review", label: "Year in review" },
+export const MARKETING_LINKS = [
+  { href: "/features", label: "Features" },
+  { href: "/use-cases", label: "Use cases" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/docs", label: "Docs" },
+  { href: "/about", label: "About" },
 ];
 
 export function SiteHeader() {
@@ -19,10 +21,10 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {links.map((l) => (
+            {MARKETING_LINKS.map((l) => (
               <li key={l.href}>
                 <Button asChild variant="ghost" size="sm">
-                  <a href={l.href}>{l.label}</a>
+                  <Link href={l.href}>{l.label}</Link>
                 </Button>
               </li>
             ))}
@@ -38,6 +40,17 @@ export function SiteHeader() {
           </Button>
         </div>
       </div>
+      <nav aria-label="Main (small screens)" className="border-t md:hidden">
+        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 py-1">
+          {MARKETING_LINKS.map((l) => (
+            <li key={l.href}>
+              <Button asChild variant="ghost" size="sm">
+                <Link href={l.href}>{l.label}</Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

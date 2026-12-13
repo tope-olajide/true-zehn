@@ -629,3 +629,12 @@ says where the feature lives, who can use it, and how.
 - **Delete account** (Account): with your password. Owners of shared workspaces must hand over
   ownership first; workspaces where you were alone go with you.
 - Controls document for reviewers: `docs/security-controls.md`.
+
+## Website, pricing and user guides (Task 34b)
+- **Marketing pages** (static, no database): **Features**, **Use cases**, **Pricing**, **Docs** and
+  **About**, linked from a shared header and footer on every public page.
+- **Pricing**: **Free** is available now, with every feature, while TrueZehn is in testing (a
+  daily AI limit per person). **Pro** and **Business** are marked **Coming soon**, with prices to be
+  announced: higher limits, longer history, single sign-on, SCIM and per-workspace AI controls.
+- **Docs** at `/docs`: 11 guides from getting started to security, with previous/next links.
+- **README** rewritten: what TrueZehn does, how it uses each Netlify primitive, local setup, tests.

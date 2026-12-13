@@ -67,7 +67,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Done |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Done |
 | | 34 | Governance and enterprise administration | Done (export, deletion, retention, audit CSV, access review, session controls, two-factor, controls document). SSO, SCIM and a per-workspace AI switch: Planned. |
-| Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Planned (after the last slice, before 35) |
+| Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Done (plus /pricing: Free now, Pro and Business coming soon) |
 | Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
 
 ## Tasks and acceptance criteria

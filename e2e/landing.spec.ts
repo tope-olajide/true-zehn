@@ -12,10 +12,22 @@ test.describe("landing page (Task 3)", () => {
     }
   });
 
+  test("marketing pages, pricing and docs render without a database", async ({ page }) => {
+    for (const [path, h1] of [["/features", /one record you can trust/], ["/use-cases", /team's work makes sense/], ["/pricing", /Free while we test/], ["/about", /remembers, with receipts/], ["/docs", /How to use TrueZehn/], ["/docs/getting-started", /Getting started/]] as const) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(h1);
+    }
+    await page.goto("/pricing");
+    await expect(page.getByText("Available now")).toBeVisible();
+    await expect(page.getByText("Coming soon").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pro: coming soon" })).toBeDisabled();
+    const r = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  });
   test("every in-page link points at an existing section", async ({ page }) => {
     await page.goto("/");
     const hrefs = await page.locator('a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-    expect(hrefs.length).toBeGreaterThan(3);
+    expect(hrefs.length).toBeGreaterThan(0);
     for (const href of new Set(hrefs)) {
       await expect(page.locator(href), `${href} target`).toBeAttached();
     }

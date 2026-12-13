@@ -2,7 +2,6 @@ import {
   BellRingIcon,
   BookMarkedIcon,
   BotIcon,
-  CalendarRangeIcon,
   DatabaseIcon,
   GitBranchIcon,
   HistoryIcon,
@@ -15,9 +14,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { SampleBrief } from "@/components/marketing/sample-brief";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SourceBadge } from "@/components/shared/badges";
-import { Wordmark } from "@/components/shell/wordmark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -215,6 +214,25 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Pricing teaser */}
+        <section id="pricing" aria-labelledby="pricing-title" className="border-t bg-sidebar/60">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-12 sm:px-6 md:flex-row md:items-center">
+            <div className="flex flex-1 flex-col gap-1">
+              <h2 id="pricing-title" className="text-h2 font-semibold tracking-tight">
+                Free while we test. Pro and Business are coming soon.
+              </h2>
+              <p className="text-muted-foreground">Every feature is free today. Paid plans with higher limits, single sign-on and SCIM are on the way.</p>
+            </div>
+            <div className="flex gap-2">
+              <Button asChild>
+                <Link href="/register">Create your workspace</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/pricing">See pricing</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
         {/* Built on Netlify */}
         <section aria-labelledby="built-title" className="border-t">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center">
@@ -241,16 +259,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
-          <Wordmark className="text-foreground" />
-          <span className="flex items-center gap-1.5">
-            <CalendarRangeIcon className="size-4" aria-hidden />
-            Built for Netlify Unwrapped 2026
-          </span>
-          <span className="sm:ml-auto">MIT licensed</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
