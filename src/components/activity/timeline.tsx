@@ -1,6 +1,7 @@
 "use client";
 
 import { BotIcon, ExternalLinkIcon, PanelRightOpenIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { EvidenceDrawer } from "@/components/brief/evidence-drawer";
 import { SourceBadge, VisibilityBadge } from "@/components/shared/badges";
@@ -46,7 +47,9 @@ function Card({ item, slug, dates }: { item: TimelineItem; slug: string; dates: 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={kindVariant[item.kind]}>{KIND_LABELS[item.kind]}</Badge>
-          <span className="font-medium">{item.title}</span>
+          <Link href={`/w/${slug}/activity/${item.id}`} className="font-medium underline-offset-4 hover:underline">
+            {item.title}
+          </Link>
           {item.resolved ? <Badge variant="muted">Resolved</Badge> : null}
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
