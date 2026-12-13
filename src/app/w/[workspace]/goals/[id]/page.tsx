@@ -18,6 +18,8 @@ import { recentForLinking } from "@/server/activity/service";
 import { CADENCE_LABELS, explainProgress } from "@/server/goals/rules";
 import { getGoal } from "@/server/goals/service";
 import { goalStory, pendingSuggestions } from "@/server/goals/ai-service";
+import { learningForGoal, linkableLearning } from "@/server/library/service";
+import { LearningPick } from "@/components/library/learning-pick";
 import { StoryButton, SuggestionButtons, SuggestLinksButton } from "@/components/goals/goal-ai";
 import { AiLabel } from "@/components/shared/ai-label";
 import { goalFormOptions } from "@/server/goals/view";
@@ -36,7 +38,12 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
   const { goal: g, ancestors, children, updates, milestones, people, stakeholders, links } = data;
   const fmt = (d: Date) => formatDate(d, workspace.dateFormat, workspace.timezone, { withTime: true });
   const [opts, recent] = data.canManage || data.canUpdate ? await Promise.all([goalFormOptions(actor), recentForLinking(actor)]) : [null, []];
-  const [story, suggestions] = await Promise.all([goalStory(actor, g.id), data.canUpdate ? pendingSuggestions(actor, g.id) : Promise.resolve([])]);
+  const [story, suggestions, learned, linkableItems] = await Promise.all([
+    goalStory(actor, g.id),
+    data.canUpdate ? pendingSuggestions(actor, g.id) : Promise.resolve([]),
+    learningForGoal(actor, g.id),
+    data.canUpdate ? linkableLearning(actor, g.visibility) : Promise.resolve([]),
+  ]);
   const linkedIds = new Set(links.map((l) => l.id));
   const chrono = [...updates].reverse();
   const contributors = people.filter((p) => p.role === "contributor");
@@ -147,6 +154,7 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
               <TabsTrigger value="updates">Updates ({updates.length})</TabsTrigger>
               <TabsTrigger value="work">Linked work ({links.length})</TabsTrigger>
               <TabsTrigger value="decisions">Decision log ({decisions.length})</TabsTrigger>
+              <TabsTrigger value="learned">What we learned ({learned.length})</TabsTrigger>
               <TabsTrigger value="story">Story</TabsTrigger>
             </TabsList>
             <TabsContent value="updates" className="flex flex-col gap-4 pt-2">
@@ -248,6 +256,26 @@ async function Goal({ params }: { params: PageProps<"/w/[workspace]/goals/[id]">
                 </ol>
               ) : (
                 <p className="text-sm text-muted-foreground">Decisions linked to this goal appear here in order. Log a Decision and link it from Linked work.</p>
+              )}
+            </TabsContent>
+            <TabsContent value="learned" className="flex flex-col gap-4 pt-2">
+              {data.canUpdate && !archived ? (
+                <LearningPick slug={slug} goalId={g.id} items={linkableItems.filter((i) => !learned.some((l) => l.id === i.id))} />
+              ) : null}
+              {learned.length ? (
+                <ul className="flex flex-col divide-y">
+                  {learned.map((l) => (
+                    <li key={l.id} className="flex flex-col gap-1 py-2">
+                      <Link href={`/w/${slug}/library/${l.id}`} className="text-sm font-medium underline-offset-4 hover:underline">
+                        {l.title}
+                      </Link>
+                      <span className="text-xs text-muted-foreground">{l.ownerName}</span>
+                      {l.summary || l.excerpt ? <p className="line-clamp-2 text-sm text-muted-foreground">{l.summary ?? l.excerpt}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">Articles, books and notes linked to this goal appear here. Link them from the Library or above.</p>
               )}
             </TabsContent>
             <TabsContent value="story" className="flex flex-col gap-4 pt-2">

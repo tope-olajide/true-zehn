@@ -1,4 +1,4 @@
-import { FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, FlagIcon, ActivityIcon, AlertCircleIcon, CalendarCheckIcon, HistoryIcon, InfoIcon, ListTodoIcon, MoveRightIcon, PlaneLandingIcon, TargetIcon, UsersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -18,6 +18,7 @@ import { briefHistory, computeBrief, getSavedBrief, type BriefSnapshot } from "@
 import { requireWorkspace } from "@/server/workspaces/context";
 import { GoalProgress, GoalStatusBadge, RiskFlag } from "@/components/goals/goal-bits";
 import { myGoalsStrip, type GoalListRow } from "@/server/goals/service";
+import { readingNow } from "@/server/library/service";
 
 export const metadata: Metadata = { title: "Morning Brief" };
 
@@ -30,7 +31,8 @@ function greeting(hour: number): string {
   return "Good evening";
 }
 
-function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId }: {
+function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, today, meId, reading }: {
+  reading: { id: string; title: string }[] | null;
   goals: GoalListRow[] | null;
   today: string;
   meId: string;
@@ -78,6 +80,17 @@ function Sections({ slug, snap, dates, canWrite, pulse, focus, readOnly, goals, 
             ) : (
               <p className="text-sm text-muted-foreground">No goals yet. <Link href={`/w/${slug}/goals/new`} className="underline underline-offset-4">Add one</Link> to see its progress here.</p>
             )}
+          </SectionCard>
+        ) : null}
+        {reading?.length ? (
+          <SectionCard title="Continue reading" icon={BookOpenIcon} action={<Button asChild variant="ghost" size="sm"><Link href={`/w/${slug}/library?view=reading`}>Library</Link></Button>}>
+            <ul className="flex flex-col gap-2">
+              {reading.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/w/${slug}/library/${r.id}`} className="text-sm underline-offset-4 hover:underline">{r.title}</Link>
+                </li>
+              ))}
+            </ul>
           </SectionCard>
         ) : null}
         {focus ? (
@@ -129,7 +142,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
     return <Alert><InfoIcon /><AlertTitle>Team brief unavailable</AlertTitle><AlertDescription>You can only open briefs for teams you&apos;re on.</AlertDescription></Alert>;
   }
   const requestedDate = typeof sp.date === "string" && DATE.test(sp.date) && sp.date < live.today ? sp.date : null;
-  const [saved, history, goals] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor)]);
+  const [saved, history, goals, reading] = await Promise.all([getSavedBrief(actor, scopeKey, requestedDate ?? live.today), briefHistory(actor, scopeKey), myGoalsStrip(actor), readingNow(actor)]);
   const dates = live.dates;
   const tz = live.tz;
   const now = new Date();
@@ -214,7 +227,7 @@ async function Brief({ params, searchParams }: { params: PageProps<"/w/[workspac
       </header>
 
       {snap ? (
-        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} />
+        <Sections slug={slug} snap={snap} dates={dates} canWrite={canWrite} pulse={snap.pulse} focus={isPast || live.scope.teamId ? null : live.focus.map((f) => ({ id: f.id, text: f.text, done: Boolean(f.doneAt) }))} readOnly={isPast} goals={isPast || live.scope.teamId ? null : goals} today={live.today} meId={actor.memberId} reading={isPast || live.scope.teamId ? null : reading} />
       ) : (
         <p className="text-sm text-muted-foreground">No brief was saved for that day.</p>
       )}

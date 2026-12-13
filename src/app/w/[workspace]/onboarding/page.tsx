@@ -6,6 +6,8 @@ import { OnboardingProfileForm } from "@/components/people/profile-form";
 import { RoutineForm } from "@/components/settings/routine-form";
 import { routineValues } from "@/server/schedules/view";
 import { GoalForm } from "@/components/goals/goal-forms";
+import { CaptureForm } from "@/components/library/library-forms";
+import { listProjects, myTeams } from "@/server/activity/service";
 import { goalFormOptions } from "@/server/goals/view";
 import { actorToday } from "@/server/checkins/service";
 import { RoleStepForm, TeamStepForm } from "@/components/onboarding/onboarding-forms";
@@ -30,6 +32,7 @@ const stepCopy: Record<string, { title: string; description: string }> = {
   role: { title: "Your role", description: "One question so the defaults fit how you work." },
   profile: { title: "About you", description: "Your time zone and hours, so reminders and teammates respect your day." },
   routine: { title: "Your morning routine", description: "When your Morning Brief arrives and when TrueZehn reminds you to check in." },
+  learned: { title: "Capture something learned", description: "Save an article, a book, or a quick note about something you learned. It stays private unless you share it." },
   goal: { title: "Add a goal", description: "One thing you or your team is working towards. Updates and linked work build its journal." },
   done: { title: "You're set", description: "Your workspace is ready." },
 };
@@ -104,6 +107,9 @@ async function Onboarding({ params, searchParams }: { params: PageProps<"/w/[wor
         d={{ title: "", description: "", type: "goal", ownerMemberId: actor.memberId, teamId: teams[0]?.id ?? "", visibility: teams.length ? "team" : "workspace", progressMode: "manual", startValue: "", targetValue: "", unit: "", startDate: today, dueDate: "", cadence: "weekly" }}
       />
     );
+  } else if (current.id === "learned") {
+    const [teams, projects] = await Promise.all([myTeams(actor), listProjects(actor)]);
+    body = <CaptureForm slug={slug} teams={teams} projects={projects} onboarding={{ nextStep: next?.id ?? "done" }} />;
   } else if (current.id === "done") {
     const briefShipped = shippedModules().some((m) => m.id === "brief");
     body = (

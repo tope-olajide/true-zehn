@@ -39,6 +39,7 @@ export const NOTIFICATION_TYPES = [
   { id: "goal.update", category: "team_work", module: "goals", label: "An update on a goal you follow" },
   { id: "goal.added", category: "people", module: "goals", label: "You were made a goal's owner or contributor" },
   { id: "goal.update_due", category: "routine", module: "goals", label: "A goal update is due" },
+  { id: "learning.shared", category: "team_work", module: "library", label: "A teammate shared to the library" },
 ] as const satisfies readonly NotificationType[];
 export type NotificationTypeId = (typeof NOTIFICATION_TYPES)[number]["id"];
 
