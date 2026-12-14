@@ -1,0 +1,2514 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "76b95dfe-bf2c-4fde-90be-17a253321aaf",
+  "prevIds": [
+    "478452ca-3f09-4059-8540-51a8dbae8366"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_activities"
+      ],
+      "writes": [
+        "s|tbl|public.checkin_activities",
+        "n|tbl|public.checkin_activities",
+        "e|tbl|public.checkin_activities",
+        "n|rel|public.checkin_activities",
+        "n|type|public.checkin_activities"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_answers"
+      ],
+      "writes": [
+        "s|tbl|public.checkin_answers",
+        "n|tbl|public.checkin_answers",
+        "e|tbl|public.checkin_answers",
+        "n|rel|public.checkin_answers",
+        "n|type|public.checkin_answers"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_questions"
+      ],
+      "writes": [
+        "s|tbl|public.checkin_questions",
+        "n|tbl|public.checkin_questions",
+        "e|tbl|public.checkin_questions",
+        "n|rel|public.checkin_questions",
+        "n|type|public.checkin_questions",
+        "n|rel|public.checkin_questions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkins"
+      ],
+      "writes": [
+        "s|tbl|public.checkins",
+        "n|tbl|public.checkins",
+        "e|tbl|public.checkins",
+        "n|rel|public.checkins",
+        "n|type|public.checkins",
+        "n|rel|public.checkins_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "holidays"
+      ],
+      "writes": [
+        "s|tbl|public.holidays",
+        "n|tbl|public.holidays",
+        "e|tbl|public.holidays",
+        "n|rel|public.holidays",
+        "n|type|public.holidays",
+        "n|rel|public.holidays_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "leave_periods"
+      ],
+      "writes": [
+        "s|tbl|public.leave_periods",
+        "n|tbl|public.leave_periods",
+        "e|tbl|public.leave_periods",
+        "n|rel|public.leave_periods",
+        "n|type|public.leave_periods",
+        "n|rel|public.leave_periods_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_items"
+      ],
+      "writes": [
+        "s|tbl|public.plan_items",
+        "n|tbl|public.plan_items",
+        "e|tbl|public.plan_items",
+        "n|rel|public.plan_items",
+        "n|type|public.plan_items",
+        "n|rel|public.plan_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "team_highlights"
+      ],
+      "writes": [
+        "s|tbl|public.team_highlights",
+        "n|tbl|public.team_highlights",
+        "e|tbl|public.team_highlights",
+        "n|rel|public.team_highlights",
+        "n|type|public.team_highlights",
+        "n|rel|public.team_highlights_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "teams",
+        "checkin_days"
+      ],
+      "writes": [
+        "s|col|public.teams.checkin_days",
+        "n|col|public.teams.checkin_days",
+        "e|col|public.teams.checkin_days"
+      ],
+      "reads": [
+        "n|tbl|public.teams",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "teams",
+        "checkin_due_time"
+      ],
+      "writes": [
+        "s|col|public.teams.checkin_due_time",
+        "n|col|public.teams.checkin_due_time",
+        "e|col|public.teams.checkin_due_time"
+      ],
+      "reads": [
+        "n|tbl|public.teams",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "checkin_activities",
+        "checkin_activities_uq"
+      ],
+      "writes": [
+        "s|idx|public.checkin_activities_uq",
+        "n|idx|public.checkin_activities_uq",
+        "e|idx|public.checkin_activities_uq",
+        "n|rel|public.checkin_activities_uq"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_activities",
+        "n|sch|public",
+        "n|col|public.checkin_activities.checkin_id",
+        "n|col|public.checkin_activities.activity_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "checkin_answers",
+        "checkin_answers_uq"
+      ],
+      "writes": [
+        "s|idx|public.checkin_answers_uq",
+        "n|idx|public.checkin_answers_uq",
+        "e|idx|public.checkin_answers_uq",
+        "n|rel|public.checkin_answers_uq"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_answers",
+        "n|sch|public",
+        "n|col|public.checkin_answers.checkin_id",
+        "n|col|public.checkin_answers.question_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "checkin_questions",
+        "checkin_questions_team_idx"
+      ],
+      "writes": [
+        "s|idx|public.checkin_questions_team_idx",
+        "n|idx|public.checkin_questions_team_idx",
+        "e|idx|public.checkin_questions_team_idx",
+        "n|rel|public.checkin_questions_team_idx"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_questions",
+        "n|sch|public",
+        "n|col|public.checkin_questions.team_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "checkins",
+        "checkins_member_date_uq"
+      ],
+      "writes": [
+        "s|idx|public.checkins_member_date_uq",
+        "n|idx|public.checkins_member_date_uq",
+        "e|idx|public.checkins_member_date_uq",
+        "n|rel|public.checkins_member_date_uq"
+      ],
+      "reads": [
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.checkins.member_id",
+        "n|col|public.checkins.checkin_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "checkins",
+        "checkins_team_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.checkins_team_date_idx",
+        "n|idx|public.checkins_team_date_idx",
+        "e|idx|public.checkins_team_date_idx",
+        "n|rel|public.checkins_team_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.checkins.team_id",
+        "n|col|public.checkins.checkin_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "holidays",
+        "holidays_ws_date_uq"
+      ],
+      "writes": [
+        "s|idx|public.holidays_ws_date_uq",
+        "n|idx|public.holidays_ws_date_uq",
+        "e|idx|public.holidays_ws_date_uq",
+        "n|rel|public.holidays_ws_date_uq"
+      ],
+      "reads": [
+        "n|tbl|public.holidays",
+        "n|sch|public",
+        "n|col|public.holidays.workspace_id",
+        "n|col|public.holidays.holiday_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "leave_periods",
+        "leave_periods_member_idx"
+      ],
+      "writes": [
+        "s|idx|public.leave_periods_member_idx",
+        "n|idx|public.leave_periods_member_idx",
+        "e|idx|public.leave_periods_member_idx",
+        "n|rel|public.leave_periods_member_idx"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public",
+        "n|col|public.leave_periods.member_id",
+        "n|col|public.leave_periods.starts_on"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_items",
+        "plan_items_checkin_idx"
+      ],
+      "writes": [
+        "s|idx|public.plan_items_checkin_idx",
+        "n|idx|public.plan_items_checkin_idx",
+        "e|idx|public.plan_items_checkin_idx",
+        "n|rel|public.plan_items_checkin_idx"
+      ],
+      "reads": [
+        "n|tbl|public.plan_items",
+        "n|sch|public",
+        "n|col|public.plan_items.checkin_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "plan_items",
+        "plan_items_member_idx"
+      ],
+      "writes": [
+        "s|idx|public.plan_items_member_idx",
+        "n|idx|public.plan_items_member_idx",
+        "e|idx|public.plan_items_member_idx",
+        "n|rel|public.plan_items_member_idx"
+      ],
+      "reads": [
+        "n|tbl|public.plan_items",
+        "n|sch|public",
+        "n|col|public.plan_items.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "team_highlights",
+        "team_highlights_team_date_uq"
+      ],
+      "writes": [
+        "s|idx|public.team_highlights_team_date_uq",
+        "n|idx|public.team_highlights_team_date_uq",
+        "e|idx|public.team_highlights_team_date_uq",
+        "n|rel|public.team_highlights_team_date_uq"
+      ],
+      "reads": [
+        "n|tbl|public.team_highlights",
+        "n|sch|public",
+        "n|col|public.team_highlights.team_id",
+        "n|col|public.team_highlights.highlight_date"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_activities"
+      ],
+      "writes": [
+        "s|fk|public.checkin_activities.checkin_activities_checkin_id_checkins_id_fkey",
+        "n|fk|public.checkin_activities.checkin_activities_checkin_id_checkins_id_fkey",
+        "e|fk|public.checkin_activities.checkin_activities_checkin_id_checkins_id_fkey",
+        "n|con|public.checkin_activities.checkin_activities_checkin_id_checkins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_activities",
+        "n|sch|public",
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.checkin_activities.checkin_id",
+        "n|col|public.checkins.id",
+        "e|uniqueness|public.checkins.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_activities"
+      ],
+      "writes": [
+        "s|fk|public.checkin_activities.checkin_activities_activity_id_activities_id_fkey",
+        "n|fk|public.checkin_activities.checkin_activities_activity_id_activities_id_fkey",
+        "e|fk|public.checkin_activities.checkin_activities_activity_id_activities_id_fkey",
+        "n|con|public.checkin_activities.checkin_activities_activity_id_activities_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_activities",
+        "n|sch|public",
+        "n|tbl|public.activities",
+        "n|sch|public",
+        "n|col|public.checkin_activities.activity_id",
+        "n|col|public.activities.id",
+        "e|uniqueness|public.activities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_answers"
+      ],
+      "writes": [
+        "s|fk|public.checkin_answers.checkin_answers_checkin_id_checkins_id_fkey",
+        "n|fk|public.checkin_answers.checkin_answers_checkin_id_checkins_id_fkey",
+        "e|fk|public.checkin_answers.checkin_answers_checkin_id_checkins_id_fkey",
+        "n|con|public.checkin_answers.checkin_answers_checkin_id_checkins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_answers",
+        "n|sch|public",
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.checkin_answers.checkin_id",
+        "n|col|public.checkins.id",
+        "e|uniqueness|public.checkins.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_answers"
+      ],
+      "writes": [
+        "s|fk|public.checkin_answers.checkin_answers_question_id_checkin_questions_id_fkey",
+        "n|fk|public.checkin_answers.checkin_answers_question_id_checkin_questions_id_fkey",
+        "e|fk|public.checkin_answers.checkin_answers_question_id_checkin_questions_id_fkey",
+        "n|con|public.checkin_answers.checkin_answers_question_id_checkin_questions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_answers",
+        "n|sch|public",
+        "n|tbl|public.checkin_questions",
+        "n|sch|public",
+        "n|col|public.checkin_answers.question_id",
+        "n|col|public.checkin_questions.id",
+        "e|uniqueness|public.checkin_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_questions"
+      ],
+      "writes": [
+        "s|fk|public.checkin_questions.checkin_questions_workspace_id_workspaces_id_fkey",
+        "n|fk|public.checkin_questions.checkin_questions_workspace_id_workspaces_id_fkey",
+        "e|fk|public.checkin_questions.checkin_questions_workspace_id_workspaces_id_fkey",
+        "n|con|public.checkin_questions.checkin_questions_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_questions",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.checkin_questions.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkin_questions"
+      ],
+      "writes": [
+        "s|fk|public.checkin_questions.checkin_questions_team_id_teams_id_fkey",
+        "n|fk|public.checkin_questions.checkin_questions_team_id_teams_id_fkey",
+        "e|fk|public.checkin_questions.checkin_questions_team_id_teams_id_fkey",
+        "n|con|public.checkin_questions.checkin_questions_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkin_questions",
+        "n|sch|public",
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.checkin_questions.team_id",
+        "n|col|public.teams.id",
+        "e|uniqueness|public.teams.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkins"
+      ],
+      "writes": [
+        "s|fk|public.checkins.checkins_workspace_id_workspaces_id_fkey",
+        "n|fk|public.checkins.checkins_workspace_id_workspaces_id_fkey",
+        "e|fk|public.checkins.checkins_workspace_id_workspaces_id_fkey",
+        "n|con|public.checkins.checkins_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.checkins.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkins"
+      ],
+      "writes": [
+        "s|fk|public.checkins.checkins_team_id_teams_id_fkey",
+        "n|fk|public.checkins.checkins_team_id_teams_id_fkey",
+        "e|fk|public.checkins.checkins_team_id_teams_id_fkey",
+        "n|con|public.checkins.checkins_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.checkins.team_id",
+        "n|col|public.teams.id",
+        "e|uniqueness|public.teams.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "checkins"
+      ],
+      "writes": [
+        "s|fk|public.checkins.checkins_member_ws_fk",
+        "n|fk|public.checkins.checkins_member_ws_fk",
+        "e|fk|public.checkins.checkins_member_ws_fk",
+        "n|con|public.checkins.checkins_member_ws_fk"
+      ],
+      "reads": [
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.checkins.member_id",
+        "n|col|public.checkins.workspace_id",
+        "n|col|public.workspace_members.id",
+        "n|col|public.workspace_members.workspace_id",
+        "e|uniqueness|public.workspace_members.id.workspace_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "holidays"
+      ],
+      "writes": [
+        "s|fk|public.holidays.holidays_workspace_id_workspaces_id_fkey",
+        "n|fk|public.holidays.holidays_workspace_id_workspaces_id_fkey",
+        "e|fk|public.holidays.holidays_workspace_id_workspaces_id_fkey",
+        "n|con|public.holidays.holidays_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.holidays",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.holidays.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "leave_periods"
+      ],
+      "writes": [
+        "s|fk|public.leave_periods.leave_periods_workspace_id_workspaces_id_fkey",
+        "n|fk|public.leave_periods.leave_periods_workspace_id_workspaces_id_fkey",
+        "e|fk|public.leave_periods.leave_periods_workspace_id_workspaces_id_fkey",
+        "n|con|public.leave_periods.leave_periods_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.leave_periods.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "leave_periods"
+      ],
+      "writes": [
+        "s|fk|public.leave_periods.leave_periods_member_id_workspace_members_id_fkey",
+        "n|fk|public.leave_periods.leave_periods_member_id_workspace_members_id_fkey",
+        "e|fk|public.leave_periods.leave_periods_member_id_workspace_members_id_fkey",
+        "n|con|public.leave_periods.leave_periods_member_id_workspace_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.leave_periods",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.leave_periods.member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_items"
+      ],
+      "writes": [
+        "s|fk|public.plan_items.plan_items_workspace_id_workspaces_id_fkey",
+        "n|fk|public.plan_items.plan_items_workspace_id_workspaces_id_fkey",
+        "e|fk|public.plan_items.plan_items_workspace_id_workspaces_id_fkey",
+        "n|con|public.plan_items.plan_items_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plan_items",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.plan_items.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_items"
+      ],
+      "writes": [
+        "s|fk|public.plan_items.plan_items_checkin_id_checkins_id_fkey",
+        "n|fk|public.plan_items.plan_items_checkin_id_checkins_id_fkey",
+        "e|fk|public.plan_items.plan_items_checkin_id_checkins_id_fkey",
+        "n|con|public.plan_items.plan_items_checkin_id_checkins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plan_items",
+        "n|sch|public",
+        "n|tbl|public.checkins",
+        "n|sch|public",
+        "n|col|public.plan_items.checkin_id",
+        "n|col|public.checkins.id",
+        "e|uniqueness|public.checkins.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "plan_items"
+      ],
+      "writes": [
+        "s|fk|public.plan_items.plan_items_member_id_workspace_members_id_fkey",
+        "n|fk|public.plan_items.plan_items_member_id_workspace_members_id_fkey",
+        "e|fk|public.plan_items.plan_items_member_id_workspace_members_id_fkey",
+        "n|con|public.plan_items.plan_items_member_id_workspace_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.plan_items",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.plan_items.member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "team_highlights"
+      ],
+      "writes": [
+        "s|fk|public.team_highlights.team_highlights_workspace_id_workspaces_id_fkey",
+        "n|fk|public.team_highlights.team_highlights_workspace_id_workspaces_id_fkey",
+        "e|fk|public.team_highlights.team_highlights_workspace_id_workspaces_id_fkey",
+        "n|con|public.team_highlights.team_highlights_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.team_highlights",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.team_highlights.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "team_highlights"
+      ],
+      "writes": [
+        "s|fk|public.team_highlights.team_highlights_team_id_teams_id_fkey",
+        "n|fk|public.team_highlights.team_highlights_team_id_teams_id_fkey",
+        "e|fk|public.team_highlights.team_highlights_team_id_teams_id_fkey",
+        "n|con|public.team_highlights.team_highlights_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.team_highlights",
+        "n|sch|public",
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.team_highlights.team_id",
+        "n|col|public.teams.id",
+        "e|uniqueness|public.teams.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "checkin_activities",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "checkin_answers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "checkin_questions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "checkins",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "holidays",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "leave_periods",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "plan_items",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "team_highlights",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams",
+        "name": "checkin_days",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[1,2,3,4,5]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams",
+        "name": "checkin_due_time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'10:00'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_activities",
+        "name": "checkin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_activities",
+        "name": "activity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "checkin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "question_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "answer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "team_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "team_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkin_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "snoozed_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "progress",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "plan",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "blockers",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "learning",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "reflection",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "energy",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "visibility",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'team'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "submitted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "holiday_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "starts_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "ends_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "checkin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "carried_from_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "team_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "highlight_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "points",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "input_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "generated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_activities",
+        "name": "checkin_activities_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "checkin_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "activity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "checkin_answers_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "checkin_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "question_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "checkin_questions_team_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "team_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_member_date_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "checkin_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_team_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "team_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "checkin_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "holidays_ws_date_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "holiday_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "leave_periods_member_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_on",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_checkin_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "checkin_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_member_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "team_highlights_team_date_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "team_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "highlight_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_activities",
+        "name": "checkin_activities_checkin_id_checkins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "checkin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "checkins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_activities",
+        "name": "checkin_activities_activity_id_activities_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "activity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "activities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "checkin_answers_checkin_id_checkins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "checkin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "checkins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_answers",
+        "name": "checkin_answers_question_id_checkin_questions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "question_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "checkin_questions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "checkin_questions_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "checkin_questions_team_id_teams_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "team_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "teams",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_team_id_teams_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "team_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "teams",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_member_ws_fk",
+        "nameExplicit": true,
+        "columns": [
+          "member_id",
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id",
+          "workspace_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "holidays_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "leave_periods_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "leave_periods_member_id_workspace_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_checkin_id_checkins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "checkin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "checkins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_member_id_workspace_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "team_highlights_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "team_highlights_team_id_teams_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "team_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "teams",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkin_questions",
+        "name": "checkin_questions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "checkins",
+        "name": "checkins_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "holidays",
+        "name": "holidays_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leave_periods",
+        "name": "leave_periods_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "plan_items",
+        "name": "plan_items_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "team_highlights",
+        "name": "team_highlights_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

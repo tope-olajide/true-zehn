@@ -1,0 +1,286 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2c204277-1dc0-4395-975a-7303e9688172",
+  "prevIds": [
+    "d0726615-2cc7-468c-a1fd-d5752eed448b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "goal_journal_stories"
+      ],
+      "writes": [
+        "s|tbl|public.goal_journal_stories",
+        "n|tbl|public.goal_journal_stories",
+        "e|tbl|public.goal_journal_stories",
+        "n|rel|public.goal_journal_stories",
+        "n|type|public.goal_journal_stories",
+        "n|rel|public.goal_journal_stories_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "record_links",
+        "reason"
+      ],
+      "writes": [
+        "s|col|public.record_links.reason",
+        "n|col|public.record_links.reason",
+        "e|col|public.record_links.reason"
+      ],
+      "reads": [
+        "n|tbl|public.record_links",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "goal_journal_stories"
+      ],
+      "writes": [
+        "s|fk|public.goal_journal_stories.goal_journal_stories_goal_id_goals_id_fkey",
+        "n|fk|public.goal_journal_stories.goal_journal_stories_goal_id_goals_id_fkey",
+        "e|fk|public.goal_journal_stories.goal_journal_stories_goal_id_goals_id_fkey",
+        "n|con|public.goal_journal_stories.goal_journal_stories_goal_id_goals_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.goal_journal_stories",
+        "n|sch|public",
+        "n|tbl|public.goals",
+        "n|sch|public",
+        "n|col|public.goal_journal_stories.goal_id",
+        "n|col|public.goals.id",
+        "e|uniqueness|public.goals.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "goal_journal_stories"
+      ],
+      "writes": [
+        "s|fk|public.goal_journal_stories.goal_journal_stories_workspace_id_workspaces_id_fkey",
+        "n|fk|public.goal_journal_stories.goal_journal_stories_workspace_id_workspaces_id_fkey",
+        "e|fk|public.goal_journal_stories.goal_journal_stories_workspace_id_workspaces_id_fkey",
+        "n|con|public.goal_journal_stories.goal_journal_stories_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.goal_journal_stories",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.goal_journal_stories.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "goal_journal_stories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_links",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "goal_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "headline",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "paragraphs",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "input_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "generated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "goal_journal_stories_goal_id_goals_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "goal_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "goals",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "goal_journal_stories_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "goal_journal_stories",
+        "name": "goal_journal_stories_pkey",
+        "columns": [
+          "goal_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

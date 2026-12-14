@@ -1,0 +1,1118 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "12cc8498-4f6f-410d-8d6f-8651be083d9c",
+  "prevIds": [
+    "7f112947-e342-465f-89a0-6253987ca515"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_evidence"
+      ],
+      "writes": [
+        "s|tbl|public.memory_evidence",
+        "n|tbl|public.memory_evidence",
+        "e|tbl|public.memory_evidence",
+        "n|rel|public.memory_evidence",
+        "n|type|public.memory_evidence",
+        "n|rel|public.memory_evidence_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|tbl|public.memory_records",
+        "n|tbl|public.memory_records",
+        "e|tbl|public.memory_records",
+        "n|rel|public.memory_records",
+        "n|type|public.memory_records",
+        "n|rel|public.memory_records_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memory_evidence",
+        "memory_evidence_memory_idx"
+      ],
+      "writes": [
+        "s|idx|public.memory_evidence_memory_idx",
+        "n|idx|public.memory_evidence_memory_idx",
+        "e|idx|public.memory_evidence_memory_idx",
+        "n|rel|public.memory_evidence_memory_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memory_evidence",
+        "n|sch|public",
+        "n|col|public.memory_evidence.memory_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memory_evidence",
+        "memory_evidence_ref_idx"
+      ],
+      "writes": [
+        "s|idx|public.memory_evidence_ref_idx",
+        "n|idx|public.memory_evidence_ref_idx",
+        "e|idx|public.memory_evidence_ref_idx",
+        "n|rel|public.memory_evidence_ref_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memory_evidence",
+        "n|sch|public",
+        "n|col|public.memory_evidence.type",
+        "n|col|public.memory_evidence.ref_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memory_records",
+        "memory_ws_idx"
+      ],
+      "writes": [
+        "s|idx|public.memory_ws_idx",
+        "n|idx|public.memory_ws_idx",
+        "e|idx|public.memory_ws_idx",
+        "n|rel|public.memory_ws_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|col|public.memory_records.workspace_id",
+        "n|col|public.memory_records.status",
+        "n|col|public.memory_records.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memory_records",
+        "memory_supersedes_idx"
+      ],
+      "writes": [
+        "s|idx|public.memory_supersedes_idx",
+        "n|idx|public.memory_supersedes_idx",
+        "e|idx|public.memory_supersedes_idx",
+        "n|rel|public.memory_supersedes_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|col|public.memory_records.supersedes_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memory_records",
+        "memory_source_idx"
+      ],
+      "writes": [
+        "s|idx|public.memory_source_idx",
+        "n|idx|public.memory_source_idx",
+        "e|idx|public.memory_source_idx",
+        "n|rel|public.memory_source_idx"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|col|public.memory_records.source_type",
+        "n|col|public.memory_records.source_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_evidence"
+      ],
+      "writes": [
+        "s|fk|public.memory_evidence.memory_evidence_memory_id_memory_records_id_fkey",
+        "n|fk|public.memory_evidence.memory_evidence_memory_id_memory_records_id_fkey",
+        "e|fk|public.memory_evidence.memory_evidence_memory_id_memory_records_id_fkey",
+        "n|con|public.memory_evidence.memory_evidence_memory_id_memory_records_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_evidence",
+        "n|sch|public",
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|col|public.memory_evidence.memory_id",
+        "n|col|public.memory_records.id",
+        "e|uniqueness|public.memory_records.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_evidence"
+      ],
+      "writes": [
+        "s|fk|public.memory_evidence.memory_evidence_added_by_user_id_fkey",
+        "n|fk|public.memory_evidence.memory_evidence_added_by_user_id_fkey",
+        "e|fk|public.memory_evidence.memory_evidence_added_by_user_id_fkey",
+        "n|con|public.memory_evidence.memory_evidence_added_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_evidence",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.memory_evidence.added_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_records_workspace_id_workspaces_id_fkey",
+        "n|fk|public.memory_records.memory_records_workspace_id_workspaces_id_fkey",
+        "e|fk|public.memory_records.memory_records_workspace_id_workspaces_id_fkey",
+        "n|con|public.memory_records.memory_records_workspace_id_workspaces_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.workspaces",
+        "n|sch|public",
+        "n|col|public.memory_records.workspace_id",
+        "n|col|public.workspaces.id",
+        "e|uniqueness|public.workspaces.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_records_owner_member_id_workspace_members_id_fkey",
+        "n|fk|public.memory_records.memory_records_owner_member_id_workspace_members_id_fkey",
+        "e|fk|public.memory_records.memory_records_owner_member_id_workspace_members_id_fkey",
+        "n|con|public.memory_records.memory_records_owner_member_id_workspace_members_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.workspace_members",
+        "n|sch|public",
+        "n|col|public.memory_records.owner_member_id",
+        "n|col|public.workspace_members.id",
+        "e|uniqueness|public.workspace_members.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_records_team_id_teams_id_fkey",
+        "n|fk|public.memory_records.memory_records_team_id_teams_id_fkey",
+        "e|fk|public.memory_records.memory_records_team_id_teams_id_fkey",
+        "n|con|public.memory_records.memory_records_team_id_teams_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.memory_records.team_id",
+        "n|col|public.teams.id",
+        "e|uniqueness|public.teams.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_records_project_id_projects_id_fkey",
+        "n|fk|public.memory_records.memory_records_project_id_projects_id_fkey",
+        "e|fk|public.memory_records.memory_records_project_id_projects_id_fkey",
+        "n|con|public.memory_records.memory_records_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.memory_records.project_id",
+        "n|col|public.projects.id",
+        "e|uniqueness|public.projects.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_records_created_by_user_id_fkey",
+        "n|fk|public.memory_records.memory_records_created_by_user_id_fkey",
+        "e|fk|public.memory_records.memory_records_created_by_user_id_fkey",
+        "n|con|public.memory_records.memory_records_created_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.memory_records.created_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "memory_records"
+      ],
+      "writes": [
+        "s|fk|public.memory_records.memory_supersedes_fk",
+        "n|fk|public.memory_records.memory_supersedes_fk",
+        "e|fk|public.memory_records.memory_supersedes_fk",
+        "n|con|public.memory_records.memory_supersedes_fk"
+      ],
+      "reads": [
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|tbl|public.memory_records",
+        "n|sch|public",
+        "n|col|public.memory_records.supersedes_id",
+        "n|col|public.memory_records.id",
+        "e|uniqueness|public.memory_records.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memory_evidence",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "memory_records",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "ref_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "added_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "workspace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "fields",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "owner_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "team_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "project_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "visibility",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'team'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "topics",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "decided_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "review_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "supersedes_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "source_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "source_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "created_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_evidence_memory_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "memory_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_evidence_ref_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "ref_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_ws_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_supersedes_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "supersedes_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_source_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "source_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "source_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_evidence_memory_id_memory_records_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "memory_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memory_records",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_evidence_added_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "added_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_workspace_id_workspaces_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspace_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspaces",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_owner_member_id_workspace_members_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "workspace_members",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_team_id_teams_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "team_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "teams",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_project_id_projects_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "project_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_created_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_supersedes_fk",
+        "nameExplicit": true,
+        "columns": [
+          "supersedes_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memory_records",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_evidence",
+        "name": "memory_evidence_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memory_records",
+        "name": "memory_records_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

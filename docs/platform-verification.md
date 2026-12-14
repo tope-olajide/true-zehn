@@ -22,17 +22,17 @@ the `x-probe-token` header (value of `INSTANCE_SETUP_TOKEN`). They become Admin 
 | Probe | Local (`netlify dev`) | Deploy preview #1 | Production |
 |---|---|---|---|
 | Database: migrations apply | Pass | Pass (branch) | Pass (applied during first production deploy) |
-| Database: insert/select through Drizzle | Pass (`server` driver) | Pass (`serverless` driver) | Pending redeploy |
-| Database: tsvector generated column + GIN + `@@` | Pass | Pass | Pending redeploy |
-| Database: transaction commit and rollback (`pool`) | Pass | Pass | Pending redeploy |
-| Database: `pg_trgm`, `unaccent` available | Not in local emulator | **Available** | Pending redeploy |
-| Blobs: set, eventual get, strong get, delete | Hangs until linked | **Pass** (~220 ms total) | Pending redeploy |
-| AI Gateway: `claude-haiku-5-5` | Not tested | **Pass** (565 ms, 18 in / 4 out tokens) | Pending redeploy |
-| Deploy context at runtime | `dev` | **`deploy-preview`** (captured at build time) | Pending redeploy |
-| Async Workloads: immediate event | n/a | **Fail: `sendStatus: failed`, no `AWL_API_KEY`** (extension not installed) | Pending |
-| Async Workloads: 2-minute delayed event | n/a | n/a | Pending |
-| Async Workloads: cross-context event dropped | n/a | Pending | Pending |
-| `deploySucceeded` recorded in Blobs | n/a | Pending | Pending |
+| Database: insert/select through Drizzle | Pass (`server` driver) | Pass (`serverless` driver) | **Pass** (367 ms incl. wake) |
+| Database: tsvector generated column + GIN + `@@` | Pass | Pass | **Pass** |
+| Database: transaction commit and rollback (`pool`) | Pass | Pass | **Pass** |
+| Database: `pg_trgm`, `unaccent` available | Not in local emulator | **Available** | **Available** |
+| Blobs: set, eventual get, strong get, delete | Hangs until linked | **Pass** (~220 ms total) | **Pass** (~200 ms) |
+| AI Gateway: `claude-haiku-5-5` | Not tested | **Pass** (565 ms, 18 in / 4 out tokens) | **Pass** (543 ms) |
+| Deploy context at runtime (Next.js) | `dev` | **`deploy-preview`** | **`production`** |
+| Async Workloads: immediate event | n/a | **Pass** after API key added (ran ~3 s after send; preview #2) | Router delivered; result verified at CP2 |
+| Async Workloads: 2-minute delayed event | n/a | n/a (scheduler runs only in production) | Verify at CP2 |
+| Async Workloads: cross-context event dropped | n/a | **Pass** (production-tagged event dropped by preview) | Verify at CP2 |
+| `deploySucceeded` recorded in Blobs | n/a | n/a | **Pass** (`production-deploys/latest`) |
 | Code-based rate limits | n/a | Accepted by post-processing (2 rules) | Accepted (2 rules) |
 
 ## Incidents and decisions
@@ -55,7 +55,10 @@ the `x-probe-token` header (value of `INSTANCE_SETUP_TOKEN`). They become Admin 
 7. **Extensions.** Migrations never run `CREATE EXTENSION`. `pg_trgm` is available on Netlify and can be enabled in a
    later migration if fuzzy search needs it.
 8. **Local Blobs.** Blobs only works under `netlify dev` once the folder is linked; it hung before linking.
-9. **Local Netlify build on Windows** fails on a symlink permission (EPERM) inside the Next.js runtime; builds are
+9. **Standalone functions had no deploy context.** `CONTEXT` is missing at runtime in standalone Netlify functions too, so the workload saw `unknown` and dropped every event. `scripts/write-build-context.mjs` (npm `prebuild`) now writes the context into `build-context.generated.ts`, imported by both bundles.
+10. **Blobs `get` on a missing key hangs inside the Next.js runtime** (30 s function timeout) while `list` and existing keys return quickly. Rule for all later code: check with `list({ prefix })` or `getMetadata`, and wrap every Blobs read in a timeout.
+11. **Async Workloads API key.** The extension needs at least one API key (priority 1) at site or team level before events are accepted; scheduler interval set to 300 s.
+12. **Local Netlify build on Windows** fails on a symlink permission (EPERM) inside the Next.js runtime; builds are
    verified on Netlify deploy previews instead (free).
 
 ## Credits
@@ -65,3 +68,14 @@ the `x-probe-token` header (value of `INSTANCE_SETUP_TOKEN`). They become Admin 
 | Failed deploys (2) | 0 |
 | First successful production deploy (served 404) | 15 |
 | Deploy previews (3 builds) and probe calls | Small compute and AI (owner to read from Usage & billing) |
+
+## Task 3: landing page measurements
+
+| Measure | Result |
+|---|---|
+| First load (gzip, HTML + JS + CSS) | 246 KB (budget 300 KB) |
+| Page type | Static prerender, no database or AI calls |
+| axe (WCAG 2.2 A/AA), dark and light, desktop and mobile | 0 violations (local build) |
+| Lighthouse, local production build, mobile emulation | Accessibility 100, Best practices 100, SEO 100, Performance 77 to 97 across runs (LCP about 1.1 s; total blocking time 200 to 1,100 ms varies with local CPU load) |
+| Lighthouse on a deploy preview | Lower (Performance 62, SEO 60): previews add Netlify's toolbar script and a noindex header. Re-measure on production at CP3. |
+

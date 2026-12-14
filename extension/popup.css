@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; width: 340px; }
+main { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+h1 { font-size: 15px; margin: 0 0 6px; }
+label { font-weight: 600; font-size: 12px; margin-top: 4px; }
+label.row { display: flex; gap: 6px; align-items: center; font-weight: 400; }
+input[type="text"], input[type="url"], input[type="password"], textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #8884; border-radius: 6px; font: inherit; background: transparent; color: inherit; }
+button { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 0; background: #13786c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: progress; }
+button.link { background: none; color: inherit; text-decoration: underline; font-weight: 400; padding: 4px 0; align-self: flex-start; }
+#status { min-height: 1.4em; margin: 6px 0 0; }
+#status a { color: #13786c; }
+:focus-visible { outline: 2px solid #13786c; outline-offset: 2px; }
