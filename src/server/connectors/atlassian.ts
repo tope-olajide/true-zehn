@@ -133,7 +133,7 @@ export const jira: ProviderDef = {
     steps: [
       "Create an OAuth 2.0 integration in the Atlassian developer console (one app serves Jira and Confluence).",
       "Permissions: Jira API (read:jira-work, read:jira-user, manage:jira-webhook), Confluence API (read:confluence-content.summary, search:confluence), User identity API (read:me).",
-      "Authorization: OAuth 2.0 (3LO) with the callback URLs shown below.",
+      "Authorization: OAuth 2.0 (3LO) with the callback URL shown below (Jira and Confluence share it).",
       "Settings: copy the Client ID and Secret here. Jira webhooks are signed with that secret, so no separate webhook secret is needed.",
     ],
     needsWebhookSecret: false,

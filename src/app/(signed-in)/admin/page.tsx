@@ -109,7 +109,8 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
               </div>
               {APP_IDS.map((app) => {
                 const def = PROVIDERS[APPS[app].providers[0]];
-                const urls = APPS[app].providers.flatMap((pid) => [...(PROVIDERS[pid].oauth ? [{ label: `${PROVIDERS[pid].label} callback URL`, value: connectorRedirect(origin, pid) }] : [{ label: "Allowed origin", value: origin }]), ...(PROVIDERS[pid].webhook && pid !== "jira" && pid !== "asana" ? [{ label: `${PROVIDERS[pid].label} webhook URL`, value: connectorWebhook(origin, pid) }] : [])]);
+                const all = APPS[app].providers.flatMap((pid) => [...(PROVIDERS[pid].oauth ? [{ label: `${PROVIDERS[pid].label} callback URL`, value: connectorRedirect(origin, pid) }] : [{ label: "Allowed origin", value: origin }]), ...(PROVIDERS[pid].webhook && pid !== "jira" && pid !== "asana" ? [{ label: `${PROVIDERS[pid].label} webhook URL`, value: connectorWebhook(origin, pid) }] : [])]);
+                const urls = all.filter((u, i) => all.findIndex((x) => x.value === u.value) === i).map((u) => (all.filter((x) => x.value === u.value).length > 1 ? { ...u, label: "Callback URL" } : u));
                 return (
                   <div key={app} id={app} className="scroll-mt-20 border-t pt-4">
                     <ConnectorAppForm app={app} label={APPS[app].label} configured={Boolean(connApps[app])} steps={def.setup.steps} consoleUrl={def.setup.consoleUrl} urls={urls} notionToken={app === "notion" ? notionToken : undefined} />

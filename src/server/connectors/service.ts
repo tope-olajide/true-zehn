@@ -32,7 +32,10 @@ function stateSecret(): string {
   return s;
 }
 
-export const connectorRedirect = (origin: string, provider: ProviderId) => `${origin}/api/integrations/connect/${provider}/callback`;
+/** Atlassian allows one callback URL per app, so Confluence comes back on Jira's; the signed state says which. */
+const CALLBACK_AS: Partial<Record<ProviderId, ProviderId>> = { confluence: "jira" };
+export const callbackPath = (provider: ProviderId): ProviderId => CALLBACK_AS[provider] ?? provider;
+export const connectorRedirect = (origin: string, provider: ProviderId) => `${origin}/api/integrations/connect/${callbackPath(provider)}/callback`;
 export const connectorWebhook = (origin: string, provider: ProviderId) => `${origin}/api/webhooks/connect/${provider}`;
 
 export async function connectorApps(): Promise<Partial<Record<AppId, { clientId: string; createdAt: Date }>>> {
@@ -76,8 +79,15 @@ export async function connectUrl(actor: Actor, provider: ProviderId, origin: str
   return authorizeUrl(def, creds.clientId, connectorRedirect(origin, provider), state);
 }
 
-export async function completeConnect(input: { provider: ProviderId; state: string | null; code: string | null; origin: string; userId: string | null }): Promise<{ slug: string | null; result: "connected" | "expired" | "denied" | "failed" }> {
+export async function completeConnect(input: { provider: ProviderId; state: string | null; code: string | null; origin: string; userId: string | null }): Promise<{ slug: string | null; provider: ProviderId; result: "connected" | "expired" | "denied" | "failed" }> {
   const s = verifyState(input.state, stateSecret());
+  const stated = s?.purpose.startsWith("connect:") ? (s.purpose.slice(8) as ProviderId) : null;
+  const provider = stated && stated in PROVIDERS && callbackPath(stated) === input.provider ? stated : input.provider;
+  const r = await finishConnect({ ...input, provider }, s);
+  return { ...r, provider };
+}
+
+async function finishConnect(input: { provider: ProviderId; code: string | null; origin: string; userId: string | null }, s: ReturnType<typeof verifyState>): Promise<{ slug: string | null; result: "connected" | "expired" | "denied" | "failed" }> {
   if (!s || s.purpose !== `connect:${input.provider}` || !input.userId || s.user !== input.userId) return { slug: s?.ws ?? null, result: "expired" };
   if (!input.code) return { slug: s.ws, result: "denied" };
   const ws = await getMemberWorkspace(s.ws, input.userId);

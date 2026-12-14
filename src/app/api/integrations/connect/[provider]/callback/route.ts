@@ -14,5 +14,5 @@ export async function GET(request: Request, ctx: RouteContext<"/api/integrations
   const me = await getCurrentUser();
   if (!me) return NextResponse.redirect(`${origin}/sign-in?next=${encodeURIComponent(url.pathname + url.search)}`);
   const r = await completeConnect({ provider, state: url.searchParams.get("state"), code: url.searchParams.get("code"), origin, userId: me.id });
-  return NextResponse.redirect(r.slug ? `${origin}/w/${r.slug}/integrations?${provider}=${r.result}#${provider}` : `${origin}/app`);
+  return NextResponse.redirect(r.slug ? `${origin}/w/${r.slug}/integrations?${r.provider}=${r.result}#${r.provider}` : `${origin}/app`);
 }
