@@ -36,9 +36,9 @@ Each tool has a card with its status, **Connect**, recent syncs, **Sync now**, *
 - **Notion**: new pages shared with TrueZehn arrive as Progress. Admins can also pick a Notion page for recap exports.
 - **GitLab, Bitbucket, Azure DevOps**: merged merge requests or pull requests arrive as Shipped.
 - **Trello**: cards moved to a Done, Complete, Shipped or Released list.
-- **Shortcut** and **monday.com**: completed stories and items with Status "Done". You paste a token to connect.
-- **Bugsnag**: errors marked Fixed arrive as Progress. You paste a token.
 - **Zoom**: cloud recordings arrive as Progress with the share link.
+
+**Coming soon:** Shortcut, monday.com and Bugsnag.
 
 The smaller connectors sync daily, and 12 months of history import when you connect.
 

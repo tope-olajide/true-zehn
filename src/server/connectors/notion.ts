@@ -71,9 +71,14 @@ export const notion: ProviderDef = {
       } catch {
         return { kind: "reject", status: 400, reason: "Bad JSON" };
       }
-      if (typeof payload.verification_token === "string" && !hdrs.get("x-notion-signature")) {
-        // Kept only if no token is stored yet; the owner pastes it into Notion to activate the subscription.
-        if (!/^secret_[A-Za-z0-9]{20,}$/.test(payload.verification_token) || !(await s.saveHandshake(NOTION_TOKEN_KEY, payload.verification_token))) return { kind: "reject", status: 403, reason: "Unexpected verification" };
+      if (typeof payload.verification_token === "string" && Object.keys(payload).length === 1) {
+        // Notion signs this request with the token itself, so a signature header may be present.
+        // Kept only if no token is stored yet (a resend of the same token is fine); the owner pastes
+        // it into Notion to activate the subscription.
+        const vt = payload.verification_token;
+        if (!/^secret_[A-Za-z0-9_-]{20,}$/.test(vt)) return { kind: "reject", status: 403, reason: "Unexpected verification" };
+        const stored = await s.connectionSecret(NOTION_TOKEN_KEY);
+        if (stored !== vt && !(await s.saveHandshake(NOTION_TOKEN_KEY, vt))) return { kind: "reject", status: 403, reason: "Unexpected verification" };
         return { kind: "handshake", respond: new Response(null, { status: 200 }) };
       }
       const token = await s.connectionSecret(NOTION_TOKEN_KEY);

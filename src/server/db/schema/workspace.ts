@@ -159,7 +159,7 @@ export const instanceSettings = pgTable("instance_settings", {
   claimedAt: ts("claimed_at"),
   ownerUserId: text("owner_user_id").references(() => user.id, { onDelete: "set null" }),
   limits: jsonb()
-    .$type<{ dailySignups: number; totalSignups: number; aiActionsPerUserPerDay: number; monthlyAiCredits: number }>()
+    .$type<{ dailySignups: number; totalSignups: number; aiActionsPerUserPerDay: number; monthlyAiCredits: number; aiDefaultModel?: string; aiMaxStars?: number }>()
     .notNull()
     .default(sql`'{"dailySignups":2,"totalSignups":15,"aiActionsPerUserPerDay":30,"monthlyAiCredits":60}'::jsonb`),
   updatedAt: ts("updated_at").notNull().defaultNow(),

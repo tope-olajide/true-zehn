@@ -24,6 +24,8 @@ export const user = pgTable("user", {
   disabledAt: ts("disabled_at"),
   // two-factor plugin (Task 34)
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  // AI model picked in Settings → AI model (null = the instance default)
+  aiModel: text("ai_model"),
 });
 
 /** TOTP secret and backup codes (Better Auth two-factor plugin stores them encrypted). */

@@ -162,7 +162,7 @@ export async function generateBrief(
       await recordUsage({ workspaceId: actor.workspaceId, userId: user.id, feature: "brief", model: null, status: "blocked", detail: gate.reason });
     } else {
       try {
-        const res = await callModel({ system: SYSTEM_PROMPT, user: userPrompt(user.name, live.scope.teamId ? `team ${live.scope.label}` : "personal", live.packet), maxTokens: 500 });
+        const res = await callModel({ system: SYSTEM_PROMPT, user: userPrompt(user.name, live.scope.teamId ? `team ${live.scope.label}` : "personal", live.packet), maxTokens: 500, userId: user.id });
         const parsed = parseAiBrief(res.text, live.packet);
         model = res.model;
         if (parsed.ok) {

@@ -192,7 +192,7 @@ export async function generateRecap(actor: Actor, u: AiUser, input: { kind: "rec
         message = `${gate.reason} The story lists what happened.`;
       } else {
         try {
-          const res = await callModel({ system: CHAPTER_SYSTEM, user: chapterPrompt(title, periodLabel(input.period), metrics, moments), maxTokens: 900 });
+          const res = await callModel({ system: CHAPTER_SYSTEM, user: chapterPrompt(title, periodLabel(input.period), metrics, moments), maxTokens: 900, userId: u.id });
           const parsed = parseChapters(res.text, metrics, moments);
           await recordUsage({ workspaceId: actor.workspaceId, userId: u.id, feature: "recap", model: res.model, status: parsed.ok ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens, detail: parsed.ok ? undefined : parsed.reason });
           if (parsed.ok) {

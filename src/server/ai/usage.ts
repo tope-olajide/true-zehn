@@ -1,10 +1,21 @@
 import "server-only";
-import { and, count, eq, gte, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, sum } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { aiUsage, instanceSettings } from "@/server/db/schema";
 import { readFlags } from "@/server/platform/flags";
 import { utcDayStart } from "@/server/auth/rules";
 import { estimateCredits } from "@/server/brief/ai";
+import { priceOf } from "./catalog";
+
+/** Owner diagnostics: the last AI calls that weren't used (rejected, failed or blocked) and why. */
+export async function recentAiProblems(limit = 8) {
+  return getDb()
+    .select({ at: aiUsage.createdAt, feature: aiUsage.feature, model: aiUsage.model, status: aiUsage.status, detail: aiUsage.detail })
+    .from(aiUsage)
+    .where(inArray(aiUsage.status, ["rejected", "error", "blocked"]))
+    .orderBy(desc(aiUsage.createdAt))
+    .limit(limit);
+}
 
 export type AiLimits = { aiActionsPerUserPerDay: number; monthlyAiCredits: number };
 const DEFAULTS: AiLimits = { aiActionsPerUserPerDay: 30, monthlyAiCredits: 60 };
@@ -50,7 +61,8 @@ export async function recordUsage(entry: {
   outputTokens?: number;
   detail?: string;
 }): Promise<void> {
-  const credits = estimateCredits(entry.inputTokens ?? 0, entry.outputTokens ?? 0);
+  const price = entry.model && (entry.inputTokens || entry.outputTokens) ? await priceOf(entry.model) : { input: 1, output: 5 };
+  const credits = estimateCredits(entry.inputTokens ?? 0, entry.outputTokens ?? 0, price.input, price.output);
   await getDb()
     .insert(aiUsage)
     .values({ ...entry, inputTokens: entry.inputTokens ?? 0, outputTokens: entry.outputTokens ?? 0, estCredits: credits.toFixed(4), detail: entry.detail?.slice(0, 300) });

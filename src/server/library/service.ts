@@ -378,7 +378,7 @@ export async function summarizeLearningItem(actor: Actor, u: { id: string; isOwn
     return saveRules(gate.reason);
   }
   try {
-    const res = await callModel({ system: SUMMARY_SYSTEM, user: summaryUser(item, source), maxTokens: 700 });
+    const res = await callModel({ system: SUMMARY_SYSTEM, user: summaryUser(item, source), maxTokens: 700, userId: u.id });
     const parsed = parseSummary(res.text, source);
     await recordUsage({ workspaceId: actor.workspaceId, userId: u.id, feature: "learning_summary", model: res.model, status: parsed.ok ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens, detail: parsed.ok ? undefined : parsed.reason });
     if (!parsed.ok) return saveRules("The AI summary didn't pass our quote check.");

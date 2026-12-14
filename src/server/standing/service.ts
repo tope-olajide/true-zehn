@@ -77,7 +77,7 @@ async function writeAnswer(actor: Actor, ai: AiUser, q: Question, sources: Sourc
     return listing(`${gate.reason} The newest matching records:`);
   }
   try {
-    const res = await callModel({ system: ANSWER_SYSTEM, user: answerUser(q.question, packet, []), maxTokens: 600 });
+    const res = await callModel({ system: ANSWER_SYSTEM, user: answerUser(q.question, packet, []), maxTokens: 600, userId: ai.id });
     const checked = checkAnswer(res.text, packet.byRef);
     await recordUsage({ workspaceId: actor.workspaceId, userId: ai.id, feature: "standing", model: res.model, status: checked.status === "unverified" ? "rejected" : "ok", inputTokens: res.inputTokens, outputTokens: res.outputTokens });
     return { text: checked.text, status: checked.status, refs: checked.refs, model: res.model, packet };

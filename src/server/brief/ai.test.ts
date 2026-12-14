@@ -61,6 +61,17 @@ describe("@FR-011 output validation", () => {
   it("tolerates code fences around the JSON", () => {
     expect(parseAiBrief('```json\n{"headline":"Fine one","keyPoints":[{"text":"Point","evidence":["E1"]}]}\n```', p).ok).toBe(true);
   });
+  it("forgives formatting slips but never an unknown citation", () => {
+    const long = "x".repeat(300);
+    const r = parseAiBrief(JSON.stringify({ headline: long, key_points: [{ text: long, evidence: "[E1], e2" }, { text: "Point b", evidence: ["E1."] }, { text: "Point c", evidence: ["E2"] }, { text: "Point d", evidence: ["E1"] }] }), p);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.keyPoints).toHaveLength(3);
+      expect(r.value.keyPoints[0]!.evidenceIds).toEqual(["a", "b"]);
+      expect(r.value.headline.length).toBeLessThanOrEqual(140);
+    }
+    expect(parseAiBrief('{"headline":"Fine one","keyPoints":[{"text":"Point","evidence":["[E7]"]}]}', p).ok).toBe(false);
+  });
 });
 
 describe("@FR-090 credit estimate", () => {
