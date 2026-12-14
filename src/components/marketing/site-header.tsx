@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export const MARKETING_LINKS = [
   { href: "/features", label: "Features" },
+  { href: "/integrations", label: "Integrations" },
   { href: "/use-cases", label: "Use cases" },
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },

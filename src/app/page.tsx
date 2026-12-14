@@ -53,7 +53,7 @@ const extras: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: BellRingIcon,
     title: "Delivered where you are",
-    body: "In the app, as a browser notification, or in Teams and Slack. Quiet hours and focus mode respected.",
+    body: "In the app, as a browser notification, by email, or in Teams and Slack. Quiet hours and focus mode respected.",
   },
   {
     icon: BotIcon,
@@ -65,6 +65,15 @@ const extras: { icon: LucideIcon; title: string; body: string }[] = [
     title: "Standing Questions",
     body: "Ask once, get a fresh answer every week, with what's new since last time highlighted.",
   },
+];
+
+const integrationGroups = [
+  { id: "code", title: "Code", tools: ["GitHub", "GitLab", "Bitbucket", "Azure DevOps"] },
+  { id: "planning", title: "Planning", tools: ["Jira", "Linear", "Asana", "Trello"] },
+  { id: "knowledge", title: "Docs", tools: ["Confluence", "Notion"] },
+  { id: "time", title: "Calendars and meetings", tools: ["Google Calendar", "Outlook Calendar", "Zoom"] },
+  { id: "chat", title: "Chat", tools: ["Slack", "Microsoft Teams"] },
+  { id: "delivery", title: "Delivery", tools: ["Browser push", "Email"] },
 ];
 
 const chapters = [
@@ -181,6 +190,37 @@ export default function Home() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Integrations */}
+        <section id="integrations" aria-labelledby="integrations-title" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <h2 id="integrations-title" className="text-h1 font-semibold tracking-tight">
+                Your tools already know what happened. TrueZehn reads it to you.
+              </h2>
+              <p className="max-w-2xl text-muted-foreground">
+                Merged pull requests, closed tickets, new docs and days off flow in on their own, with a year of history on day one. Nobody retypes it into a status update, and your brief is ready at the time you choose.
+              </p>
+            </div>
+            <Button asChild variant="outline">
+              <Link href="/integrations">See all integrations</Link>
+            </Button>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {integrationGroups.map((g) => (
+              <Link key={g.title} href={`/integrations#${g.id}`} className="flex flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <span className="text-sm font-medium text-muted-foreground">{g.title}</span>
+                <span className="flex flex-wrap gap-1.5">
+                  {g.tools.map((t) => (
+                    <Badge key={t} variant="outline">
+                      {t}
+                    </Badge>
+                  ))}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
 
