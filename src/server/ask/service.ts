@@ -32,7 +32,7 @@ async function planAskQuery(actor: Actor, u: AiUser, question: string, filters: 
   const gate = await aiGate(u);
   if (!gate.allowed) return apply(base);
   try {
-    const res = await callModel({ system: PLAN_SYSTEM, user: planUser(question, today, myTeamsRows.map((t) => t.name), projects.map((p) => p.name)), maxTokens: 250 });
+    const res = await callModel({ system: PLAN_SYSTEM, user: planUser(question, today, myTeamsRows.map((t) => t.name), projects.map((p) => p.name)), maxTokens: 250, userId: u.id });
     await recordUsage({ workspaceId: actor.workspaceId, userId: u.id, feature: "ask_plan", model: res.model, status: "ok", inputTokens: res.inputTokens, outputTokens: res.outputTokens });
     return apply(parsePlan(res.text, myTeamsRows, projects, base));
   } catch (e) {
@@ -109,7 +109,7 @@ export async function* answerAskQuestion(actor: Actor, u: AiUser, prep: Prepared
   }
   let text = "";
   try {
-    for await (const ev of streamModel({ system: ANSWER_SYSTEM, user: answerUser(prep.question, packet, prep.history), maxTokens: 700 })) {
+    for await (const ev of streamModel({ system: ANSWER_SYSTEM, user: answerUser(prep.question, packet, prep.history), maxTokens: 700, userId: u.id })) {
       if ("text" in ev) {
         text += ev.text;
         yield { type: "delta", text: ev.text };

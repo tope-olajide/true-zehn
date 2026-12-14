@@ -102,7 +102,7 @@ export async function draftGoalUpdate(actor: Actor, u: AiUser, goalId: string): 
   if (!j.updates.length && !j.work.some((w) => safeForGoal(pg, w))) return fallback("There's no journal to draft from yet.");
   const packet = journalPacket(pg, j.updates, j.work.filter((w) => !since || w.when > since || j.work.length <= 10), j.milestones);
   const r = await gated(actor, u, "goal_draft", async () => {
-    const res = await callModel({ system: DRAFT_SYSTEM, user: draftUser(packet, since ? since.toISOString().slice(0, 10) : null), maxTokens: 600 });
+    const res = await callModel({ system: DRAFT_SYSTEM, user: draftUser(packet, since ? since.toISOString().slice(0, 10) : null), maxTokens: 600, userId: u.id });
     const parsed = parseDraft(res.text, packet, (t) => link(t.id));
     return { value: parsed.ok ? parsed.value : null, model: res.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens, reason: parsed.ok ? undefined : parsed.reason };
   });
@@ -168,7 +168,7 @@ export async function generateGoalJournalStory(actor: Actor, u: AiUser, goalId: 
   const [row] = await getDb().select({ inputHash: goalJournalStories.inputHash }).from(goalJournalStories).where(eq(goalJournalStories.goalId, g.id)).limit(1);
   if (row?.inputHash === inputHash) return { ok: true, message: "Nothing new in the journal, so no AI call was made." };
   const r = await gated(actor, u, "goal_story", async () => {
-    const res = await callModel({ system: STORY_SYSTEM, user: storyUser(packet), maxTokens: 900 });
+    const res = await callModel({ system: STORY_SYSTEM, user: storyUser(packet), maxTokens: 900, userId: u.id });
     const parsed = parseStory(res.text, packet);
     return { value: parsed.ok ? parsed.value : null, model: res.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens, reason: parsed.ok ? undefined : parsed.reason };
   });
@@ -206,7 +206,7 @@ export async function suggestRecordLinks(actor: Actor, u: AiUser, goalId: string
   let message: string | null = null;
   const { prompt, byRef } = linksUser(pg, candidates);
   const r = await gated(actor, u, "goal_links", async () => {
-    const res = await callModel({ system: LINKS_SYSTEM, user: prompt, maxTokens: 500 });
+    const res = await callModel({ system: LINKS_SYSTEM, user: prompt, maxTokens: 500, userId: u.id });
     const parsed = parseLinks(res.text, byRef);
     return { value: parsed.ok ? parsed.value : null, model: res.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens, reason: parsed.ok ? undefined : parsed.reason };
   });

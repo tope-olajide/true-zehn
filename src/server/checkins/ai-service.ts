@@ -43,7 +43,7 @@ export async function generateHighlights(actor: Actor, user: AiUser, teamId: str
     return { ok: false, message: gate.reason };
   }
   try {
-    const res = await callModel({ system: HIGHLIGHTS_SYSTEM, user: highlightsUser(day.team.name, packet), maxTokens: 500 });
+    const res = await callModel({ system: HIGHLIGHTS_SYSTEM, user: highlightsUser(day.team.name, packet), maxTokens: 500, userId: user.id });
     const parsed = parseHighlights(res.text, packet);
     await recordUsage({ workspaceId: actor.workspaceId, userId: user.id, feature: "highlights", model: res.model, status: parsed.ok ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens, detail: parsed.ok ? undefined : parsed.reason });
     if (!parsed.ok) return { ok: false, message: "The AI highlights didn't pass our evidence check. Read the check-ins below instead." };
@@ -68,7 +68,7 @@ export async function draftFromWork(actor: Actor, user: AiUser): Promise<{ progr
     return fallback(gate.reason);
   }
   try {
-    const res = await callModel({ system: DRAFT_SYSTEM, user: draftUser(items), maxTokens: 400 });
+    const res = await callModel({ system: DRAFT_SYSTEM, user: draftUser(items), maxTokens: 400, userId: user.id });
     const draft = parseDraft(res.text);
     await recordUsage({ workspaceId: actor.workspaceId, userId: user.id, feature: "checkin_draft", model: res.model, status: draft ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens });
     return draft ? { ...draft, source: "ai" } : fallback("The AI draft wasn't usable, so this lists your logged work.");

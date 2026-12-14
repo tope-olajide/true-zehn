@@ -75,7 +75,7 @@ export async function phraseMissing(actor: Actor, u: AiUser, list: DiscoveryView
   const gate = await aiGate(u);
   if (!gate.allowed) return;
   try {
-    const res = await callModel({ system: PHRASE_SYSTEM, user: `<notices>\n${JSON.stringify(missing.map((m) => m.title))}\n</notices>`, maxTokens: 400 });
+    const res = await callModel({ system: PHRASE_SYSTEM, user: `<notices>\n${JSON.stringify(missing.map((m) => m.title))}\n</notices>`, maxTokens: 400, userId: u.id });
     const texts = parsePhrases(res.text, missing);
     await recordUsage({ workspaceId: actor.workspaceId, userId: u.id, feature: "discovery", model: res.model, status: texts.some(Boolean) ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens });
     const rows = missing.flatMap((m, i) => (texts[i] ? [{ memberId: actor.memberId, key: m.key, text: texts[i]!, model: res.model }] : []));
@@ -219,7 +219,7 @@ export async function generatePack(actor: Actor, u: AiUser, teamId: string | nul
     const gate = await aiGate(u);
     if (gate.allowed) {
       try {
-        const res = await callModel({ system: PACK_SYSTEM, user: packPrompt(name, refs.map((r) => ({ ref: r.ref, section: r.section, title: r.title, detail: r.detail }))), maxTokens: 500 });
+        const res = await callModel({ system: PACK_SYSTEM, user: packPrompt(name, refs.map((r) => ({ ref: r.ref, section: r.section, title: r.title, detail: r.detail }))), maxTokens: 500, userId: u.id });
         const parsed = parseIntro(res.text, new Set(refs.map((r) => r.ref)));
         await recordUsage({ workspaceId: actor.workspaceId, userId: u.id, feature: "start_here", model: res.model, status: parsed.ok ? "ok" : "rejected", inputTokens: res.inputTokens, outputTokens: res.outputTokens });
         if (parsed.ok) {
