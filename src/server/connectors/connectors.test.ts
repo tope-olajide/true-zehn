@@ -103,6 +103,13 @@ describe("@FR-028 @FR-062 Notion import, webhook and export", () => {
   it("captures the verification token, then requires X-Notion-Signature", async () => {
     const hs = await notion.webhook!.verify(JSON.stringify({ verification_token: "secret_abcdefghijklmnopqrstuvwxyz" }), h({}), new URL("https://tz.example/x"), secrets());
     expect(hs.kind).toBe("handshake");
+    // Notion signs the verification request with the token itself; that must still be accepted.
+    const vt = ["secret", "x".repeat(40)].join("_");
+    const vraw = JSON.stringify({ verification_token: vt });
+    const vsig = `sha256=${createHmac("sha256", vt).update(vraw).digest("hex")}`;
+    expect((await notion.webhook!.verify(vraw, h({ "x-notion-signature": vsig }), new URL("https://tz.example/x"), secrets())).kind).toBe("handshake");
+    // "Resend token" sends the same token again once it's stored: still fine.
+    expect((await notion.webhook!.verify(vraw, h({ "x-notion-signature": vsig }), new URL("https://tz.example/x"), secrets({ [NOTION_TOKEN_KEY]: vt }))).kind).toBe("handshake");
     const raw = JSON.stringify({ id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", type: "page.created", workspace_id: "ws1", entity: { id: "p1", type: "page" } });
     const stored = { [NOTION_TOKEN_KEY]: "secret_token" };
     const sig = `sha256=${createHmac("sha256", "secret_token").update(raw).digest("hex")}`;

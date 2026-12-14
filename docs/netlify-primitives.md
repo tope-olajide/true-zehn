@@ -15,10 +15,18 @@ asleep on high-traffic paths (webhooks, agent posts) and run long jobs (GitHub b
 
 ## 1. Netlify AI Gateway
 
-**Setup.** No API key anywhere. On credit-based plans Netlify injects `ANTHROPIC_BASE_URL` and a
-key at runtime; the official `@anthropic-ai/sdk` picks them up. Model: `claude-haiku-5-5`
-(`TRUEZEHN_AI_MODEL` overrides). Code: `src/server/ai/gateway.ts` (`callModel`, `aiConfigured`).
-All calls are server-only (enforced by `src/server/ai/server-only.test.ts`).
+**Setup.** No API key anywhere. On credit-based plans Netlify injects each provider's base URL and
+key at runtime; the official SDKs (`@anthropic-ai/sdk`, `openai`, `@google/genai`) pick them up.
+Code: `src/server/ai/gateway.ts` (`callModel`, `streamModel`, `aiConfigured`). All calls are
+server-only (enforced by `src/server/ai/server-only.test.ts`).
+
+**Model choice.** `src/server/ai/catalog.ts` reads the live model list from
+`https://api.netlify.com/api/v1/ai-gateway/providers/detailed` (cached 6 hours), keeps text models
+from Anthropic, OpenAI and Gemini whose provider is injected on this deploy, and rates each 1 to 5
+stars from its token prices (`src/server/ai/models.ts`, unit-tested). Each person picks a model in
+**Settings → AI model** (`user.ai_model`); the owner sets the default and the star limit in
+**Admin → Usage & limits** (`instance_settings.limits`). Default: `claude-haiku-5-5`
+(`TRUEZEHN_AI_MODEL` overrides). The usage ledger prices each call at its model's rate.
 
 **Features that call the gateway**
 

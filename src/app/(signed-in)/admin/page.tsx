@@ -25,7 +25,7 @@ import { Progress } from "@/components/ui/progress";
 import { aiConfigured } from "@/server/ai/gateway";
 import { modelOptions, modelPolicy } from "@/server/ai/catalog";
 import { ModelPolicyForm, StarLegend } from "@/components/settings/model-picker";
-import { usageSummary } from "@/server/ai/usage";
+import { recentAiProblems, usageSummary } from "@/server/ai/usage";
 import { Badge } from "@/components/ui/badge";
 import { listRecentResetLinks } from "@/server/admin/reset-links";
 import { PageHeader } from "@/components/shared/page-header";
@@ -53,7 +53,7 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
     readFlags(),
     listRecentResetLinks(),
   ]);
-  const [usage, githubApp, push, email, slack, linearApp, connApps, notionToken, origin, models, policy] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack"), linearAppStatus(), connectorApps(), notionVerificationToken().catch(() => null), siteOrigin(), modelOptions(), modelPolicy()]);
+  const [usage, githubApp, push, email, slack, linearApp, connApps, notionToken, origin, models, policy, problems] = await Promise.all([usageSummary(), githubAppStatus(), pushAppStatus(), appStatus("resend"), appStatus("slack"), linearAppStatus(), connectorApps(), notionVerificationToken().catch(() => null), siteOrigin(), modelOptions(), modelPolicy(), recentAiProblems()]);
   const githubParam = typeof sp.github === "string" ? sp.github : null;
   const githubNotice =
     githubParam === "created"
@@ -149,6 +149,19 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
             </div>
             <AiLimitsForm perDay={usage.limits.aiActionsPerUserPerDay} monthly={usage.limits.monthlyAiCredits} />
           </div>
+          {problems.length ? (
+            <div className="mt-6 flex flex-col gap-2 border-t pt-4">
+              <p className="text-sm font-medium">Recent AI calls that weren&apos;t used</p>
+              <ul className="flex flex-col gap-1 text-xs text-muted-foreground" aria-label="Recent AI problems">
+                {problems.map((p, i) => (
+                  <li key={i}>
+                    {p.at.toISOString().slice(0, 16).replace("T", " ")} UTC · {p.feature} · {p.model ?? "no model"} · {p.status}
+                    {p.detail ? `: ${p.detail}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div id="ai-model" className="mt-6 flex scroll-mt-20 flex-col gap-3 border-t pt-4">
             <p className="text-sm font-medium">AI models</p>
             <p className="text-xs text-muted-foreground">People pick their own model in Settings → AI model, up to the limit here. The list and prices come live from Netlify AI Gateway ({models.length} text models on this deploy).</p>

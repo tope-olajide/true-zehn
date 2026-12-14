@@ -69,6 +69,31 @@ const outputSchema = z.object({
 
 export type AiBrief = { headline: string; keyPoints: { text: string; evidenceIds: string[] }[] };
 
+/** "[E1]", "e1", "E1." all mean E1. Anything that still isn't a provided ref is rejected later. */
+const normRef = (ref: string) => ref.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+const clip = (v: unknown, max: number) => (typeof v === "string" && v.trim().length > max ? `${v.trim().slice(0, max - 1).trimEnd()}…` : v);
+
+/**
+ * Forgives harmless formatting slips (a long sentence, a 4th point, a 4th citation, "evidence" as a
+ * single string, "key_points") so a good, fully cited brief isn't thrown away. Citations are never
+ * relaxed: every one must still be a ref that was provided.
+ */
+function lenient(v: unknown): unknown {
+  if (!v || typeof v !== "object") return v;
+  const o = v as Record<string, unknown>;
+  const pts = (o.keyPoints ?? o.key_points ?? o.points) as unknown;
+  return {
+    headline: clip(o.headline, 140),
+    keyPoints: Array.isArray(pts)
+      ? pts.slice(0, 3).map((p) => {
+          const q = (p ?? {}) as Record<string, unknown>;
+          const ev = q.evidence ?? q.refs ?? q.citations;
+          return { text: clip(q.text ?? q.point, 220), evidence: (Array.isArray(ev) ? ev : typeof ev === "string" ? ev.split(/[,\s]+/) : []).filter((x) => typeof x === "string" && x.trim()).slice(0, 3) };
+        })
+      : pts,
+  };
+}
+
 /** Parses the model's reply. Returns an error reason instead of throwing, so callers can fall back. */
 export function parseAiBrief(raw: string, packet: Packet): { ok: true; value: AiBrief } | { ok: false; reason: string } {
   const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
@@ -78,11 +103,11 @@ export function parseAiBrief(raw: string, packet: Packet): { ok: true; value: Ai
   } catch {
     return { ok: false, reason: "The model's reply wasn't valid JSON." };
   }
-  const r = outputSchema.safeParse(parsed);
+  const r = outputSchema.safeParse(lenient(parsed));
   if (!r.success) return { ok: false, reason: "The model's reply didn't match the expected shape." };
   const keyPoints: AiBrief["keyPoints"] = [];
   for (const p of r.data.keyPoints) {
-    const ids = p.evidence.map((ref) => packet.byRef.get(ref.trim()));
+    const ids = p.evidence.map((ref) => packet.byRef.get(normRef(ref)));
     if (ids.some((id) => !id)) return { ok: false, reason: "The model cited evidence that wasn't provided." };
     keyPoints.push({ text: p.text, evidenceIds: [...new Set(ids as string[])] });
   }

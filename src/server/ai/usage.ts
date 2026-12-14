@@ -1,11 +1,21 @@
 import "server-only";
-import { and, count, eq, gte, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, sum } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { aiUsage, instanceSettings } from "@/server/db/schema";
 import { readFlags } from "@/server/platform/flags";
 import { utcDayStart } from "@/server/auth/rules";
 import { estimateCredits } from "@/server/brief/ai";
 import { priceOf } from "./catalog";
+
+/** Owner diagnostics: the last AI calls that weren't used (rejected, failed or blocked) and why. */
+export async function recentAiProblems(limit = 8) {
+  return getDb()
+    .select({ at: aiUsage.createdAt, feature: aiUsage.feature, model: aiUsage.model, status: aiUsage.status, detail: aiUsage.detail })
+    .from(aiUsage)
+    .where(inArray(aiUsage.status, ["rejected", "error", "blocked"]))
+    .orderBy(desc(aiUsage.createdAt))
+    .limit(limit);
+}
 
 export type AiLimits = { aiActionsPerUserPerDay: number; monthlyAiCredits: number };
 const DEFAULTS: AiLimits = { aiActionsPerUserPerDay: 30, monthlyAiCredits: 60 };

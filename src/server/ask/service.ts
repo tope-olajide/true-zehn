@@ -9,7 +9,7 @@ import { askConversations, askMessages, teams, teamMembers, type AskCitation, ty
 import { ServiceError } from "@/server/errors";
 import type { Actor } from "@/server/workspaces/service";
 import { ANSWER_SYSTEM, answerUser, checkAnswer, coverageNote, mergeSources, PLAN_SYSTEM, parsePlan, planUser, rulesPlan, sourcesPacket, type Source } from "./rules";
-import { ALL_TYPES, expandLinks, fetchByIds, searchAll } from "./search";
+import { ALL_TYPES, expandLinks, fetchByIds, recentAll, searchAll } from "./search";
 
 type AiUser = { id: string; isOwner: boolean };
 export type AskFilters = { from: string | null; to: string | null; teamId: string | null; projectId: string | null; source: string | null; actorType: "human" | "agent" | null; types: SourceType[] };
@@ -63,8 +63,11 @@ export async function prepareAsk(actor: Actor, u: AiUser, input: { question: str
   const plan = await planAskQuery(actor, u, question, input.filters);
   await db.insert(askMessages).values({ conversationId, role: "user", content: question, plan });
   const { sources: hits, types } = await searchAll(actor, plan, 8);
+  // Broad questions ("what shipped last week?") match few words, because records rarely say
+  // "shipped": add the newest records in the asked time range and types, as Standing Questions do.
+  const recent = hits.length < 4 ? await recentAll(actor, plan, 6) : [];
   const linked = await expandLinks(actor, hits.slice(0, 8), 6);
-  const sources = mergeSources(hits.slice(0, 14), linked, 20).map((s) => ({ ...s, href: `/w/${actor.workspaceSlug}${s.href}` }));
+  const sources = mergeSources([...hits.slice(0, 14), ...recent.map((r) => ({ ...r, score: 0 }))], linked, 20).map((s) => ({ ...s, href: `/w/${actor.workspaceSlug}${s.href}` }));
   return { conversationId, question, plan, sources, coverage: coverageNote(plan, sources, types.length ? types : ALL_TYPES), history };
 }
 
