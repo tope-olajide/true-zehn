@@ -60,44 +60,161 @@ of the team's work. Then it gives that record back to people in the forms they n
 | Good work goes unseen | **Recaps** for any week, month, quarter or year, where every number is counted from records and links to them. A private **contribution record** for each person, and **Insights** with no rankings of people. |
 | AI that guesses | AI in TrueZehn only sees records the reader is allowed to see. Every sentence must cite one, or the whole answer is rejected and a rules-based summary is shown instead. |
 
-## What's inside
+## A morning with TrueZehn
 
-- **Morning Brief:** a headline and three key points, each citing its evidence. It is written at
-  your chosen time, follows your quiet hours and focus mode, and makes no new AI call when nothing
-  has changed.
-- **Check-ins:** progress, plan and blockers. Team highlights are written from the day's check-ins,
-  with a link to each person's check-in.
-- **Goal Journals:** objectives and key results whose progress rolls up the tree. Updates with
-  confidence levels and images, AI drafts you edit, and a goal's story written from its own updates
-  and linked work.
-- **Learning Library:** save articles and PDFs, highlight and reflect. AI summaries whose key ideas
-  must quote the text. Capture from a bookmarklet, a browser extension, the share menu or imports.
-- **Memory:** decisions, lessons and processes, with full-text search across everything you can see.
-- **Ask Zehn:** answers that stream in with numbered sources, plus **Standing Questions** answered
-  on a schedule (for example, "What's blocking the platform team?" every Monday).
-- **Team knowledge:** the blocker radar, an opt-in expertise map, and the Start here pack.
-- **Recaps:** story mode, period comparisons, share links that never expose private records, and
-  PDF, Markdown and Notion export.
-- **Insights:** nine trends with previous-period comparisons, plain definitions, experiment
-  markers, saved views and custom metrics.
-- **Collaboration:** comments, replies, reactions and @mentions that only reach people who can see
-  the record, and a notification centre with per-channel preferences.
-- **Your choice of AI model:** each person picks the model that writes their brief, answers and
-  drafts, from the live list of models Netlify AI Gateway offers (Anthropic, OpenAI and Google).
-  Each model shows a 1 to 5 star rating for how fast it uses credits, and the credits a typical
-  brief costs. The instance owner sets the default model and the costliest model people may pick.
-- **Integrations:** GitHub, GitLab, Bitbucket, Azure DevOps, Linear, Jira, Confluence, Asana,
-  Notion, Trello and Zoom; Slack (with `/truezehn checkin`, `update` and `ask`) and Microsoft
-  Teams; Google and Outlook calendars for time off. Coming soon: Shortcut, monday.com and Bugsnag.
-- **For builders:** scoped API keys, a REST API (OpenAPI at `/api/v1/openapi.json`), signed
-  outbound webhooks, custom sources for any tool that can send JSON, an **MCP server** for Claude
-  Code, Cursor, VS Code and Kiro, a one-file **CLI**, and AI agents as teammates with their own
-  access.
-- **Security and governance:** private, team and workspace visibility on every record, two-factor
-  sign-in, access review, export, retention rules, workspace and account deletion, and an audit
-  log. TrueZehn is not SOC 2 certified; SSO and SCIM are planned.
+TrueZehn is built to be the first tab a team opens each day. A typical morning:
+
+1. At 08:30, your phone shows a push notification: **your Morning Brief is ready**.
+2. The brief's headline says two pull requests merged overnight and one teammate is waiting on
+   you. Each point links to the record behind it.
+3. You open the blocker, reply in its discussion, and mark the brief reviewed.
+4. You check in from Slack with `/truezehn checkin` in under a minute.
+5. Before a design meeting, you ask Zehn "Why did we choose Postgres for search?" and get the
+   recorded decision, cited, in seconds.
+
+## Everything in the sidebar
+
+### Your day
+
+- **Home:** your workspace at a glance, with a "Finish setting up" prompt until onboarding is done
+  and quick links to your teams, profile and settings.
+- **Morning Brief** (`/today`): a headline and up to three key points, each citing its evidence,
+  then the details: what needs you, what moved since your last working day, your action items and
+  what your teams plan next. **Why am I seeing this?** on every item explains the ranking. Switch
+  between your brief and your team's, read **Earlier briefs** (saved daily and never rewritten),
+  and catch up with **Since you were away**. **Worth knowing** adds heads-ups, such as "there's a
+  recorded decision about this", a teammate doing similar work, or a blocker waiting on you for
+  3+ days.
+- **Check-ins:** progress, plan and blockers in a minute, from the app or Slack. Follow up on your
+  last plan (Done, Carry over or Drop), or let AI draft your check-in from the work you logged.
+  Name the person you're waiting on and the blocker goes to the top of their brief. Team leads can
+  add up to 5 custom questions and set check-in days. The **team view** shows everyone's check-in
+  as written, with AI **Team highlights** that link to each check-in. Reminders skip holidays,
+  leave and calendar time off.
+- **Activity:** the team's timeline, grouped by day: everything imported from your tools plus work
+  logged by hand. Views for All, Mine and My teams; filters for dates, team, person, project,
+  category, source, and people or agents. Filters live in the address, so a filtered view can be
+  shared, and **Saved views** keep them by name. Every item has its own page with links,
+  reactions and a discussion.
+- **Goal Journals:** goals and OKRs whose progress rolls up from key results. Updates in Markdown
+  with images and a confidence level, an **AI draft** from linked work that you edit, a suggested
+  "Looks at risk" flag, milestones, contributors and followers. The **Story** tab writes the goal's
+  story from its own updates and linked work, and **Suggest links** proposes recent work to link,
+  which you confirm or dismiss.
+- **Library:** save articles, links, PDFs and notes. Read in a clean reader, save highlights,
+  write reflections (private by default), and get an AI summary whose key ideas must quote the
+  text. Capture from the bookmarklet, the browser extension, Android's share menu, bookmark and
+  file imports, or RSS and Atom feeds. Link what you read to goals, and set a private reading
+  goal.
+- **Memory:** decisions, lessons and processes, saved on purpose with templates (context,
+  alternatives, rationale and consequences for a decision). Attach evidence from work, goals and
+  the Library. **Replace with a new version** keeps the old record, marked "Replaced", so the
+  reasoning is never lost. Every goal gets a decision log.
+- **Ask Zehn:** ask in plain English and follow up like a conversation. Answers stream in with
+  numbered sources, and an answer whose citations don't match its sources is flagged. Your
+  question history is private, and good answers can be saved or turned into a memory.
+- **Insights:** nine trends: Delivery, Goals, Blockers (including median days to clear), Check-in
+  rhythm, Learning, Decisions, Collaboration across teams, Focus balance and Agent contributions.
+  Each shows the change against the previous period, a chart you can read as a table, **How this
+  was counted**, and **See the records**. Add experiment markers ("Async standups from Oct 1"),
+  saved views and custom metrics. Totals only, never a ranking of people.
+- **Recaps:** a recap for any week, month, quarter, year or custom range, for you, a team or the
+  workspace. Every number is counted from records the whole audience can see, and AI chapters may
+  only use those numbers. Play it as a full-screen **story**, compare two periods, export PDF,
+  Markdown or Notion, or create a share link with a preview card. Your private **contribution
+  record** collects your own evidence for reviews, and a private weekly recap of your work can arrive at the end of each week.
+
+### Your team
+
+- **Projects:** every project with the work you can see in it, and a page per project.
+- **Team knowledge:** a **Start here** pack per team for newcomers (goals that matter now,
+  decisions to know, how we work, recently shipped, worth reading, who to ask), with an optional
+  AI welcome. The **blocker radar** shows open blockers by age and who's waiting on whom. The
+  **expertise map** is opt-in: people list topics they can help with.
+- **Standing Questions:** ask once and get a fresh, cited answer on a schedule, such as "What's
+  blocking the platform team?" every Monday, with what changed since last time. Share a question
+  with your team or workspace, and each subscriber gets an answer from what they can see.
+- **Search:** full-text search across work, check-ins, goals, goal updates, the Library and Memory.
+- **Teams & People:** nested teams up to four levels, open or private, a people directory with
+  local times and working hours, and an org chart. Each team page shows members, focus this week,
+  what shipped, decisions and open blockers.
+- **Integrations:** connect the tools below; each has a status, recent syncs, **Sync now**, member
+  mapping and a team setting.
+- **Settings:** your profile, morning routine (brief time, days, reminders, weekly recap),
+  notifications (per category and channel, quiet hours, focus mode and snooze), your **AI model**,
+  agents, API keys and webhooks, and for admins: workspace settings, members and roles, invites,
+  delivery problems, data and access, and the audit log.
+
+### Around the app
+
+- **Notification centre** and the bell: every notification in one place, each linking to its
+  record.
+- **Jump menu** (Ctrl or Cmd + K): go to any page, person, team or project, or log work.
+- **Discussions** on every record: comments, one level of replies, reactions and @mentions. A
+  discussion is exactly as visible as its record.
+- **Onboarding:** a few steps for the workspace, your team, your role, your working hours, your
+  morning routine, a first goal and something learned.
+- **Account:** name, email verification, password, two-factor sign-in, signing out other sessions and
+  account deletion.
+- **Instance admin** (owner only): platform health, sign-up limits, AI limits and the model
+  policy, cost controls, password reset links, and the integration apps.
+- **Public pages:** shared recaps at `/r/<token>` (read-only, with story mode and PDF), plus
+  Features, Integrations, Use cases, Pricing, Docs and About.
+
+### For builders
+
+- Scoped API keys (`tzak_…`) and a REST API, documented at `/api/v1/openapi.json`.
+- Signed outbound webhooks with retries, and **custom sources** for any tool that can send JSON.
+- An **MCP server** at `/api/mcp` for Claude Code, Cursor, VS Code and Kiro, with an agent briefing
+  and a drift check that warns when a plan conflicts with a recorded decision.
+- A one-file **CLI**, and **AI agents as teammates** with their own role, tokens and check-ins.
+
+### Security and governance
+
+Private, team and workspace visibility on every record; two-factor sign-in; access review; export;
+retention rules; workspace and account deletion; and an audit log. TrueZehn is not SOC 2
+certified; SSO and SCIM are planned.
 
 User guides: `/docs` in the app (source in [`content/docs`](content/docs)).
+
+---
+
+## Integrations: your tools, in one brief
+
+Connect a tool once and its work flows into Activity, the Morning Brief, Ask Zehn and every recap.
+Connecting imports the last 12 months, so TrueZehn knows your team from day one. Browse them at
+[`/integrations`](https://truezehn.netlify.app/integrations).
+
+| Tool | What it brings to your morning |
+|---|---|
+| **GitHub** | Opened and merged pull requests, closed issues and published releases, without bots, drafts or "not planned" issues. The app is created in one click from a manifest, with read-only permissions, and new work arrives within about two minutes. |
+| **GitLab** | Merged merge requests, credited to their author. |
+| **Bitbucket** | Merged pull requests, credited to their author. |
+| **Azure DevOps** | Completed pull requests, credited to their author. |
+| **Jira** | Issues moved to Done, with a link back and credit to the assignee. TrueZehn registers Jira's webhooks itself and renews them before they expire. |
+| **Linear** | Completed issues, credited to the assignee, arriving within about two minutes. |
+| **Asana** | Completed tasks, credited to the assignee, with live updates for up to 10 projects. |
+| **Trello** | Cards moved to a Done, Complete, Shipped or Released list, credited to whoever moved them. |
+| **Confluence** | New pages, credited to the author. One Atlassian app serves Jira and Confluence. |
+| **Notion** | New pages you share with TrueZehn, and nothing else. Recaps can also be exported to a Notion page. |
+| **Google Calendar** and **Outlook Calendar** | Each person's out-of-office and all-day time-off events become time off, so check-in reminders and the brief skip those days. Nothing else is read. |
+| **Zoom** | Cloud recordings of your meetings, with their share link. |
+| **Slack** | Decisions and shipped work posted to a channel, notifications and the brief as DMs, and `/truezehn checkin`, `update` and `ask`, acting with your own permissions. |
+| **Microsoft Teams** | Channel posts and personal notifications through a Teams workflow, with no Microsoft app registration. |
+| **Browser push** | Notifications on phones and computers, even when TrueZehn is closed, following quiet hours and focus mode. |
+| **Email (Resend)** | The brief, notifications, digests, invites and password resets, sent only to confirmed addresses. |
+
+Every connector follows the same rules:
+- **Read-only:** TrueZehn never writes to your tools, except the Notion recap export you ask for.
+- **The right person gets credit:** people are matched by verified email where the tool provides
+  it, and admins map the rest.
+- **Privacy:** a tool's work can be limited to one team, credentials are stored encrypted, and
+  webhooks are checked against their signatures.
+- **Nothing counted twice:** redelivered events and overlapping imports are stored once.
+- **Your history stays:** disconnecting stops new work, and what was imported remains.
+
+Coming soon: Shortcut, monday.com and Bugsnag.
+
 
 ---
 
