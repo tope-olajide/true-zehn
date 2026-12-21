@@ -6,8 +6,7 @@ Every morning, TrueZehn tells each person what changed, what needs them and what
 Over months and years, it keeps what the team decided, learned and shipped, and answers questions
 about it with a citation on every sentence.
 
-**Live:** https://truezehn.netlify.app · Built on Netlify for **Netlify Unwrapped 2026** (Work
-tools) · Free while in testing; Pro and Business plans are coming soon (`/pricing`) · MIT licensed
+**Live:** https://truezehn.netlify.app · Built on Netlify · Free while in testing; Pro and Business plans are coming soon (`/pricing`) · MIT licensed
 
 ---
 
@@ -334,7 +333,7 @@ Full detail, with file paths: [`docs/netlify-primitives.md`](docs/netlify-primit
 
 ## Try it
 
-1. Open https://truezehn.netlify.app and sign in with the judge account from the submission form.
+1. Open https://truezehn.netlify.app, create a free workspace (a username and password is all you need) and sign in.
 2. Start on **Today** to read the Morning Brief, then open a citation to see the record behind it.
 3. Ask Zehn something like "What did we ship this week?".
 4. Look through **Activity**, **Goals**, **Memory** and **Recaps**, then open a recap in story mode.

@@ -1,13 +1,12 @@
 # TrueZehn: Revised Product Specification
 
-**Hackathon:** Netlify Unwrapped 2026, Week 2 (Dec 8 to 14, 2026)
-**Theme entered:** Work tools ("Something your team will open every morning")
-**Featured primitive named on the submission:** Netlify AI Gateway
+**Positioning:** a work tool your team opens every morning
+**Lead AI primitive:** Netlify AI Gateway
 **Persistent foundation:** Netlify Database
 **Status:** Approved by the product owner and PM on Dec 8, 2026
 
 This document revises the original specification without replacing it. The original stays unchanged at
-[Chronicle_Product_Specification_Netlify_Unwrapped_2026.md](./Chronicle_Product_Specification_Netlify_Unwrapped_2026.md)
+[Chronicle_Product_Specification.md](./Chronicle_Product_Specification.md)
 and is referenced here as "original spec §X". Where the two differ, this document wins.
 
 Related documents:
@@ -31,10 +30,10 @@ turns it into recaps, from a weekly review to a full year in review.
 
 Tagline: **Make the work visible. Keep what the team learns. Tell the story.**
 
-One-line submission description: *Your team's daily briefing and long-term memory: what changed, what matters, what you
+One-line description: *Your team's daily briefing and long-term memory: what changed, what matters, what you
 learned, and the story of your year.*
 
-### Why it fits Work tools
+### Why it works as a daily work tool
 
 - The Morning Brief is the front door. It is scheduled, personal, and delivered where people already are (in-app,
   browser push, Teams, Slack, and email once configured).
@@ -63,7 +62,7 @@ updates, and recap narratives, always with evidence links.
 
 ## 3. Feature names
 
-These names are mandatory in the UI, docs, and submission.
+These names are mandatory in the UI and docs.
 
 | Module | Name |
 |---|---|
@@ -84,13 +83,13 @@ use "Wrapped" or copy the branding, layouts, or copy of Steady, Spotify, Linear,
 
 ## 4. How each Netlify primitive powers the product
 
-| Primitive | Responsibility | Visible proof for judges |
+| Primitive | Responsibility | Where you can see it |
 |---|---|---|
 | Netlify AI Gateway | Writes the Morning Brief, check-in drafts, Team highlights, cited Ask Zehn answers, Standing Question deliveries, learning summaries, Goal Journal drafts and stories, link suggestions, recap chapters, contribution records, and the Start here pack | Every AI output shows an AI label with the model and time, a "View evidence" control, and a Regenerate action that calls the gateway live |
 | Netlify Database | Stores every workspace record: members, teams, activity, check-ins, goals, updates, learning, memory, AI outputs with evidence, notifications, schedules, deliveries, recaps | Records survive refresh, appear across modules, and are traceable from every AI statement back to stored rows |
 
 Netlify Blobs (buffers, snapshots, uploads, counters) and Async Workloads (delayed and retried jobs) support the two
-featured primitives. They are not named on the submission.
+main primitives.
 
 ## 5. Modules and navigation
 
@@ -206,7 +205,7 @@ Original priorities (P0, P1, P2) are kept for reference. Delivery order follows 
 | FR-088 | Disabled accounts and disconnected channels stop deliveries and show why | 15, 16 |
 | FR-089 | DST-safe, version-stamped scheduling with daily reconciliation | 14 |
 | FR-090 | Operator cost controls: AI quotas, monthly AI budget, sign-up caps, low-power mode, usage page | 4, 8 |
-| FR-091 | Judge access: judge accounts, resettable demo workspace, read-only live workspace, demo labelling | 6, 11 |
+| FR-091 | Demo access: a Member account for reviewers, a read-only live workspace | 6, 11 |
 | FR-092 | Username/password sign-in, admin-issued reset links, email features gated on email setup | 4, 5, 16 |
 | FR-093 | Instance setup token for the owner; encrypted integration credentials entered in-app; guided setup | 4, 11 |
 | FR-094 | Morning Brief layers: headline, 3 key points, sections (Your attention, What moved, What's next, Action items, Your goals, Standing answers), details on demand | 7, 8 |
@@ -226,30 +225,24 @@ Full acceptance criteria for every requirement are in the [implementation plan](
 
 ## 7. Free-plan operating model
 
-TrueZehn is built, submitted, judged, and kept live through Dec 31, 2026 on Netlify's Free plan, with no paid services.
+TrueZehn is built and kept live on Netlify's Free plan, with no paid services.
 
 - 300 credits per month, hard limit. If they run out, every project on the Netlify team pauses.
 - No upgrades, credit packs, auto-recharge, purchased domains, or paid APIs. The app runs on its free
   `*.netlify.app` address.
 - The database should sleep whenever nobody is using the app. Public pages, webhooks, and timers are designed not to wake
   it (see [architecture §4](./architecture.md#4-cost-firewall)).
-- Development uses the local database from `netlify dev`. Only three production deploys are planned before the deadline.
+- Development uses the local database from `netlify dev`. Production deploys are kept few, because each one uses credits.
 - In-app owner controls: AI quotas, a monthly AI budget, sign-up caps, and a low-power mode switch that never needs a
   redeploy.
 
 The budget and daily routine are in [credit-budget.md](./operations/credit-budget.md).
 
-## 8. Judge access
-
-- The submission form includes a `judge` username and a generated password.
-- The judge lands in **Northstar Studio**, a fictional sample workspace with a full year of coherent history
-  (January to mid-December 2026). Every sample record is labelled "Sample", and a banner on every page says the
-  workspace is sample data.
-- The judge also sees **TrueZehn build (live)**, a read-only workspace synced from the real
-  `tope-olajide/true-zehn` repository through the real GitHub App, including real check-ins posted by TrueZehn's own
-  build agent.
-- Judges never need to connect GitHub, Slack, Teams, or email. Integrations they could connect show their true status.
-- An owner-only "Reset demo data" action restores the sample workspace.
+## 8. Demo access
+- The owner can register an ordinary Member account for reviewers and share its username and password.
+- A reviewer sees the workspace like any member. A read-only **TrueZehn build (live)** workspace can be synced from the real
+  `tope-olajide/true-zehn` repository through the real GitHub App.
+- Reviewers never need to connect GitHub, Slack, Teams, or email. Integrations they could connect show their true status.
 
 ## 9. Integration honesty rules
 

@@ -1,13 +1,13 @@
 # TrueZehn
 ## Product Requirements & Experience Specification
-### Netlify Unwrapped 2026 — Track 2: Work Tools or Year in Review
+### Work tools and year in review
 
 **Working product name:** TrueZehn  
 **Tagline:** Make the work visible. Keep what the team learns. Tell the story.  
 **Product type:** Team work intelligence, organizational memory, and year-in-review workspace  
 **Primary audience:** Startups, software teams, product teams, and distributed teams  
 **Document status:** Product and implementation specification for design and engineering handoff  
-**Hackathon primitive requirements:** Netlify AI Gateway + Netlify Database (both are core to the product)
+**Core Netlify primitives:** Netlify AI Gateway + Netlify Database (both are core to the product)
 
 ---
 
@@ -63,15 +63,11 @@ Most tools are optimized for one part of this chain. TrueZehn makes the chain it
 
 ---
 
-# 2. Hackathon Fit and Non-Negotiable Requirements
+# 2. Core Technologies and Non-Negotiable Requirements
 
-TrueZehn is designed for **Netlify Unwrapped Track 2: Work tools or year in review**.
+TrueZehn is a work tool a team opens every morning. It is built on Netlify and must be new, publicly accessible and free to use.
 
-The official Track 2 window is **December 8, 2026, 12:00 a.m. PT through December 14, 2026, 11:59 p.m. PT**. For Lagos/Nigeria time (WAT, UTC+1), the submission deadline converts to **Tuesday, December 15, 2026, 8:59 a.m. WAT**. Netlify’s official clock and published rules govern the contest.
-
-The official rules require the app to be new (created on or after December 1, 2026), deployed on Netlify, publicly accessible and free to use through December 31, 2026, and to use at least one featured primitive for a core feature. If a login is required, test credentials must be included with the submission. Judges score **creativity, meaningful use of the Netlify primitive, and polish equally**. After the Track 2 deadline, do not publish a new production deploy until winners are announced, unless Netlify requests a change.
-
-TrueZehn should use **both required technologies meaningfully**:
+TrueZehn should use **both core technologies meaningfully**:
 
 ### Netlify Database — the persistent source of truth
 
@@ -81,12 +77,10 @@ Netlify Database stores the workspace, members, connected sources, normalized ac
 
 AI Gateway powers the generation and refinement of daily briefings, evidence-backed Echoes answers, learning summaries, decision connections, and recap narratives. TrueZehn must visibly demonstrate these AI features in the product. AI Gateway usage must happen server-side, and generated material must be persisted in Netlify Database with links to its evidence.
 
-**Judging strategy:** Make it immediately obvious to a judge that Netlify Database is powering the live workspace and that Netlify AI Gateway is generating useful, source-grounded outputs. The app should not merely mention these technologies in an About page.
+**Visibility:** Make it obvious that Netlify Database is powering the live workspace and that Netlify AI Gateway is generating useful, source-grounded outputs. The app should not merely mention these technologies in an About page.
 
 Official references:
 
-- Netlify Unwrapped: https://www.netlify.com/unwrapped/
-- Official rules: https://www.netlify.com/unwrapped/rules/
 - Netlify AI Gateway: https://docs.netlify.com/build/ai-gateway/overview/
 - Netlify Database: https://docs.netlify.com/build/data-and-storage/netlify-database/
 
@@ -176,7 +170,7 @@ The lower sidebar contains **Integrations**, **Team & Members**, and **Settings*
 
 ## 5.1 Public landing page
 
-The landing page should communicate the product in seconds and let a judge enter the demo immediately.
+The landing page should communicate the product in seconds and let a visitor enter the demo immediately.
 
 **Suggested layout:**
 
@@ -496,15 +490,15 @@ Settings are separated by category; do not put every switch into one giant form.
 - **Privacy & data:** Export, retention, delete data, private fields, public share controls.
 - **Security:** Session controls, access review, audit history; future SSO/SAML/SCIM.
 - **AI controls:** AI features on/off, allowed data categories, generated-content retention, model choice where exposed, usage safeguards.
-- **Billing/plan:** Future paid tiers; for the hackathon build, this can be omitted or clearly disabled.
+- **Billing/plan:** Future paid tiers; for the first release, this can be omitted or clearly disabled.
 
 ---
 
 # 6. Full Feature Requirements
 
-The following requirements describe the complete product direction. Priority labels separate the hackathon release from the subsequent roadmap.
+The following requirements describe the complete product direction. Priority labels separate the first release from the subsequent roadmap.
 
-Priority key: **P0** = required for the hackathon’s core vertical slice; **P1** = next product release; **P2** = later platform/enterprise capability.
+Priority key: **P0** = required for the first release’s core vertical slice; **P1** = next product release; **P2** = later platform/enterprise capability.
 
 ## 6.1 Workspace and identity
 
@@ -615,13 +609,13 @@ Priority key: **P0** = required for the hackathon’s core vertical slice; **P1*
 
 ---
 
-# 7. Hackathon Build Scope: The Vertical Slice to Ship
+# 7. First Release Scope: The Vertical Slice to Ship
 
-The complete product is ambitious. The hackathon build should be a coherent, working vertical slice that demonstrates the product’s signature experience rather than a set of disconnected mock screens.
+The complete product is ambitious. The first release should be a coherent, working vertical slice that demonstrates the product’s signature experience rather than a set of disconnected mock screens.
 
 ## 7.1 The minimum impressive end-to-end journey
 
-A judge should be able to:
+A new user should be able to:
 
 1. Open TrueZehn and enter a clearly labelled sample workspace without needing an external account.
 2. See an attractive Today briefing generated from real rows stored in Netlify Database.
@@ -634,11 +628,11 @@ A judge should be able to:
 9. Open a visually memorable year-in-review/period recap and navigate its chapters.
 10. Publish a read-only recap link or download/share a recap card.
 
-At least one real connector should be implemented if feasible—GitHub is the recommended first connector. If real OAuth is not completed in the hackathon window, the app must still have a genuinely functional manual capture workflow and an obviously labelled sample workspace; do not represent seeded events as live integrations.
+At least one real connector should be implemented if feasible—GitHub is the recommended first connector. If real OAuth is not completed in the first release, the app must still have a genuinely functional manual capture workflow and an obviously labelled sample workspace; do not represent seeded events as live integrations.
 
 ## 7.2 P0 feature boundary
 
-**Build for judging:**
+**Build for the first release:**
 
 - Demo workspace and seeded, coherent sample data.
 - Authentication or an explicit read-only demo path plus a test account for write interactions.
@@ -663,7 +657,7 @@ At least one real connector should be implemented if feasible—GitHub is the re
 - Formal SOC 2 programme, SSO/SAML, and SCIM.
 - PDF rendering if the interactive story is not yet polished.
 
-The roadmap retains these features; this boundary prevents the hackathon submission from becoming a collection of half-working integrations.
+The roadmap retains these features; this boundary prevents the first release from becoming a collection of half-working integrations.
 
 ## 7.3 Demo data strategy
 
@@ -678,7 +672,7 @@ Create a sample workspace such as **Northstar Studio** with:
 - 5–8 check-ins, including a few shared blockers.
 - A small number of meaningful relationships between reading, decisions, work, and goals.
 
-Seed a coherent timeline, not random fake numbers. For example, one learning item should influence a decision, which links to a pull request or project event and contributes to a goal. Mark the workspace and its data as sample content. Provide a “Reset demo data” option for judges if the demo account can be modified.
+Seed a coherent timeline, not random fake numbers. For example, one learning item should influence a decision, which links to a pull request or project event and contributes to a goal. Mark the workspace and its data as sample content. Provide a “Reset demo data” option for reviewers if the demo account can be modified.
 
 ---
 
@@ -793,7 +787,7 @@ Recommended approach:
 - Drizzle ORM for typed schema and queries.
 - Netlify’s migration workflow under `netlify/database/migrations/`.
 - `netlify dev` for local development against the local database environment.
-- Do not introduce Prisma or a second migration system for the hackathon build.
+- Do not introduce Prisma or a second migration system for the first release.
 
 ## 9.2 Core tables
 
@@ -935,7 +929,7 @@ Netlify documents that supported SDKs can use automatically injected environment
 
 For the complete product, use Netlify Scheduled Functions to identify workspaces whose digest is due. Scheduled Functions run in UTC. Store each workspace’s timezone and scheduled local delivery time, then calculate which workspaces are due on each invocation.
 
-Important platform constraint: Netlify documents a 30-second execution limit for Scheduled Functions. Keep the scheduler lightweight; for larger workloads, dispatch bounded background jobs rather than generating many briefings in one invocation. Scheduled Functions only run on published deploys; test the handler manually during development. For the hackathon build, expose an explicit “Generate briefing” button so judges do not have to wait for a cron schedule.
+Important platform constraint: Netlify documents a 30-second execution limit for Scheduled Functions. Keep the scheduler lightweight; for larger workloads, dispatch bounded background jobs rather than generating many briefings in one invocation. Scheduled Functions only run on published deploys; test the handler manually during development. In the first release, expose an explicit “Generate briefing” button so reviewers do not have to wait for a cron schedule.
 
 ## 10.6 Suggested project organization
 
@@ -1046,7 +1040,7 @@ Suggested endpoints (the implementation may use route handlers or server actions
 - `POST /api/recaps/:recapId/publish`
 - `DELETE /api/recaps/:recapId/share`
 
-These are logical contracts, not a requirement to expose every route in the hackathon MVP.
+These are logical contracts, not a requirement to expose every route in the first release.
 
 ---
 
@@ -1225,13 +1219,13 @@ Use precise language: “saved”, “completed”, “merged”, “published�
 
 ---
 
-# 16. Acceptance Criteria for the Hackathon Build
+# 16. Acceptance Criteria for the First Release
 
-The following criteria are the release gate. The product is not ready for submission merely because the screens exist.
+The following criteria are the release gate. The product is not ready to release merely because the screens exist.
 
 ## 16.1 Product and usability
 
-- A first-time judge can reach the sample workspace without asking the builder for setup instructions.
+- A first-time visitor can reach the sample workspace without asking the builder for setup instructions.
 - Navigation is clear and each product area has its own page.
 - No page dumps all product features onto one screen.
 - The Today page makes the most important information clear within a few seconds.
@@ -1265,17 +1259,13 @@ The following criteria are the release gate. The product is not ready for submis
 - AI-generated interpretations are distinguishable from measured facts and human-authored text.
 - Private data is excluded from team/public outputs.
 
-## 16.5 Submission readiness
-
+## 16.5 Release readiness
 - The app is deployed on Netlify and accessible without payment.
-- If authentication is required, test credentials are included in the submission.
-- The selected theme is Track 2: Work tools or year in review.
-- The submission identifies Netlify AI Gateway and Netlify Database as the featured primitives and explains their core roles.
-- The app is stable and publicly usable through December 31, 2026.
-- The last production deploy occurs before the deadline; no new production deploy is published after the deadline until winners are announced, unless Netlify requests a change.
+- If authentication is required, a demo account is available to reviewers.
+- The app is stable and publicly usable.
+- Production deploys are kept few and each one is smoke-tested.
 
 ---
-
 # 17. Suggested Build Sequence
 
 Build one complete vertical slice at a time. Do not create all the empty pages first and leave the product behaviour disconnected.
@@ -1338,20 +1328,20 @@ Build one complete vertical slice at a time. Do not create all the empty pages f
 
 **Completion check:** Create a recap from the workspace data, verify the metrics, publish it, and open it in a separate/incognito browser.
 
-## Slice 7 — Polish and submission hardening
+## Slice 7 — Polish and release hardening
 
 - Responsive layouts, empty/error/loading states.
 - Accessibility and keyboard navigation.
 - Rate limits and safe AI context boundaries.
-- Demo reset and judge credentials.
+- Demo reset and demo credentials.
 - Verify production environment variables and database migrations.
-- Record a short demo walkthrough and prepare the submission description.
+- Record a short demo walkthrough and prepare the release notes.
 
 Do not spend the final day adding low-value integrations before the core journey has been validated end to end.
 
 ---
 
-# 18. Suggested Demo Script for Judges
+# 18. Suggested Demo Script
 
 A strong 3–4 minute demo should tell one coherent story.
 
@@ -1359,7 +1349,7 @@ A strong 3–4 minute demo should tell one coherent story.
 “Teams create work, learn from it, and make decisions every day, but that story gets fragmented across tools. TrueZehn connects the evidence and turns it into a daily briefing and a living memory.”
 
 **Today — 35 seconds**  
-Open the Northstar Studio demo workspace. Show the briefing narrative, one attention item, and the “View evidence” interaction. Open the source event so the judge can see the real record behind the summary.
+Open the Northstar Studio demo workspace. Show the briefing narrative, one attention item, and the “View evidence” interaction. Open the source event so the viewer can see the real record behind the summary.
 
 **Check-in — 25 seconds**  
 Open a check-in. Show suggested activity, add a blocker or focus item, and submit. Show that the response is saved and appears in team context with its visibility label.
@@ -1387,7 +1377,7 @@ Open the recap. Move through the chapters: what shipped, what the team learned, 
 | Low data density | Recaps feel empty | Demo workspace with coherent seeded history; show coverage limits for real sparse data |
 | Integration complexity | OAuth/webhooks can consume the schedule | One deep connector first; manual capture remains first-class |
 | Privacy mistakes | Personal content may leak into team summaries | Explicit visibility model and permission filtering before AI retrieval |
-| AI credit exhaustion | AI features may stop working during the judging window | Request quotas, caching, short prompts, fallback states, monitor Netlify usage |
+| AI credit exhaustion | AI features may stop working during busy periods | Request quotas, caching, short prompts, fallback states, monitor Netlify usage |
 | Database migration failure | New schema can break the deployed app | Small backwards-compatible migrations and deploy-preview validation |
 | Feature sprawl | Many modules become shallow or disconnected | Complete vertical slices; P0 boundaries; defer platform/enterprise work |
 | Recap vanity metrics | Counts can misrepresent team value | Explain every metric and avoid ranking individual productivity |
@@ -1448,10 +1438,10 @@ Spotify’s recap experience demonstrates how to make a data report feel like a 
 
 # 21. Definition of Done
 
-TrueZehn is ready for the hackathon submission when all of the following are true:
+TrueZehn is ready to release when all of the following are true:
 
-- The public app clearly fits Track 2.
-- A judge can enter without installing anything or connecting a personal account.
+- The public app clearly works as a daily work tool.
+- A reviewer can enter without installing anything or connecting a personal account.
 - The first screen is polished and immediately useful.
 - The main journey works from Today → Activity → Learning → Goal/Memory → Echoes → Recap.
 - Netlify Database is visibly and substantively used as the persistent product database.
@@ -1461,8 +1451,6 @@ TrueZehn is ready for the hackathon submission when all of the following are tru
 - The layout is responsive and does not dump all functions onto one page.
 - All visible controls work.
 - Demo data is clearly labelled and internally coherent.
-- The deployed app is free and publicly accessible for the period required by the rules.
-- The submission explains the use of both Netlify primitives and includes test credentials if login is required.
-- The final production deploy is made before the Track 2 cutoff.
+- The deployed app is free and publicly accessible.
 
 **Final product direction:** TrueZehn should be remembered as the app that makes a team’s work legible—not because it displays more metrics, but because it connects the evidence, knowledge, decisions, goals, and outcomes into one story people can act on every morning and revisit at the end of the year.
