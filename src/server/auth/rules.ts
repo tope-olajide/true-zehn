@@ -7,7 +7,7 @@ export const USERNAME_MAX = 30;
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 128;
 
-/** Names that would impersonate the system or collide with routes. `judge` is created only by the owner. */
+/** Names that would impersonate the system or collide with routes. Reserved names such as `judge` are created only by the owner. */
 export const RESERVED_USERNAMES = new Set([
   "admin", "administrator", "root", "system", "owner", "support", "help", "security", "staff",
   "truezehn", "netlify", "api", "app", "setup", "sign-in", "signin", "register", "account", "settings",

@@ -22,7 +22,7 @@ Everything here is on the **Free** plan. Do not enable auto-recharge, buy credit
 ## 3. Visibility
 
 1. **Project configuration → General → Visitor access → Project visibility.**
-2. Production deploys: **Public** (judges and incoming webhooks need this). Previews: **Private** is fine.
+2. Production deploys: **Public** (visitors and incoming webhooks need this). Previews: **Private** is fine.
 3. **Make public** only appears after the first successful production deploy.
 
 ## 4. Branch deploys for `dev`

@@ -2,6 +2,6 @@
 .netlify
 node_modules
 netlify/database/migrations
-docs/Chronicle_Product_Specification_Netlify_Unwrapped_2026.md
+docs/Chronicle_Product_Specification.md
 .kiro
 package-lock.json

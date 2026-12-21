@@ -19,8 +19,8 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
   Notion apps registered, each connected once (Jira webhook registered, Asana project handshakes, Notion verification
   token pasted back), and a recap exported to Notion; Task 31 apps (GitLab, Bitbucket, Microsoft, Google, Zoom, Trello
   key) registered and one each connected, with a Google or Outlook out-of-office event showing as time off.
-- **Time trigger:** no later than Dec 14, 2026 12:00 PT (20:00 WAT), stop and run Task 35. The final production deploy
-  lands before Dec 14 11:59 pm PT. No merges to `main` from then until Dec 18. Live and free through Dec 31.
+- **Release trigger:** when the work is finished and tested, run Task 35 and make the final production deploy.
+  The app stays live and free.
 - **Testing approach (owner decision, Dec 13, for speed):** from Task 22, each task runs type checks, lint on changed
   files and that module's unit tests, and adds its E2E journey without running it. Every push's preview build is
   checked at the start of the next task. One combined E2E run (parallel, against the preview) happens after Task 31
@@ -38,7 +38,7 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 1 Foundation | 3 | Design system and landing page | Done |
 | | 4 | Accounts, sessions, owner setup, app shell | Done |
 | | 5 | Onboarding, teams, members, roles, profiles | Done |
-| | 6 | Demo template, judge accounts, sample workspaces | Skipped (owner decision, Dec 12) |
+| | 6 | Demo template, demo accounts, sample workspaces | Skipped (owner decision, Dec 12) |
 | 2 Morning Brief and Check-ins | 7 | Activity records, manual capture, Morning Brief (deterministic) | Done |
 | | 8 | AI service, Morning Brief generation, usage controls | Done |
 | | 9 | Check-ins | Done |
@@ -63,12 +63,12 @@ server, UI, tests, docs, and demo. A task is done only when the Definition of Do
 | 10 Collaboration and integrations | 28 | Collaboration | Done (E2E batched) |
 | | 29 | Slack inbound and Linear | Done (E2E batched; live round trips deferred) |
 | | 30 | Jira, Confluence, Asana, Notion | Done (E2E batched; live round trips deferred) |
-| | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built before submission; free-plan API access not verified). |
+| | 31 | More connectors | Done (E2E batched; live round trips deferred). monday.com built (free plans include API access). Zendesk: Planned (no free plan, API needs a paid or trial account). Teamwork: Planned (not built yet; free-plan API access not verified). |
 | 11 API, agents, enterprise | 32 | Public API, keys, outbound webhooks, custom sources | Done |
 | | 33 | MCP server, CLI, agent teammates (part 2) | Done |
 | | 34 | Governance and enterprise administration | Done (export, deletion, retention, audit CSV, access review, session controls, two-factor, controls document). SSO, SCIM and a per-workspace AI switch: Planned. |
 | Docs | 34b | README, landing pages (home, about, features, use cases), full user docs from docs/feature-log.md | Done (plus /pricing: Free now, Pro and Business coming soon) |
-| Submission | 35 | Submission hardening and final production deploy (time-triggered) | Planned |
+| Release | 35 | Release hardening and final production deploy | Planned |
 
 ## Tasks and acceptance criteria
 
@@ -110,11 +110,11 @@ authorization service.
 Acceptance: role-by-action matrix passes; cross-workspace access denied; private teams hidden; invite expiry; a second
 user joins by link (E2E).
 
-**Task 6. Demo template, judge accounts, sample workspaces.** **Skipped** by the product owner (Dec 12): judges use
+**Task 6. Demo template, demo accounts, sample workspaces.** **Skipped** by the product owner (Dec 12): reviewers use
 the app normally, with no demo template, seeded sample workspace, or sample content. Consequences for later tasks:
-"template" seed items (Tasks 7, 9, 17, 21, 25) and "Generate demo AI content" (Task 8) are dropped; the judge account
-is an ordinary account the owner registers before submission (Task 35), with credentials in the submission notes;
-FR-091 is reduced to the judge account plus the read-only live workspace (Task 11).
+"template" seed items (Tasks 7, 9, 17, 21, 25) and "Generate demo AI content" (Task 8) are dropped; the demo account
+is an ordinary Member account the owner registers (Task 35);
+FR-091 is reduced to that account plus the read-only live workspace (Task 11).
 
 ### Slice 2: Morning Brief and Check-ins
 
@@ -255,12 +255,12 @@ Acceptance: tool permissions, drift check fixtures, CLI against a local instance
 session controls, AI controls, two-factor, SSO presets, SCIM, controls document.
 Acceptance: export completeness, deletion cascades, retention, two-factor tested; no SOC 2 claim anywhere.
 
-### Submission
+### Release
 
-**Task 35. Submission hardening and final production deploy.** Freeze, full E2E and axe on `dev`, every nav item leads
-to a finished module, demo AI content current, public visibility, judge login, live workspace synced, gitleaks, repo
-public, README, [submission.md](./submission.md), CP3 merge, incognito smoke test, the owner submits.
-Acceptance: the submitted URL works in incognito with the judge account.
+**Task 35. Release hardening and final production deploy.** Freeze, full E2E and axe on `dev`, every nav item leads
+to a finished module, public visibility, demo login, live workspace synced, gitleaks, repo
+public, README, CP3 merge, incognito smoke test.
+Acceptance: the live URL works in incognito with the demo account.
 
 ## Traceability matrix
 
@@ -359,7 +359,7 @@ has no tagged test. Status values: Planned, In progress, Done.
 | FR-088 | 15, 16 | Done |
 | FR-089 | 14 | Done |
 | FR-090 | 4, 8 | Done |
-| FR-091 | 11, 35 | Planned (reduced: judge account and live workspace; no demo template) |
+| FR-091 | 11, 35 | Planned (reduced: demo account and live workspace; no demo template) |
 | FR-092 | 4, 5, 16 | Done (email verification and self-service email resets when configured) |
 | FR-093 | 4, 11 | Planned |
 | FR-094 | 7, 8 | Done |

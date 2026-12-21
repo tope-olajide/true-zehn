@@ -26,7 +26,7 @@ export default function AboutPage() {
             A daily briefing and long-term memory for teams. Each morning it tells you what changed and what needs you. Over months, it keeps what the team decided, learned and shipped, and turns it into recaps you can trust.
           </p>
           <p className="text-muted-foreground">
-            It&apos;s built on Netlify: Netlify Database holds the record, Netlify AI Gateway writes the briefs, answers and recap chapters, and Blobs and Async Workloads keep it fast and inexpensive to run. It was first built for Netlify Unwrapped 2026.
+            It&apos;s built on Netlify: Netlify Database holds the record, Netlify AI Gateway writes the briefs, answers and recap chapters, and Blobs and Async Workloads keep it fast and inexpensive to run.
           </p>
           <h2 className="pt-4 text-h1 font-semibold tracking-tight">Where it&apos;s going</h2>
           <p className="text-muted-foreground">

@@ -10,7 +10,7 @@ import { contextStoreName } from "./context";
 export type InstanceFlags = {
   /** Owner claimed the instance at /setup. */
   claimed: boolean;
-  /** Emergency switch: closes sign-ups and limits AI and scheduled work to the owner and judge. */
+  /** Emergency switch: closes sign-ups and limits AI and scheduled work to the owner and the demo account. */
   lowPower: boolean;
 };
 

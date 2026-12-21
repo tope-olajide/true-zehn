@@ -29,13 +29,13 @@ exist.
 
 ## 4. Release gates (before CP3)
 
-- A judge reaches every shipped module with only the submitted credentials, in an incognito window.
+- A reviewer reaches every shipped module with only the demo account credentials, in an incognito window.
 - Netlify Database proof: records persist, appear across modules, and back every AI statement.
 - AI Gateway proof: Morning Brief and the other shipped AI features generate live through the gateway; Regenerate works.
 - Every AI claim opens real evidence the viewer is allowed to see.
 - Every navigation item leads to a finished module.
 - Production visibility is public; no secrets are exposed to the browser.
-- The final production deploy lands before Dec 14, 2026 11:59 pm PT.
+- The final production deploy is smoke-tested in an incognito window.
 
 ## 5. Test strategy
 

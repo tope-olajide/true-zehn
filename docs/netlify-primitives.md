@@ -1,6 +1,6 @@
 # How TrueZehn uses Netlify primitives
 
-For the submission question "How does your app use the primitive?". Updated after every task.
+How TrueZehn uses each Netlify primitive. Updated after every task.
 Everything here is in the code today; planned uses are marked **(planned, Task N)**.
 
 **Short answer for the form.** TrueZehn's Morning Brief, Team highlights, check-in drafts, goal update drafts, Goal Journal stories, link suggestions and recap chapters are

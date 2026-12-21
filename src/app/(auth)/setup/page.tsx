@@ -36,7 +36,7 @@ export default function SetupPage() {
   return (
     <AuthCard
       title="Set up TrueZehn"
-      description="Claim this instance as its owner. You'll manage judge access, integrations, and usage limits."
+      description="Claim this instance as its owner. You'll manage integrations, sign-up limits and usage limits."
     >
       <Suspense fallback={<AuthFormSkeleton fields={5} />}>
         <SetupBody />

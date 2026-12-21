@@ -29,7 +29,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <span className="flex items-center gap-1.5">
             <CalendarRangeIcon className="size-4" aria-hidden />
-            Built for Netlify Unwrapped 2026 · free while in testing
+            Built on Netlify · free while in testing
           </span>
           <span className="sm:ml-auto">MIT licensed</span>
         </div>

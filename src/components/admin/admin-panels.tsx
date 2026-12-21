@@ -115,7 +115,7 @@ export function SignupLimitsForm({ daily, total, used }: { daily: number; total:
       ) : null}
       <p className="text-sm text-muted-foreground">
         Public self-registrations so far: <strong className="text-foreground">{used.today}</strong> today (UTC),{" "}
-        <strong className="text-foreground">{used.total}</strong> in total. Accounts you create (owner, judge) don&apos;t count.
+        <strong className="text-foreground">{used.total}</strong> in total. Accounts you create as the owner don&apos;t count.
       </p>
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
         <TextField name="dailySignups" label="Per day" type="number" min={0} max={100} defaultValue={String(daily)} error={state.fieldErrors?.dailySignups} />

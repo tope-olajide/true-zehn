@@ -232,7 +232,7 @@ setup guide (stepper), connect/disconnect, repository or project scope, sync now
 - Settings (separate pages): workspace; members and roles; teams; check-ins; briefs; notifications and schedules;
   privacy and data; security; AI controls.
 - Account: profile, password, sessions, devices (push), personal access tokens.
-- Admin (owner): setup, judge access, integration apps, usage and limits (AI estimate, quotas, sign-up caps, low-power
+- Admin (owner): setup, integration apps, usage and limits (AI estimate, quotas, sign-up caps, low-power
   mode, link to Netlify usage), platform health.
 
 ## 6. States (designed everywhere)

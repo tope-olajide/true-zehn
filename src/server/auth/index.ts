@@ -159,7 +159,7 @@ function createAuth() {
       username({
         minUsernameLength: USERNAME_MIN,
         maxUsernameLength: USERNAME_MAX,
-        // Reserved names are rejected in the registration action; the owner may create them (e.g. judge).
+        // Reserved names are rejected in the registration action; the owner may create them (e.g. a demo account).
         usernameValidator: (name) => usernameProblem(normalizeUsername(name), { allowReserved: true }) === null,
       }),
       // TOTP two-factor (Task 34): authenticator apps, plus one-time backup codes.

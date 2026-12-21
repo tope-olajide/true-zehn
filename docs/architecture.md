@@ -91,7 +91,7 @@ marked `shipped: true` appear in navigation; that flag is the production cut lin
 
 ## 4. Cost firewall
 
-The Free plan's 300 credits must cover development, judging, and availability through Dec 31. Database compute is the
+The Free plan's 300 credits must cover development and keeping the app available. Database compute is the
 largest risk (about 10 credits per awake hour, minimum about 0.8 per wake), so these rules are enforced by tests that spy
 on database access.
 
@@ -293,7 +293,7 @@ The in-app notification is the record of truth; other channels carry a deep link
 | XSS | React escaping, sanitized Markdown rendering, CSP and security headers |
 | Cost exhaustion | Cost firewall (§4), quotas, budget, low-power mode |
 
-Audit logs record integration changes, member and role changes, exports, deletions, sharing, and judge account actions.
+Audit logs record integration changes, member and role changes, exports, deletions, sharing, and demo account actions.
 Logs never contain secrets or personal content.
 
 ## 13. Error handling
